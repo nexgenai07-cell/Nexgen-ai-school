@@ -1,27 +1,24 @@
-// src/modules/student/pages/Library.jsx
 
 /**
- * ============================================
  * STUDENT LIBRARY COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Displays student's book issues, history, and library management
- * 
+ *
  * API Endpoints:
  * - GET /api/library/book-issues/ - List book issues
  * - GET /api/library/book-issue-history/ - List book issue history
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - book_title from book-issues (read-only)
  * - student_name from book-issues (read-only)
  * - book_title from book-issue-history (read-only)
  * - student_name from book-issue-history (read-only)
  * - changed_by_name from book-issue-history (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -61,11 +58,14 @@ import {
 } from "@/store/student/studentThunks";
 import { selectStudentBookIssues, selectStudentBookIssueHistory, selectStudentLoading } from "@/store/student/studentSlice";
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads book title.
+ */
 const getBookTitle = (item) => {
   if (!item) return "Unknown Book";
-  // ✅ 1. PRIORITY: Use book_title from API (new field!)
+  //  1. PRIORITY: Use book_title from API (new field!)
   if (item.book_title && item.book_title !== 'null') {
     return item.book_title;
   }
@@ -78,9 +78,12 @@ const getBookTitle = (item) => {
   return `Book #${item.book || item.id}`;
 };
 
+/**
+ * Loads student name.
+ */
 const getStudentName = (item) => {
   if (!item) return null;
-  // ✅ 1. PRIORITY: Use student_name from API (new field!)
+  //  1. PRIORITY: Use student_name from API (new field!)
   if (item.student_name && item.student_name !== 'null') {
     return item.student_name;
   }
@@ -93,9 +96,12 @@ const getStudentName = (item) => {
   return null;
 };
 
+/**
+ * Loads changed by name.
+ */
 const getChangedByName = (item) => {
   if (!item) return null;
-  // ✅ 1. PRIORITY: Use changed_by_name from API (new field!)
+  //  1. PRIORITY: Use changed_by_name from API (new field!)
   if (item.changed_by_name && item.changed_by_name !== 'null') {
     return item.changed_by_name;
   }
@@ -108,8 +114,11 @@ const getChangedByName = (item) => {
   return null;
 };
 
-// ─── Toast ──────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 const Toast = ({ message, type, onClose }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -137,8 +146,11 @@ const Toast = ({ message, type, onClose }) => {
   );
 };
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ label, value, subtext, icon: Icon, color, delay }) => {
   const colors = {
     purple: { bg: "from-purple-50 to-purple-100/50", text: "text-purple-600", ring: "ring-purple-400/20" },
@@ -182,11 +194,17 @@ const StatCard = ({ label, value, subtext, icon: Icon, color, delay }) => {
   );
 };
 
-// ─── Book Issue Card ────────────────────────────────────────────────────
+// ─── Book Issue Card
 
+/**
+ * Renders the book issue card component.
+ */
 const BookIssueCard = ({ bookIssue, index, onViewDetails }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       issued: { color: "bg-blue-100 text-blue-700 border-blue-200", icon: BookOpen, label: "Issued" },
@@ -203,6 +221,9 @@ const BookIssueCard = ({ bookIssue, index, onViewDetails }) => {
   const bookTitle = getBookTitle(bookIssue);
   const studentName = getStudentName(bookIssue);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -244,7 +265,7 @@ const BookIssueCard = ({ bookIssue, index, onViewDetails }) => {
 
       <div className="p-5 pl-6">
         <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-          {/* Left: Book Info */}
+          {/* Left: Book Info*/}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <h4 className="text-base font-semibold text-gray-900 truncate">
@@ -280,7 +301,7 @@ const BookIssueCard = ({ bookIssue, index, onViewDetails }) => {
             </div>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Actions*/}
           <div className="flex items-center gap-2 flex-wrap shrink-0">
             {daysRemaining !== null && !isReturned && (
               <div className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium ${
@@ -311,7 +332,7 @@ const BookIssueCard = ({ bookIssue, index, onViewDetails }) => {
           </div>
         </div>
 
-        {/* Expanded Details */}
+        {/* Expanded Details*/}
         <AnimatePresence>
           {isExpanded && (
             <motion.div
@@ -364,9 +385,15 @@ const BookIssueCard = ({ bookIssue, index, onViewDetails }) => {
   );
 };
 
-// ─── History Card ──────────────────────────────────────────────────────
+// ─── History Card
 
+/**
+ * Renders the history card component.
+ */
 const HistoryCard = ({ history }) => {
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -382,6 +409,9 @@ const HistoryCard = ({ history }) => {
     }
   };
 
+  /**
+   * Loads status label.
+   */
   const getStatusLabel = (status) => {
     const map = {
       issued: "Issued",
@@ -439,10 +469,16 @@ const HistoryCard = ({ history }) => {
   );
 };
 
-// ─── Book Details Modal ───────────────────────────────────────────────
+// ─── Book Details Modal
 
+/**
+ * Renders the book details modal component.
+ */
 const BookDetailsModal = ({ bookIssue, onClose }) => {
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -456,6 +492,9 @@ const BookDetailsModal = ({ bookIssue, onClose }) => {
 
   if (!bookIssue) return null;
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -469,6 +508,9 @@ const BookDetailsModal = ({ bookIssue, onClose }) => {
     }
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       issued: { color: "bg-blue-100 text-blue-700 border-blue-200", icon: BookOpen, label: "Issued" },
@@ -502,7 +544,7 @@ const BookDetailsModal = ({ bookIssue, onClose }) => {
         className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-5 text-white rounded-t-2xl">
           <div className="flex items-start justify-between">
             <div className="min-w-0 pr-3">
@@ -535,7 +577,7 @@ const BookDetailsModal = ({ bookIssue, onClose }) => {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-gray-50 rounded-lg p-3 text-center">
@@ -597,7 +639,7 @@ const BookDetailsModal = ({ bookIssue, onClose }) => {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex justify-end px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
           <button
             onClick={onClose}
@@ -611,8 +653,11 @@ const BookDetailsModal = ({ bookIssue, onClose }) => {
   );
 };
 
-// ─── Empty State ───────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the empty state component.
+ */
 const EmptyState = ({ icon: Icon, title, description, action }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -637,8 +682,12 @@ const EmptyState = ({ icon: Icon, title, description, action }) => (
   </motion.div>
 );
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the library component.
+ * Dispatches: fetchBookIssues, fetchBookIssueHistory.
+ */
 function Library() {
   const dispatch = useDispatch();
   const bookIssues = useSelector(selectStudentBookIssues);
@@ -658,6 +707,10 @@ function Library() {
     loadData();
   }, [dispatch]);
 
+  /**
+   * Helper that handles load data.
+   * Dispatches: fetchBookIssues, fetchBookIssueHistory.
+   */
   const loadData = async () => {
     try {
       await Promise.all([
@@ -665,7 +718,7 @@ function Library() {
         dispatch(fetchBookIssueHistory()).unwrap(),
       ]);
       
-      // Debug: Check for new API fields
+      // Debug: Check for API fields
       if (bookIssues?.length > 0) {
       }
       if (bookHistory?.length > 0) {
@@ -676,6 +729,9 @@ function Library() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -721,6 +777,9 @@ function Library() {
     setShowDetailsModal(true);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -740,7 +799,7 @@ function Library() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Library"
           subtitle="Manage your borrowed books and view your library history"
@@ -760,7 +819,7 @@ function Library() {
 
         <div className="mt-6" />
 
-        {/* ─── Stats ──────────────────────────────────────────────────── */}
+        {/* ─── Stats*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           <StatCard label="Total Books" value={stats.total} icon={LibraryIcon} color="purple" delay={0.05} />
           <StatCard label="Issued" value={stats.issued} icon={BookOpen} color="blue" delay={0.1} />
@@ -775,7 +834,7 @@ function Library() {
           />
         </div>
 
-        {/* ─── Filters ────────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <div className="bg-white rounded-xl border border-gray-100 p-4 mb-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 relative">
@@ -851,7 +910,7 @@ function Library() {
           </AnimatePresence>
         </div>
 
-        {/* ─── Results Count ──────────────────────────────────────────── */}
+        {/* ─── Results Count*/}
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-gray-500">
             {filteredBooks.length} book{filteredBooks.length !== 1 ? 's' : ''}
@@ -859,7 +918,7 @@ function Library() {
           </p>
         </div>
 
-        {/* ─── Book List ──────────────────────────────────────────────── */}
+        {/* ─── Book List*/}
         {filteredBooks.length === 0 ? (
           <EmptyState
             icon={Book}
@@ -890,7 +949,7 @@ function Library() {
 </>
         )}
 
-        {/* ─── History ────────────────────────────────────────────────── */}
+        {/* ─── History*/}
         {bookHistory && bookHistory.length > 0 && (
           <div className="mt-8">
             <div className="flex items-center gap-3 mb-4">
@@ -907,12 +966,12 @@ function Library() {
           </div>
         )}
 
-        {/* ─── Footer ────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Library Module</p>
         </div>
 
-        {/* ─── Details Modal ───────────────────────────────────────────── */}
+        {/* ─── Details Modal*/}
         <AnimatePresence>
           {showDetailsModal && selectedBook && (
             <BookDetailsModal

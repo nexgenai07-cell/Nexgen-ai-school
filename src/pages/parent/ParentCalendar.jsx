@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT CALENDAR COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View school calendar and events
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Month/year navigation
@@ -15,15 +13,15 @@
  * - Filter by event type
  * - Upcoming events list
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/events/events/ - Get events
  * - GET /api/ptm/ptm/ - Get PTM events
- * 
+ *
  * Usage:
  * <Route path="/parent/calendar" element={<ParentCalendar />} />
- * ============================================
- */
+ *
+*/
 
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -59,6 +57,9 @@ import {
   selectParentError,
 } from "@/store/parent/parentSlice";
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -72,6 +73,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format time.
+ */
 const formatTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -95,12 +99,18 @@ const EVENT_COLORS = {
   other: "bg-gray-100 border-gray-500 text-gray-700",
 };
 
+/**
+ * Loads event color.
+ */
 const getEventColor = (type) => {
   return EVENT_COLORS[type] || EVENT_COLORS.other;
 };
 
-// ─── Event Detail Modal ────────────────────────────────────────────────
+// ─── Event Detail Modal
 
+/**
+ * Renders the event detail modal component.
+ */
 const EventDetailModal = ({ isOpen, onClose, event }) => {
   if (!isOpen || !event) return null;
 
@@ -179,43 +189,56 @@ const EventDetailModal = ({ isOpen, onClose, event }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent calendar component.
+ * Dispatches: fetchEvents.
+ */
 const ParentCalendar = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const events = useSelector(selectEvents);
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState("month");
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [filterType, setFilterType] = useState("all");
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchEvents());
   }, [dispatch]);
 
-  // ─── Calendar Helpers ────────────────────────────────────────────────
+  // ─── Calendar Helpers
   const month = currentDate.getMonth();
   const year = currentDate.getFullYear();
 
+  /**
+   * Loads days in month.
+   */
   const getDaysInMonth = (month, year) => {
     return new Date(year, month + 1, 0).getDate();
   };
 
+  /**
+   * Loads first day of month.
+   */
   const getFirstDayOfMonth = (month, year) => {
     return new Date(year, month, 1).getDay();
   };
 
+  /**
+   * Loads events for date.
+   */
   const getEventsForDate = (date) => {
     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
     return events.filter(e => {
@@ -224,26 +247,32 @@ const ParentCalendar = () => {
     });
   };
 
-  // ─── Navigation ──────────────────────────────────────────────────────
+  // ─── Navigation
   const prevMonth = () => {
     setCurrentDate(new Date(year, month - 1, 1));
   };
 
+  /**
+   * Helper that handles next month.
+   */
   const nextMonth = () => {
     setCurrentDate(new Date(year, month + 1, 1));
   };
 
+  /**
+   * Helper that handles go to today.
+   */
   const goToToday = () => {
     setCurrentDate(new Date());
   };
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredEvents = useMemo(() => {
     if (filterType === "all") return events;
     return events.filter(e => (e.event_type || e.type) === filterType);
   }, [events, filterType]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && events.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -256,10 +285,10 @@ const ParentCalendar = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Calendar"
@@ -268,7 +297,7 @@ const ParentCalendar = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -281,7 +310,7 @@ const ParentCalendar = () => {
         </div>
       )}
 
-      {/* Calendar Controls */}
+      {/* Calendar Controls*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -316,7 +345,7 @@ const ParentCalendar = () => {
           </div>
         </div>
 
-        {/* Filter */}
+        {/* Filter*/}
         <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100">
           <Filter className="w-3.5 h-3.5 text-gray-400" />
           <span className="text-xs text-gray-500">Filter:</span>
@@ -337,7 +366,7 @@ const ParentCalendar = () => {
         </div>
       </Card>
 
-      {/* Calendar Grid */}
+      {/* Calendar Grid*/}
       {viewMode === "month" ? (
         <Card className="p-3 sm:p-4 border border-gray-100">
           <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
@@ -444,7 +473,7 @@ const ParentCalendar = () => {
         </Card>
       )}
 
-      {/* Event Detail Modal */}
+      {/* Event Detail Modal*/}
       <EventDetailModal
         isOpen={isEventModalOpen}
         onClose={() => setIsEventModalOpen(false)}

@@ -1,8 +1,15 @@
+/**
+ * Recent activity item view.
+ */
+
 import { motion } from "framer-motion";
 import { CalendarDays, FileText, Bell } from "lucide-react";
 
-// ─── Recent Activity Item ─────────────────────────────────────────────
+// ─── Recent Activity Item
 
+/**
+ * Renders the recent activity item component.
+ */
 function RecentActivityItem({ item, index }) {
   const isAssignment = item.title !== undefined && item.due_date !== undefined;
   const isNotification = item.title !== undefined && item.message !== undefined;

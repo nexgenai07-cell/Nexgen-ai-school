@@ -1,3 +1,7 @@
+/**
+ * Compose message modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { messageSchema } from "@/schemas/teacher.schema";
@@ -5,8 +9,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Send, X, Loader2 } from "lucide-react";
 
-// ─── Compose Message Modal ─────────────────────────────────────────────
+// ─── Compose Message Modal
 
+/**
+ * Renders the compose message modal component.
+ */
 const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, students }) => {
   const [formData, setFormData] = useState({
     receiver: "",
@@ -16,7 +23,7 @@ const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, studen
 
   useEffect(() => {
     if (replyTo) {
-      // ✅ Use sender_name if available, or fallback
+      //  Use sender_name if available, or fallback
       const senderName = replyTo.sender_name || `User ${replyTo.sender}`;
       setFormData({
         receiver: replyTo.sender || replyTo.sender_id || "",
@@ -36,11 +43,17 @@ const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, studen
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;

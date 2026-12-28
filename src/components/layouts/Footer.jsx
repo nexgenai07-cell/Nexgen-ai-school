@@ -1,4 +1,7 @@
-// src/components/layout/Footer.jsx
+/**
+ * Footer view.
+ */
+
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Mail, Phone, MapPin } from 'lucide-react';
 
@@ -8,6 +11,9 @@ const FOOTER_LINKS = [
   { label: 'Modules', href: '#modules' },
 ];
 
+/**
+ * Renders the footer component.
+ */
 function Footer() {
   const navigate = useNavigate();
 
@@ -15,10 +21,10 @@ function Footer() {
     <footer className="bg-[#0a0e1a] pt-8 sm:pt-12 pb-4 sm:pb-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
 
-        {/* ─── Top Row ─── */}
+        {/* ─── Top Row ───*/}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-10 border-b border-white/10">
 
-          {/* ─── Brand Section ─── */}
+          {/* ─── Brand Section ───*/}
           <div className="space-y-2 sm:space-y-3">
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-admin-primary via-teacher-primary to-parent-primary flex items-center justify-center">
@@ -31,7 +37,7 @@ function Footer() {
             </p>
           </div>
 
-          {/* ─── Navigation Links ─── */}
+          {/* ─── Navigation Links ───*/}
           <div className="mt-2 sm:mt-0">
             <p className="text-[10px] sm:text-xs font-semibold text-white/50 uppercase tracking-widest mb-3 sm:mb-4">
               Navigation
@@ -49,7 +55,7 @@ function Footer() {
             </div>
           </div>
 
-          {/* ─── Contact Section ─── */}
+          {/* ─── Contact Section ───*/}
           <div className="mt-2 sm:mt-0">
             <p className="text-[10px] sm:text-xs font-semibold text-white/50 uppercase tracking-widest mb-3 sm:mb-4">
               Contact
@@ -82,7 +88,7 @@ function Footer() {
             </div>
           </div>
 
-          {/* ─── Quick Actions ─── */}
+          {/* ─── Quick Actions ───*/}
           <div className="mt-2 sm:mt-0">
             <p className="text-[10px] sm:text-xs font-semibold text-white/50 uppercase tracking-widest mb-3 sm:mb-4">
               Quick Actions
@@ -106,7 +112,7 @@ function Footer() {
           </div>
         </div>
 
-        {/* ─── Bottom Row ─── */}
+        {/* ─── Bottom Row ───*/}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 sm:pt-6">
           <p className="text-[10px] sm:text-xs text-white/40 text-center sm:text-left">
             © {new Date().getFullYear()} School AI ERP. All rights reserved.

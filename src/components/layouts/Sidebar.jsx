@@ -1,8 +1,14 @@
-// src/components/layout/Sidebar.jsx
+/**
+ * Sidebar view.
+ */
+
 import { useCallback } from 'react';
 import { NavLink } from 'react-router-dom';
 import { GraduationCap, LogOut } from 'lucide-react';
 
+/**
+ * Renders the sidebar component.
+ */
 const Sidebar = ({ 
   title = "Smart School", 
   subtitle = "Admin Panel", 
@@ -53,7 +59,7 @@ const Sidebar = ({
       
 
       <div className="flex h-screen w-64 flex-col border-r border-white/5 bg-gradient-to-b from-[#111827] via-[#0f172a] to-[#080d16] text-white sm:w-72 lg:w-64">
-        {/* Header */}
+        {/* Header*/}
         <div className="flex items-center border-b border-white/5 px-4 py-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-lg bg-blue-500/20">
@@ -70,7 +76,7 @@ const Sidebar = ({
           </div>
         </div>
 
-        {/* Navigation */}
+        {/* Navigation*/}
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-3">
           <ul className="space-y-0.5 sm:space-y-1">
             {items.map((item, idx) => {
@@ -110,7 +116,7 @@ const Sidebar = ({
           </ul>
         </nav>
 
-        {/* Logout */}
+        {/* Logout*/}
         <div className="px-2.5 pb-3 sm:pb-4 pt-2 border-t border-white/5 shrink-0">
           <button
             onClick={onLogout}

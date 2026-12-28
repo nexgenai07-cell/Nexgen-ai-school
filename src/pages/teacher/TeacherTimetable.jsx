@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherTimetable.jsx
 
 /**
- * ============================================
  * TEACHER TIMETABLE - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: View and manage class timetable
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View weekly timetable in grid format
  * - Filter by class and day
@@ -19,17 +16,17 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/academics/timetable/ - Get timetable
  * - GET /api/academics/classes/ - Get classes
  * - GET /api/academics/rooms/ - Get rooms
  * - GET /api/academics/subjects/ - Get subjects
- * 
+ *
  * Usage:
  * <Route path="/teacher/timetable" element={<TeacherTimetable />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -62,7 +59,7 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchTimetable,
   fetchTeacherClasses,
@@ -80,7 +77,7 @@ import {
   selectTeacherSuccessMessage,
 } from "@/store/teacher/teacherSlice";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -105,9 +102,12 @@ const STATUS_COLORS = {
   completed: "bg-blue-100 text-blue-700 border-blue-200",
 };
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
 
+/**
+ * Helper that handles format time.
+ */
 const formatTime = (timeString) => {
   if (!timeString) return "—";
   try {
@@ -118,6 +118,9 @@ const formatTime = (timeString) => {
   }
 };
 
+/**
+ * Loads day name.
+ */
 const getDayName = (day) => {
   if (!day) return "";
   const dayMap = {
@@ -133,6 +136,9 @@ const getDayName = (day) => {
   return dayMap[normalized] || day;
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   const config = STATUS_COLORS[status] || STATUS_COLORS.active;
   return (
@@ -142,6 +148,9 @@ const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads day color.
+ */
 const getDayColor = (day) => {
   const colors = {
     Monday: "bg-blue-50 border-blue-200 text-blue-700",
@@ -153,8 +162,11 @@ const getDayColor = (day) => {
   return colors[day] || "bg-gray-50 border-gray-200 text-gray-700";
 };
 
-// ─── Stat Card ──────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading }) => {
   const colors = {
     blue: "bg-blue-50 text-blue-600",
@@ -191,13 +203,13 @@ const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherTimetable() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const timetable = useSelector(selectTeacherTimetable);
   const classes = useSelector(selectTeacherClasses);
   const rooms = useSelector(selectTeacherRooms);
@@ -206,7 +218,7 @@ export default function TeacherTimetable() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState("all");
   const [selectedClass, setSelectedClass] = useState("");
@@ -217,7 +229,7 @@ export default function TeacherTimetable() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [dataFetched, setDataFetched] = useState(false);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -240,12 +252,12 @@ export default function TeacherTimetable() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [timetable, classes, rooms, subjects]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -261,7 +273,7 @@ export default function TeacherTimetable() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const weekDates = useMemo(() => {
     const start = new Date(currentWeek);
@@ -306,7 +318,7 @@ export default function TeacherTimetable() {
     return filtered;
   }, [timetable, selectedDay, selectedClass, debouncedSearchTerm]);
 
-  // ─── Group by Day ────────────────────────────────────────────────────
+  // ─── Group by Day
 
   const timetableByDay = useMemo(() => {
     const grouped = {};
@@ -319,7 +331,7 @@ export default function TeacherTimetable() {
     return grouped;
   }, [filteredTimetable]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const total = filteredTimetable.length;
@@ -335,8 +347,11 @@ export default function TeacherTimetable() {
     };
   }, [filteredTimetable, timetableByDay]);
 
-  // ─── Get Entry for Time Slot ────────────────────────────────────────
+  // ─── Get Entry for Time Slot
 
+  /**
+   * Loads entry for slot.
+   */
   const getEntryForSlot = (day, timeSlot) => {
     const entries = timetableByDay[day] || [];
     return entries.find(e => {
@@ -345,20 +360,29 @@ export default function TeacherTimetable() {
     });
   };
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for week change.
+   */
   const handleWeekChange = (direction) => {
     const newDate = new Date(currentWeek);
     newDate.setDate(newDate.getDate() + (direction * 7));
     setCurrentWeek(newDate);
   };
 
+  /**
+   * Event handler for today.
+   */
   const handleToday = () => {
     setCurrentWeek(new Date());
     const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
     setSelectedDay(todayName);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -367,6 +391,9 @@ export default function TeacherTimetable() {
     toast.success("Timetable refreshed");
   };
 
+  /**
+   * Event handler for export.
+   */
   const handleExport = () => {
     if (filteredTimetable.length === 0) {
       toast.error("No data to export");
@@ -401,6 +428,9 @@ export default function TeacherTimetable() {
     toast.success("Timetable exported");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSelectedDay("all");
     setSelectedClass("");
@@ -410,7 +440,7 @@ export default function TeacherTimetable() {
 
   const hasActiveFilters = selectedDay !== "all" || selectedClass || searchTerm;
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && timetable.length === 0) {
     return (
@@ -423,7 +453,7 @@ export default function TeacherTimetable() {
     );
   }
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -448,12 +478,12 @@ export default function TeacherTimetable() {
     },
   };
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Timetable"
         subtitle="View and manage your class schedule"
@@ -481,7 +511,7 @@ export default function TeacherTimetable() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -504,7 +534,7 @@ export default function TeacherTimetable() {
         </motion.div>
       )}
 
-      {/* ─── Stats ──────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Classes"
@@ -540,11 +570,11 @@ export default function TeacherTimetable() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -564,7 +594,7 @@ export default function TeacherTimetable() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("grid")}
@@ -586,7 +616,7 @@ export default function TeacherTimetable() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -605,7 +635,7 @@ export default function TeacherTimetable() {
               <ChevronDown className={`h-4 w-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
             </button>
 
-            {/* Week Navigation */}
+            {/* Week Navigation*/}
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleWeekChange(-1)}
@@ -633,7 +663,7 @@ export default function TeacherTimetable() {
             </div>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -644,7 +674,7 @@ export default function TeacherTimetable() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Day Filter */}
+                  {/* Day Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Day</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -674,7 +704,7 @@ export default function TeacherTimetable() {
                     </div>
                   </div>
 
-                  {/* Class Filter */}
+                  {/* Class Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Class</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -705,7 +735,7 @@ export default function TeacherTimetable() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -723,7 +753,7 @@ export default function TeacherTimetable() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredTimetable.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -757,7 +787,7 @@ export default function TeacherTimetable() {
         </motion.div>
       )}
 
-      {/* ─── Timetable ────────────────────────────────────────────────── */}
+      {/* ─── Timetable*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -767,7 +797,7 @@ export default function TeacherTimetable() {
               ? "Try adjusting your search or filters to see more results."
               : "There are no timetable entries available at the moment. Check back later for updates."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "grid" ? (
-        // ─── Grid View ──────────────────────────────────────────────
+        // ─── Grid View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -846,7 +876,7 @@ export default function TeacherTimetable() {
             </table>
           </div>
 
-          {/* Footer */}
+          {/* Footer*/}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50">
             <div className="text-xs text-gray-500">
               {filteredTimetable.length} entries • 
@@ -859,7 +889,7 @@ export default function TeacherTimetable() {
           </div>
         </motion.div>
       ) : (
-        // ─── List View ──────────────────────────────────────────────
+        // ─── List View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -914,7 +944,7 @@ export default function TeacherTimetable() {
             })}
           </div>
 
-          {/* Footer */}
+          {/* Footer*/}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50">
             <div className="text-xs text-gray-500">
               {filteredTimetable.length} entries • 
@@ -927,7 +957,7 @@ export default function TeacherTimetable() {
         </motion.div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Timetable Module</p>
         <p className="mt-1">

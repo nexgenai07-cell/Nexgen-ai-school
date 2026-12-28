@@ -1,6 +1,10 @@
+/**
+ * Constants view.
+ */
+
 import { Clock, CheckCircle, XCircle } from "lucide-react";
 
-// --- API Endpoints ------------------------------------------------------
+// --- API Endpoints
 export const CATEGORIES_API = "/canteen/categories/";
 
 export const MENU_ITEMS_API = "/canteen/menu-items/";

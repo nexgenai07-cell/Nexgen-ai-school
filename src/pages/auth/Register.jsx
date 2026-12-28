@@ -1,11 +1,9 @@
 /**
- * ============================================
  * REGISTER PAGE
- * ============================================
- * 
+ *
  * Purpose: User registration form with role-based fields
  * Used by: All users (admin, teacher, student, parent)
- * 
+ *
  * Features:
  * - Role selection cards (Teacher, Student, Parent)
  * - Dynamic form fields based on selected role
@@ -15,20 +13,20 @@
  * - Child roll number and relation for parents
  * - Redux integration for API calls
  * - Redirect to pending approval on success
- * 
+ *
  * Flow:
  * 1. User selects role
  * 2. Fills common fields (name, email, password)
  * 3. Fills role-specific fields
  * 4. Submits → API call → Redirect to pending-approval
- * 
+ *
  * Dependencies:
  * - Redux for auth state management
  * - React Router for navigation
  * - UI components (Input, Select, Button, PasswordStrength)
  * - Formatter for CNIC formatting
- * ============================================
- */
+ *
+*/
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -49,7 +47,7 @@ import PasswordStrength from "@/components/shared/PasswordStrength";
 import { registerUser } from "@/store/auth/authThunks";
 import { formatCNIC } from '@/utils/formatter';
 
-// ─── Role cards config ────────────────────────────────────────────────────────
+// ─── Role cards config
 const ROLES = [
   {
     key: 'teacher',
@@ -126,10 +124,10 @@ const RELATION_OPTIONS = [
 
 /**
  * Register Component
- * 
+ *
  * @component
  * @returns {JSX.Element} Rendered register page
- */
+*/
 function Register() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -165,7 +163,7 @@ function Register() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [localError, setLocalError] = useState('');
 
-  // ─── Handlers ──────────────────────────────────────────────────────────
+  // ─── Handlers
   function handleChange(e) {
     let name, value;
     // Case 1: Standard DOM event (Input, Select native)
@@ -189,10 +187,14 @@ function Register() {
     setLocalError('');
   }
 
+  /**
+   * Event handler for submit.
+   * Dispatches: registerUser.
+   */
   async function handleSubmit(form) {
     setLocalError('');
 
-    // ---- Map Frontend Role to Backend Role (Case Sensitive!) ----
+    //  Map Frontend Role to Backend Role (Case Sensitive!)
     const roleMap = {
       teacher: 'Teacher',
       student: 'Student',
@@ -200,7 +202,7 @@ function Register() {
     };
     const roleName = roleMap[selectedRole];
 
-    // ---- Prepare Base Payload ----
+    //  Prepare Base Payload
     const userData = {
       full_name: form.full_name,
       email: form.email,
@@ -208,7 +210,7 @@ function Register() {
       role_name: roleName,
     };
 
-    // ---- Add Role-Specific Fields (ONLY what API expects) ----
+    //  Add Role-Specific Fields (ONLY what API expects)
     if (selectedRole === 'student') {
       // Backend expects 'class_section_id' (integer)
       userData.class_section_id = parseInt(form.class_id, 10);
@@ -224,10 +226,10 @@ function Register() {
     }
 
     try {
-      // ---- Dispatch Redux Thunk ----
+      //  Dispatch Redux Thunk
       await dispatch(registerUser(userData)).unwrap();
 
-      // ---- Success: Redirect ----
+      //  Success: Redirect
       sessionStorage.setItem('pending_email', form.email);
       sessionStorage.setItem('pending_password', form.password);
       navigate('/pending-approval');
@@ -236,10 +238,10 @@ function Register() {
     }
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="w-full max-w-[95%] sm:max-w-md mx-auto space-y-4 sm:space-y-5 md:space-y-6 font-sans px-3 sm:px-4 py-4 sm:py-6 md:py-8">
-      {/* Header */}
+      {/* Header*/}
       <div className="text-center">
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">
           Create account
@@ -249,7 +251,7 @@ function Register() {
         </p>
       </div>
 
-      {/* Role selector cards */}
+      {/* Role selector cards*/}
       <div>
         <label className="block text-[10px] sm:text-xs font-medium tracking-wide uppercase text-gray-400 mb-2 sm:mb-3">
           Select Role
@@ -284,7 +286,7 @@ function Register() {
         </div>
       </div>
 
-      {/* Error banner - Shows both Redux API error AND local validation error */}
+      {/* Error banner - Shows both Redux API error AND local validation error*/}
       {(error || localError) && (
         <div className="bg-red-50 border border-red-200 rounded-lg px-3 sm:px-4 py-2.5 sm:py-3 flex items-start gap-2">
           <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-500 flex-shrink-0 mt-0.5" />
@@ -293,7 +295,7 @@ function Register() {
       )}
 
       <form noValidate onSubmit={validateAndSubmit(handleSubmit)} className="space-y-3 sm:space-y-4">
-        {/* ── Common fields ──────────────────────────────────────── */}
+        {/* ── Common fields*/}
         <Input
           label="Full Name"
           type="text"
@@ -378,7 +380,7 @@ function Register() {
           className="text-sm sm:text-base"
         />
 
-        {/* ── Student extra ──────────────────────────────────────── */}
+        {/* ── Student extra*/}
         {selectedRole === 'student' && (
           <div className="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
             <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-gray-400 pt-2">
@@ -398,7 +400,7 @@ function Register() {
           </div>
         )}
 
-        {/* ── Teacher extra ──────────────────────────────────────── */}
+        {/* ── Teacher extra*/}
         {selectedRole === 'teacher' && (
           <div className="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
             <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-gray-400 pt-2">
@@ -421,7 +423,7 @@ function Register() {
           </div>
         )}
 
-        {/* ── Parent extra ──────────────────────────────────────── */}
+        {/* ── Parent extra*/}
         {selectedRole === 'parent' && (
           <div className="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
             <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-gray-400 pt-2">
@@ -455,7 +457,7 @@ function Register() {
           </div>
         )}
 
-        {/* Submit button */}
+        {/* Submit button*/}
         <Button
           type="submit"
           fullWidth
@@ -467,7 +469,7 @@ function Register() {
         </Button>
       </form>
 
-      {/* Sign in link */}
+      {/* Sign in link*/}
       <p className="text-center text-[11px] sm:text-sm text-gray-500">
         Already have an account?{' '}
         <Link

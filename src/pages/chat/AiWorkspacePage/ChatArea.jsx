@@ -1,3 +1,9 @@
+/**
+ * Chat area view.
+ *
+ * Data comes from: @/store/aiChat/chatThunks
+ */
+
 import { useState, useRef, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Send } from 'lucide-react';
@@ -71,6 +77,9 @@ export default function ChatArea() {
         { opacity: 1, y: 0, duration: 0.6, ease: 'back.out(1.6)', delay: showIntro ? 1.6 : 0.15 }
       );
 
+      /**
+       * Helper that handles drift.
+       */
       const drift = (el, dur, dx, dy) => {
         if (!el) return;
         gsap.to(el, {
@@ -107,6 +116,10 @@ export default function ChatArea() {
     prevMsgCount.current = messages.length;
   }, [messages]);
 
+  /**
+   * Event handler for send.
+   * Dispatches: sendMessage.
+   */
   const handleSend = () => {
     if (!input.trim() || loading) return;
 
@@ -125,6 +138,9 @@ export default function ChatArea() {
     setInput('');
   };
 
+  /**
+   * Event handler for focus.
+   */
   const handleFocus = () => {
     gsap.to(inputWrapRef.current, {
       boxShadow: `0 0 0 3px ${INDIGO}22`,
@@ -134,6 +150,9 @@ export default function ChatArea() {
     });
   };
 
+  /**
+   * Event handler for blur.
+   */
   const handleBlur = () => {
     gsap.to(inputWrapRef.current, {
       boxShadow: '0 0 0 0px transparent',
@@ -149,7 +168,7 @@ export default function ChatArea() {
       className="relative flex-1 flex flex-col overflow-hidden min-h-0 min-w-0 h-full bg-[#f8fafc]!"
       
     >
-      {/* Soft ambient background - Responsive orbs */}
+      {/* Soft ambient background - Responsive orbs*/}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"
         preserveAspectRatio="xMidYMid slice"
@@ -169,7 +188,7 @@ export default function ChatArea() {
             <stop offset="100%" stopColor={CYAN} stopOpacity="0" />
           </radialGradient>
         </defs>
-        {/* Orb A - Top Left */}
+        {/* Orb A - Top Left*/}
         <circle 
           ref={orbARef} 
           cx="18%" 
@@ -186,7 +205,7 @@ export default function ChatArea() {
           className="hidden md:block" 
           fill="url(#orbA)" 
         />
-        {/* Orb B - Top Right */}
+        {/* Orb B - Top Right*/}
         <circle 
           ref={orbBRef} 
           cx="85%" 
@@ -203,7 +222,7 @@ export default function ChatArea() {
           className="hidden md:block" 
           fill="url(#orbB)" 
         />
-        {/* Orb C - Bottom Center */}
+        {/* Orb C - Bottom Center*/}
         <circle 
           ref={orbCRef} 
           cx="50%" 
@@ -222,7 +241,7 @@ export default function ChatArea() {
         />
       </svg>
 
-      {/* Intro splash — plays once when the chat UI opens */}
+      {/* Intro splash — plays once when the chat UI opens*/}
       {showIntro && (
         <div
           ref={introRef}
@@ -243,7 +262,7 @@ export default function ChatArea() {
         </div>
       )}
 
-      {/* Content — this is the scroll container; only it scrolls, not the whole page */}
+      {/* Content — this is the scroll container; only it scrolls, not the whole page*/}
       <div
         ref={contentRef}
         className="relative z-10 flex-1 w-full min-h-0 overflow-y-auto overscroll-contain"
@@ -274,7 +293,7 @@ export default function ChatArea() {
         </div>
       </div>
 
-      {/* Input bar - Responsive positioning */}
+      {/* Input bar - Responsive positioning*/}
       <div
         ref={inputBarRef}
         className="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 md:bottom-6 md:left-6 md:right-6 lg:bottom-8 lg:left-[calc(256px+48px)] lg:right-[48px] max-w-[900px] mx-auto z-40"

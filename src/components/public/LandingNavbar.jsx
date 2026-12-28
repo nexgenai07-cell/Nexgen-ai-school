@@ -1,21 +1,22 @@
-// src/modules/public/LandingNavbar.jsx
+/**
+ * Landing navbar view.
+ */
+
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Menu, X } from 'lucide-react';
 import '@/styles/animations.css';
 
 /**
- * ============================================
  * NAVIGATION LINKS
- * ============================================
- * 
+ *
  * Navigation links for the landing page
  * Each link scrolls to the corresponding section
- * 
+ *
  * @constant {Array} NAV_LINKS
  * @property {string} label - Display label for the link
  * @property {string} href - Anchor href for the section
- */
+*/
 const NAV_LINKS = [
   { label: 'Home',    href: '#hero'    },
   { label: 'Roles',   href: '#roles'   },
@@ -23,32 +24,31 @@ const NAV_LINKS = [
 ];
 
 /**
- * ============================================
  * LANDING NAVBAR COMPONENT
- * ============================================
- * 
+ *
  * Renders the landing page navigation bar
- * 
+ *
  * @returns {JSX.Element} Landing navbar UI
- * 
+ *
  * @example
  * // In HomePage
  * <LandingNavbar />
- */
+*/
 function LandingNavbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   /**
-   * ============================================
    * SCROLL EVENT HANDLER
-   * ============================================
-   * 
+   *
    * Tracks scroll position to apply background opacity
    * When scrolled > 16px, navbar becomes more opaque
-   */
+*/
   useEffect(() => {
+    /**
+     * Helper that handles on scroll.
+     */
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -56,26 +56,22 @@ function LandingNavbar() {
   }, []);
 
   /**
-   * ============================================
    * HANDLE NAVIGATION
-   * ============================================
-   * 
+   *
    * Closes mobile menu and navigates to the given path
-   * 
+   *
    * @param {string} path - Path to navigate to
-   */
+*/
   const handleNavigate = useCallback((path) => {
     setMenuOpen(false);
     navigate(path);
   }, [navigate]);
 
   /**
-   * ============================================
    * HANDLE LINK CLICK
-   * ============================================
-   * 
+   *
    * Closes mobile menu when a link is clicked
-   */
+*/
   const handleLinkClick = useCallback(() => {
     setMenuOpen(false);
   }, []);
@@ -91,7 +87,7 @@ function LandingNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
 
-          {/* ─── Logo ────────────────────────────────────────────────────── */}
+          {/* ─── Logo*/}
           <button
             type="button"
             onClick={() => handleNavigate('/')}
@@ -109,7 +105,7 @@ function LandingNavbar() {
             </span>
           </button>
 
-          {/* ─── Desktop Navigation Links ────────────────────────────── */}
+          {/* ─── Desktop Navigation Links*/}
           <div className="hidden md:flex items-center gap-6 lg:gap-8">
             {NAV_LINKS.map((link) => (
               <a
@@ -123,7 +119,7 @@ function LandingNavbar() {
             ))}
           </div>
 
-          {/* ─── Desktop Action Buttons ────────────────────────────────── */}
+          {/* ─── Desktop Action Buttons*/}
           <div className="hidden md:flex items-center gap-2 lg:gap-3">
             <button
               type="button"
@@ -141,7 +137,7 @@ function LandingNavbar() {
             </button>
           </div>
 
-          {/* ─── Mobile Hamburger Menu ────────────────────────────────── */}
+          {/* ─── Mobile Hamburger Menu*/}
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
@@ -166,14 +162,14 @@ function LandingNavbar() {
         </div>
       </div>
 
-      {/* ─── Mobile Menu ────────────────────────────────────────────────── */}
+      {/* ─── Mobile Menu*/}
       <div
         className={`md:hidden overflow-hidden border-t border-white/10 bg-[#0a0e1a] transition-all duration-300 ease-out ${
           menuOpen ? 'max-h-[400px] opacity-100' : 'max-h-0 opacity-0 border-t-transparent'
         }`}
       >
         <div className="px-4 sm:px-6 py-3 sm:py-4 space-y-1">
-          {/* Mobile Navigation Links */}
+          {/* Mobile Navigation Links*/}
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
@@ -185,7 +181,7 @@ function LandingNavbar() {
             </a>
           ))}
           
-          {/* Mobile Action Buttons */}
+          {/* Mobile Action Buttons*/}
           <div className="pt-4 flex flex-col gap-2.5 border-t border-white/10 mt-2">
             <button
               type="button"

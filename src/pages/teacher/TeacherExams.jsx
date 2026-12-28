@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherExams.jsx
 
 /**
- * ============================================
- * TEACHER EXAMS - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER EXAMS - COMPLETE
+ *
  * Purpose: Create and manage exams
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - Create exams with dialog
  * - Add questions to exams
@@ -25,7 +22,7 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/exams/exams/ - Get exams
  * - POST /api/exams/exams/ - Create exam
@@ -33,17 +30,17 @@
  * - DELETE /api/exams/exams/{id}/ - Delete exam
  * - GET /api/academics/classes/ - Get classes
  * - GET /api/academics/subjects/ - Get subjects
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - class_name instead of class_obj?.name
  * - subject_name instead of subject?.name
  * - teacher_name instead of teacher?.name (nullable)
  * - exam_name for questions/answers (if applicable)
- * 
+ *
  * Usage:
  * <Route path="/teacher/exams" element={<TeacherExams />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { confirmDialog } from "@/utils/confirmDialog";
@@ -57,7 +54,7 @@ import { BookMarked, Plus, Search, Eye, Edit, Trash2, Filter, ChevronDown, Chevr
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchExams,
   createExam,
@@ -75,13 +72,13 @@ import ExamModal from "@/components/teacher/exams/ExamModal";
 import ExamDetailModal from "@/components/teacher/exams/ExamDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherExams() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const exams = useSelector(selectTeacherExams);
   const classes = useSelector(selectTeacherClasses);
   const subjects = useSelector(selectTeacherSubjects);
@@ -90,7 +87,7 @@ export default function TeacherExams() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterClass, setFilterClass] = useState("");
@@ -108,7 +105,7 @@ export default function TeacherExams() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -133,7 +130,7 @@ export default function TeacherExams() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -156,12 +153,12 @@ export default function TeacherExams() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [exams, classes, subjects]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -177,7 +174,7 @@ export default function TeacherExams() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredExams = useMemo(() => {
     let filtered = Array.isArray(exams) ? [...exams] : [];
@@ -188,7 +185,7 @@ export default function TeacherExams() {
       filtered = filtered.filter(e =>
         (e.name || "").toLowerCase().includes(search) ||
         (e.description || "").toLowerCase().includes(search) ||
-        // ✅ Search in new API fields too
+        //  Search in API fields too
         (e.class_name || "").toLowerCase().includes(search) ||
         (e.subject_name || "").toLowerCase().includes(search) ||
         (e.teacher_name || "").toLowerCase().includes(search)
@@ -219,13 +216,13 @@ export default function TeacherExams() {
     return filtered;
   }, [exams, debouncedSearchTerm, filterClass, filterSubject, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredExams.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredExams.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const examsArray = Array.isArray(exams) ? exams : [];
@@ -251,20 +248,30 @@ export default function TeacherExams() {
 
   const hasActiveFilters = searchTerm || filterClass || filterSubject || filterStatus !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for create exam.
+   */
   const handleCreateExam = () => {
     setIsEditing(false);
     setSelectedExam(null);
     setIsModalOpen(true);
   };
 
+  /**
+   * Event handler for edit exam.
+   */
   const handleEditExam = (exam) => {
     setIsEditing(true);
     setSelectedExam(exam);
     setIsModalOpen(true);
   };
 
+  /**
+   * Event handler for save exam.
+   * Dispatches: updateExam, createExam.
+   */
   const handleSaveExam = async (data) => {
     try {
       if (isEditing && selectedExam) {
@@ -282,6 +289,10 @@ export default function TeacherExams() {
     }
   };
 
+  /**
+   * Event handler for delete exam.
+   * Dispatches: deleteExam.
+   */
   const handleDeleteExam = async (id) => {
     try {
       await dispatch(deleteExam(id)).unwrap();
@@ -292,11 +303,17 @@ export default function TeacherExams() {
     }
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (exam) => {
     setSelectedExam(exam);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -305,6 +322,9 @@ export default function TeacherExams() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterClass("");
@@ -314,7 +334,7 @@ export default function TeacherExams() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && exams.length === 0) {
     return (
@@ -327,12 +347,12 @@ export default function TeacherExams() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Exams"
         subtitle="Create and manage exams"
@@ -360,7 +380,7 @@ export default function TeacherExams() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -383,7 +403,7 @@ export default function TeacherExams() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Total Exams"
@@ -422,11 +442,11 @@ export default function TeacherExams() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -446,7 +466,7 @@ export default function TeacherExams() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -468,7 +488,7 @@ export default function TeacherExams() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -488,7 +508,7 @@ export default function TeacherExams() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -499,7 +519,7 @@ export default function TeacherExams() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {/* Class Filter */}
+                  {/* Class Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Class</label>
                     <div className="mt-2 flex flex-wrap gap-2 max-h-24 overflow-y-auto">
@@ -529,7 +549,7 @@ export default function TeacherExams() {
                     </div>
                   </div>
 
-                  {/* Subject Filter */}
+                  {/* Subject Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</label>
                     <div className="mt-2 flex flex-wrap gap-2 max-h-24 overflow-y-auto">
@@ -559,7 +579,7 @@ export default function TeacherExams() {
                     </div>
                   </div>
 
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -580,7 +600,7 @@ export default function TeacherExams() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -598,7 +618,7 @@ export default function TeacherExams() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredExams.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -640,7 +660,7 @@ export default function TeacherExams() {
         </motion.div>
       )}
 
-      {/* ─── Exams List ────────────────────────────────────────────────── */}
+      {/* ─── Exams List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -676,7 +696,7 @@ export default function TeacherExams() {
           )}
         </div>
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -686,7 +706,7 @@ export default function TeacherExams() {
           {pageItems.map((exam) => {
             const examStatus = getExamStatus(exam);
             const statusColor = getStatusColor(examStatus);
-            // ✅ Use new API fields
+            //  Use API fields
             const className = exam.class_name || exam.class_obj?.name || "No Class";
             const subjectName = exam.subject_name || exam.subject?.name || "No Subject";
             const teacherName = exam.teacher_name || exam.teacher?.name || null;
@@ -770,7 +790,7 @@ export default function TeacherExams() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -787,7 +807,7 @@ export default function TeacherExams() {
               <tbody className="divide-y divide-gray-100">
                 {pageItems.map((exam) => {
                   const examStatus = getExamStatus(exam);
-                  // ✅ Use new API fields
+                  //  Use API fields
                   const className = exam.class_name || exam.class_obj?.name || "—";
                   const subjectName = exam.subject_name || exam.subject?.name || "—";
                   
@@ -859,7 +879,7 @@ export default function TeacherExams() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -910,7 +930,7 @@ export default function TeacherExams() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Exams Module</p>
         <p className="mt-1">
@@ -921,7 +941,7 @@ export default function TeacherExams() {
         </p>
       </div>
 
-      {/* ─── Create/Edit Exam Modal ────────────────────────────────── */}
+      {/* ─── Create/Edit Exam Modal*/}
       <AnimatePresence>
         {isModalOpen && (
           <ExamModal
@@ -939,7 +959,7 @@ export default function TeacherExams() {
         )}
       </AnimatePresence>
 
-      {/* ─── Exam Detail Modal ────────────────────────────────────── */}
+      {/* ─── Exam Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedExam && (
           <ExamDetailModal

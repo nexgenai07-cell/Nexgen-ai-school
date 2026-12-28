@@ -1,23 +1,39 @@
+/**
+ * Details modal view.
+ */
+
 import { X, Building2, Calendar, DollarSign, User } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { LEAVE_TYPES, LEAVE_STATUS, EMPLOYEE_STATUS } from "./constants";
 import { formatDate, formatDateTime, formatCurrency } from "./utils";
 
+/**
+ * Renders the details modal component.
+ */
 const DetailsModal = ({ isOpen, onClose, data, type, employees, departments, users }) => {
   if (!isOpen || !data) return null;
 
+  /**
+   * Loads user name.
+   */
   const getUserName = (userId) => {
     if (!userId) return "—";
     const user = users?.find(u => u.id === userId);
     return user?.full_name || user?.name || user?.username || "—";
   };
 
+  /**
+   * Loads user email.
+   */
   const getUserEmail = (userId) => {
     if (!userId) return "—";
     const user = users?.find(u => u.id === userId);
     return user?.email || "—";
   };
 
+  /**
+   * Loads employee name.
+   */
   const getEmployeeName = (employeeId) => {
     if (!employeeId) return "—";
     const emp = employees?.find(e => e.id === employeeId);
@@ -27,12 +43,18 @@ const DetailsModal = ({ isOpen, onClose, data, type, employees, departments, use
     return "—";
   };
 
+  /**
+   * Loads department name.
+   */
   const getDepartmentName = (departmentId) => {
     if (!departmentId) return "—";
     const dept = departments?.find(d => d.id === departmentId);
     return dept?.name || "—";
   };
 
+  /**
+   * Helper that handles render content.
+   */
   const renderContent = () => {
     switch (type) {
       case "employee":

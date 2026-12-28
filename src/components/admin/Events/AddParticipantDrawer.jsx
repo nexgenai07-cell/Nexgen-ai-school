@@ -1,10 +1,14 @@
+/**
+ * Add participant drawer view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { participantSchema } from "@/schemas/admin-forms.schema";
 import { X, RefreshCw, UserPlus } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-// --- Add Participant Drawer --------------------------------------------
+// --- Add Participant Drawer
 const AddParticipantDrawer = ({ isOpen, onClose, event, students, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(participantSchema, formData, isOpen);
 

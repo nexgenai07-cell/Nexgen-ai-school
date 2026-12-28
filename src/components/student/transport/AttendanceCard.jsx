@@ -1,9 +1,19 @@
+/**
+ * Attendance card view.
+ */
+
 import { motion } from "framer-motion";
 import { Calendar, Clock, CheckCircle, XCircle, CircleCheck, CircleAlert } from "lucide-react";
 
-// ─── Attendance Card ──────────────────────────────────────────────────
+// ─── Attendance Card
 
+/**
+ * Renders the attendance card component.
+ */
 function AttendanceCard({ attendance, index }) {
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -24,6 +34,9 @@ function AttendanceCard({ attendance, index }) {
     }
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (boarded, dropped) => {
     if (boarded && dropped) {
       return { 

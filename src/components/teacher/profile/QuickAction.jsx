@@ -1,7 +1,14 @@
+/**
+ * Quick action view.
+ */
+
 import { motion } from "framer-motion";
 
-// ─── Quick Action ──────────────────────────────────────────────────────
+// ─── Quick Action
 
+/**
+ * Renders the quick action component.
+ */
 function QuickAction({ icon: Icon, label, color = "indigo", onClick }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600 hover:bg-indigo-100",

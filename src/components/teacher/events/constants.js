@@ -1,4 +1,8 @@
-// ─── Constants ──────────────────────────────────────────────────────────
+/**
+ * Definitions and helpers for constants.
+ */
+
+// ─── Constants
 
 export const EVENT_TYPES = {
   sports: { label: "Sports", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },

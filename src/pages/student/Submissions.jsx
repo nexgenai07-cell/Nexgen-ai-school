@@ -1,27 +1,24 @@
-// src/modules/student/pages/Submissions.jsx
 
 /**
- * ============================================
  * STUDENT SUBMISSIONS - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Track and manage student assignment submissions
- * 
+ *
  * API Endpoints:
  * - GET /api/assignments/submissions/ - List submissions
  * - GET /api/assignments/assignments/ - List assignments
  * - GET /api/assignments/submissions/{id}/ - Get submission details
  * - DELETE /api/assignments/submissions/{id}/ - Delete submission
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from submissions (read-only)
  * - assignment_title from submissions (read-only)
  * - teacher_name from assignments (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -68,11 +65,14 @@ import {
   UserCircle,
 } from "lucide-react";
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads student name.
+ */
 const getStudentName = (submission) => {
   if (!submission) return null;
-  // ✅ 1. PRIORITY: Use student_name from API (new field!)
+  //  1. PRIORITY: Use student_name from API (new field!)
   if (submission.student_name && submission.student_name !== 'null') return submission.student_name;
   // 2. FALLBACK: Use student object
   if (submission.student) {
@@ -83,9 +83,12 @@ const getStudentName = (submission) => {
   return null;
 };
 
+/**
+ * Loads assignment title from submission.
+ */
 const getAssignmentTitleFromSubmission = (submission) => {
   if (!submission) return null;
-  // ✅ 1. PRIORITY: Use assignment_title from API (new field!)
+  //  1. PRIORITY: Use assignment_title from API (new field!)
   if (submission.assignment_title && submission.assignment_title !== 'null') return submission.assignment_title;
   // 2. FALLBACK: Use assignment object
   if (submission.assignment) {
@@ -96,9 +99,12 @@ const getAssignmentTitleFromSubmission = (submission) => {
   return null;
 };
 
+/**
+ * Loads teacher name.
+ */
 const getTeacherName = (assignment) => {
   if (!assignment) return null;
-  // ✅ 1. PRIORITY: Use teacher_name from API (new field!)
+  //  1. PRIORITY: Use teacher_name from API (new field!)
   if (assignment.teacher_name && assignment.teacher_name !== 'null') return assignment.teacher_name;
   // 2. FALLBACK: Use teacher object
   if (assignment.teacher) {
@@ -109,6 +115,9 @@ const getTeacherName = (assignment) => {
   return null;
 };
 
+/**
+ * Loads subject name.
+ */
 const getSubjectName = (assignment) => {
   if (!assignment) return null;
   if (assignment.subject_name && assignment.subject_name !== 'null') return assignment.subject_name;
@@ -120,8 +129,11 @@ const getSubjectName = (assignment) => {
   return null;
 };
 
-// ─── Toast ─────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -149,8 +161,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Status Badge ──────────────────────────────────────────────────────
+// ─── Status Badge
 
+/**
+ * Renders the status badge component.
+ */
 function StatusBadge({ status }) {
   const configs = {
     submitted: { color: "bg-emerald-100 text-emerald-700", icon: CheckCircle, label: "Submitted" },
@@ -172,8 +187,11 @@ function StatusBadge({ status }) {
   );
 }
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 function StatCard({ label, value, icon: Icon, color = "indigo", delay = 0 }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600",
@@ -204,12 +222,18 @@ function StatCard({ label, value, icon: Icon, color = "indigo", delay = 0 }) {
   );
 }
 
-// ─── Submission Card ──────────────────────────────────────────────────
+// ─── Submission Card
 
+/**
+ * Renders the submission card component.
+ */
 function SubmissionCard({ submission, assignment, onViewDetails, onDelete }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -236,6 +260,9 @@ function SubmissionCard({ submission, assignment, onViewDetails, onDelete }) {
   const teacherName = getTeacherName(assignment);
   const subjectName = getSubjectName(assignment);
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async (e) => {
     e.stopPropagation();
     if (await confirmDialog("Are you sure you want to delete this submission?")) {
@@ -254,7 +281,7 @@ function SubmissionCard({ submission, assignment, onViewDetails, onDelete }) {
     >
       <div className="p-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-          {/* Left: Info */}
+          {/* Left: Info*/}
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100/30 flex items-center justify-center flex-shrink-0">
               <FileText className="h-6 w-6 text-indigo-600" />
@@ -299,7 +326,7 @@ function SubmissionCard({ submission, assignment, onViewDetails, onDelete }) {
             </div>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Actions*/}
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
@@ -329,7 +356,7 @@ function SubmissionCard({ submission, assignment, onViewDetails, onDelete }) {
           </div>
         </div>
 
-        {/* Expanded Details */}
+        {/* Expanded Details*/}
         <AnimatePresence>
           {isExpanded && (
             <motion.div
@@ -394,12 +421,18 @@ function SubmissionCard({ submission, assignment, onViewDetails, onDelete }) {
   );
 }
 
-// ─── Submission Details Modal ─────────────────────────────────────────
+// ─── Submission Details Modal
 
+/**
+ * Renders the submission details modal component.
+ */
 function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -415,6 +448,9 @@ function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
 
   if (!submission) return null;
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -435,6 +471,9 @@ function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
   const teacherName = getTeacherName(assignment);
   const subjectName = getSubjectName(assignment);
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async () => {
     if (await confirmDialog("Are you sure you want to delete this submission?")) {
       setIsDeleting(true);
@@ -460,7 +499,7 @@ function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="flex-shrink-0 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0 pr-3">
@@ -483,7 +522,7 @@ function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <StatusBadge status={submission.status} />
 
@@ -548,7 +587,7 @@ function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex-shrink-0 flex justify-end gap-3 border-t border-gray-100 px-6 py-4 bg-gray-50/50">
           <button
             onClick={handleDelete}
@@ -579,8 +618,11 @@ function SubmissionDetailsModal({ submission, assignment, onClose, onDelete }) {
   );
 }
 
-// ─── Empty State ──────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the premium empty state component.
+ */
 function PremiumEmptyState({ icon: Icon, title, description, action }) {
   return (
     <motion.div
@@ -608,8 +650,12 @@ function PremiumEmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the submissions component.
+ * Dispatches: fetchSubmissions, fetchAssignments, deleteSubmission.
+ */
 function Submissions() {
   const dispatch = useDispatch();
   const submissions = useSelector(selectStudentSubmissions);
@@ -628,7 +674,7 @@ function Submissions() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────
+  // ─── Fetch Data
   const loadData = async () => {
     try {
       await Promise.all([
@@ -645,7 +691,7 @@ function Submissions() {
     loadData();
   }, [dispatch]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading) return;
 
@@ -664,7 +710,7 @@ function Submissions() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const list = Array.isArray(submissions) ? submissions : [];
     const total = list.length;
@@ -676,7 +722,7 @@ function Submissions() {
     return { total, submitted, graded, pending, late };
   }, [submissions]);
 
-  // ─── Filter Submissions ─────────────────────────────────────────
+  // ─── Filter Submissions
   const filteredSubmissions = useMemo(() => {
     const list = Array.isArray(submissions) ? submissions : [];
     
@@ -702,7 +748,7 @@ function Submissions() {
   }, [submissions, filterStatus, debouncedSearchTerm]);
   const submissionsPages = usePagination(filteredSubmissions);
 
-  // ─── Handlers ──────────────────────────────────────────────────
+  // ─── Handlers
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -710,11 +756,18 @@ function Submissions() {
     setToast({ message: "Submissions refreshed", type: "info" });
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (submission) => {
     setSelectedSubmission(submission);
     setShowDetailsModal(true);
   };
 
+  /**
+   * Event handler for delete submission.
+   * Dispatches: deleteSubmission.
+   */
   const handleDeleteSubmission = async (id) => {
     try {
       await dispatch(deleteSubmission(id)).unwrap();
@@ -725,12 +778,15 @@ function Submissions() {
     }
   };
 
+  /**
+   * Event handler for close details.
+   */
   const handleCloseDetails = () => {
     setShowDetailsModal(false);
     setSelectedSubmission(null);
   };
 
-  // ─── Get assignment for submission ──────────────────────────────
+  // ─── Get assignment for submission
   const getAssignmentForSubmission = (submission) => {
     if (!submission) return null;
     const assignmentId = submission.assignment || submission.assignment_id;
@@ -751,7 +807,7 @@ function Submissions() {
         {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Submissions"
         subtitle="Track and manage your assignment submissions"
@@ -779,7 +835,7 @@ function Submissions() {
 
       <div className="mt-6" />
 
-      {/* ─── Stats ────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="stat-card-animate">
           <StatCard label="Total" value={stats.total} icon={FileText} color="indigo" delay={0.05} />
@@ -795,7 +851,7 @@ function Submissions() {
         </div>
       </div>
 
-      {/* ─── Debug Info ────────────────────────────────────────────── */}
+      {/* ─── Debug Info*/}
       {submissions?.length === 0 && !loading && !error && (
         <div className="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
           <div className="flex items-start gap-3">
@@ -816,7 +872,7 @@ function Submissions() {
         </div>
       )}
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -864,7 +920,7 @@ function Submissions() {
           </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Filter Chips*/}
         <AnimatePresence>
           {showFilters && (
             <motion.div
@@ -902,7 +958,7 @@ function Submissions() {
         </AnimatePresence>
       </motion.div>
 
-      {/* ─── Submissions List ────────────────────────────────────────── */}
+      {/* ─── Submissions List*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -961,7 +1017,7 @@ function Submissions() {
         )}
       </motion.div>
 
-      {/* ─── Details Modal ────────────────────────────────────────────── */}
+      {/* ─── Details Modal*/}
       <AnimatePresence>
         {showDetailsModal && selectedSubmission && (
           <SubmissionDetailsModal
@@ -973,7 +1029,7 @@ function Submissions() {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Submissions Module</p>
       </div>

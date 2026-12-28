@@ -1,10 +1,7 @@
-// src/modules/teacher/pages/TeacherProfile.jsx
 
 /**
- * ============================================
- * TEACHER PROFILE - PREMIUM CLEAN (UPDATED)
- * ============================================
- * 
+ * TEACHER PROFILE - PREMIUM CLEAN
+ *
  * Clean, professional teacher profile with:
  * - Modern design
  * - Smooth animations
@@ -12,9 +9,9 @@
  * - Real data integration
  * - Responsive design
  * - Stats from API
- * - Updated to use new API field names (user_name, etc.)
- * ============================================
- */
+ * - Updated to use API fields names (user_name, etc.)
+ *
+*/
 
 import { EmptyState } from "@/components/shared/ListState";
 import { getFieldErrors } from "@/hooks/useZodValidation";
@@ -27,7 +24,7 @@ import { useDispatch, useSelector } from "react-redux";
 import PageHeader from "@/components/layouts/PageHeader";
 import { User, Mail, Phone, MapPin, Calendar, BookOpen, GraduationCap, Edit, Shield, Clock, AlertCircle, Loader2, Sparkles, Award, School, Camera, Settings, Users, FileCheck, BarChart3, Lock, Save, ChevronRight, UserCircle, BookMarked, UserCheck, CalendarDays } from "lucide-react";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchProfile,
   updateProfile,
@@ -48,13 +45,17 @@ import PasswordModal from "@/components/teacher/profile/PasswordModal";
 import LoadingState from "@/components/teacher/profile/LoadingState";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the teacher profile component.
+ * Dispatches: fetchProfile, fetchStudents, fetchAssignments, fetchAttendanceStats, fetchTeacherClasses, updateProfile, changePassword.
+ */
 function TeacherProfile() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const profile = useSelector(selectTeacherProfile);
   const loading = useSelector(selectTeacherLoading);
   const submitting = useSelector(selectTeacherSubmitting);
@@ -65,7 +66,7 @@ function TeacherProfile() {
   const assignments = useSelector(selectTeacherAssignments);
   const attendanceStats = useSelector(selectTeacherAttendanceStats);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [isEditing, setIsEditing] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -84,18 +85,22 @@ function TeacherProfile() {
   const [dataFetched, setDataFetched] = useState(false);
   const [statsLoading, setStatsLoading] = useState(true);
 
-  // ─── Calculate Stats ──────────────────────────────────────────────────
+  // ─── Calculate Stats
   const totalStudents = students?.length || 0;
   const totalSubjects = profile?.subject_specialization ? 1 : 0;
   const totalAssignments = assignments?.length || 0;
   const attendanceRate = attendanceStats?.percentage || 0;
 
-  // ─── Get Name and Email using helpers ──────────────────────────────
+  // ─── Get Name and Email using helpers
   const fullName = getTeacherName(profile);
   const userEmail = getTeacherEmail(profile);
 
-  // ─── Fetch Profile ────────────────────────────────────────────────────
+  // ─── Fetch Profile
   useEffect(() => {
+    /**
+     * Loads data.
+     * Dispatches: fetchProfile.
+     */
     const fetchData = async () => {
       try {
         await dispatch(fetchProfile()).unwrap();
@@ -108,8 +113,12 @@ function TeacherProfile() {
     fetchData();
   }, [dispatch]);
 
-  // ─── Fetch Stats ──────────────────────────────────────────────────────
+  // ─── Fetch Stats
   useEffect(() => {
+    /**
+     * Loads stats.
+     * Dispatches: fetchStudents, fetchAssignments, fetchAttendanceStats, fetchTeacherClasses.
+     */
     const fetchStats = async () => {
       setStatsLoading(true);
       try {
@@ -126,7 +135,7 @@ function TeacherProfile() {
     fetchStats();
   }, [dispatch]);
 
-  // ─── Populate form when profile loads ────────────────────────────────
+  // ─── Populate form when profile loads
   useEffect(() => {
     if (profile) {
       // Extract user data from profile (handling both old and new API formats)
@@ -152,12 +161,16 @@ function TeacherProfile() {
     }
   }, [profile]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  /**
+   * Event handler for save.
+   * Dispatches: updateProfile.
+   */
   const handleSave = async () => {
     const [firstError] = Object.values(getFieldErrors(teacherProfileSchema, formData));
     if (firstError) {
@@ -183,6 +196,10 @@ function TeacherProfile() {
     }
   };
 
+  /**
+   * Event handler for password change.
+   * Dispatches: changePassword.
+   */
   const handlePasswordChange = async (data) => {
     try {
       await dispatch(changePassword(data)).unwrap();
@@ -193,7 +210,7 @@ function TeacherProfile() {
     }
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && !dataFetched) {
     return (
       <div className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto">
@@ -208,7 +225,7 @@ function TeacherProfile() {
     );
   }
 
-  // ─── Error State ─────────────────────────────────────────────────────
+  // ─── Error State
   if (error && !dataFetched) {
     return (
       <div className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto">
@@ -235,14 +252,14 @@ function TeacherProfile() {
     );
   }
 
-  // ─── No Data ─────────────────────────────────────────────────────────
+  // ─── No Data
   if (!profile) {
     return (
       <EmptyState icon={PageHeader} title="No profile data" description="Your profile information is not available." />
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   const displayName = formData.name || fullName || "Teacher";
   const displayEmail = formData.email || userEmail || "No email";
   const initials = getInitials(displayName);
@@ -261,7 +278,7 @@ function TeacherProfile() {
         bgColor="bg-indigo-50" 
       />
 
-      {/* ─── Profile Header - Full Color ────────────────────────────── */}
+      {/* ─── Profile Header - Full Color*/}
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -271,7 +288,7 @@ function TeacherProfile() {
         
         <div className="relative px-4 sm:px-6 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            {/* Avatar */}
+            {/* Avatar*/}
             <div className="relative">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white/30 bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl font-bold text-white shadow-lg">
                 {initials}
@@ -281,7 +298,7 @@ function TeacherProfile() {
               </button>
             </div>
 
-            {/* Name & Details */}
+            {/* Name & Details*/}
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-xl sm:text-2xl font-bold text-white">
@@ -310,7 +327,7 @@ function TeacherProfile() {
               </div>
             </div>
 
-            {/* Actions */}
+            {/* Actions*/}
             <div className="flex items-center gap-2">
               {!isEditing ? (
                 <button
@@ -352,7 +369,7 @@ function TeacherProfile() {
         </div>
       </motion.div>
 
-      {/* ─── Stats Row ────────────────────────────────────────────────── */}
+      {/* ─── Stats Row*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard 
           label="Students" 
@@ -388,9 +405,9 @@ function TeacherProfile() {
         />
       </div>
 
-      {/* ─── Details Grid ────────────────────────────────────────────── */}
+      {/* ─── Details Grid*/}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {/* Personal Details */}
+        {/* Personal Details*/}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -480,14 +497,14 @@ function TeacherProfile() {
           )}
         </motion.div>
 
-        {/* Quick Info & Actions */}
+        {/* Quick Info & Actions*/}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
           className="space-y-4"
         >
-          {/* Quick Info Card */}
+          {/* Quick Info Card*/}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
             <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Clock className="h-5 w-5 text-amber-500" />
@@ -501,7 +518,7 @@ function TeacherProfile() {
             </div>
           </div>
 
-          {/* Security Card */}
+          {/* Security Card*/}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
             <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Shield className="h-5 w-5 text-indigo-500" />
@@ -523,7 +540,7 @@ function TeacherProfile() {
         </motion.div>
       </div>
 
-      {/* ─── Quick Actions ────────────────────────────────────────────── */}
+      {/* ─── Quick Actions*/}
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -574,7 +591,7 @@ function TeacherProfile() {
         </div>
       </motion.div>
 
-      {/* ─── Password Modal ──────────────────────────────────────────── */}
+      {/* ─── Password Modal*/}
       <PasswordModal
         isOpen={isPasswordModalOpen}
         onClose={() => setIsPasswordModalOpen(false)}

@@ -1,3 +1,7 @@
+/**
+ * Redux slice that holds the chat state and updates it as requests progress.
+ */
+
 import { createSlice } from '@reduxjs/toolkit';
 import {
   initChat,
@@ -21,29 +25,73 @@ const chatSlice = createSlice({
     activeChild: null,
   },
   reducers: {
+    /**
+     * Toggles compact.
+     *
+     * @param state The state value used by this request.
+     */
     toggleCompact: (state) => {
       state.isCompactOpen = !state.isCompactOpen;
     },
+    /**
+     * Handles the close compact operation.
+     *
+     * @param state The state value used by this request.
+     */
     closeCompact: (state) => {
       state.isCompactOpen = false;
     },
+    /**
+     * Sets active child.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setActiveChild: (state, action) => {
       state.activeChild = action.payload;
     },
+    /**
+     * Clears current chat.
+     *
+     * @param state The state value used by this request.
+     */
     clearCurrentChat: (state) => {
       state.currentSession = null;
       state.messages = [];
     },
+    /**
+     * Adds session to list.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     addSessionToList: (state, action) => {
       state.sessions.unshift(action.payload);
     },
+    /**
+     * Sets current session.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setCurrentSession: (state, action) => {
       state.currentSession = action.payload;
     },
+    /**
+     * Sets messages.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setMessages: (state, action) => {
       state.messages = action.payload;
     },
   },
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     builder
       // initChat

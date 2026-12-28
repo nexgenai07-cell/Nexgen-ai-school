@@ -1,3 +1,7 @@
+/**
+ * Definitions and helpers for finance.schema.
+ */
+
 import { z } from "zod";
 
 const positiveAmount = z.coerce

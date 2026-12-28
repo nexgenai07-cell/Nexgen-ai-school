@@ -1,9 +1,13 @@
+/**
+ * View details modal view.
+ */
+
 import { Utensils, ShoppingCart, X, Tag } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { formatCurrency, formatDate, getStatusColor, getStatusLabel } from "./utils";
 import { ORDER_STATUS, CATEGORY_COLORS } from "./constants";
 
-// --- View Details Modal ------------------------------------------------
+// --- View Details Modal
 const ViewDetailsModal = ({ isOpen, onClose, item, type }) => {
   if (!isOpen || !item) return null;
 

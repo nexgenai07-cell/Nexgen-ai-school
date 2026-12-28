@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Documents.jsx
+/**
+ * Documents view.
+ *
+ * Data comes from: @/api/documents.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -35,9 +40,9 @@ import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as documentsEndpoints from "@/api/documents.api";
 import * as usersEndpoints from "@/api/users.api";
 
-// ─── API Endpoints ──────────────────────────────────────────────────────
+// ─── API Endpoints
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -47,6 +52,9 @@ const formatDate = (dateString) => {
   });
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleString("en-PK", {
@@ -58,6 +66,9 @@ const formatDateTime = (dateString) => {
   });
 };
 
+/**
+ * Loads file icon.
+ */
 const getFileIcon = (filename) => {
   if (!filename) return <File className="w-4 h-4" />;
   const ext = filename.split('.').pop()?.toLowerCase();
@@ -99,7 +110,7 @@ const TYPE_COLORS = {
   default: "bg-gray-50 text-gray-700 border-gray-200",
 };
 
-// ─── Document Type Modal ──────────────────────────────────────────────
+// ─── Document Type Modal
 const DocumentTypeModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(documentTypeSchema, formData, isOpen);
 
@@ -176,7 +187,7 @@ const DocumentTypeModal = ({ isOpen, onClose, mode, formData, setFormData, onSav
   );
 };
 
-// ─── Document Upload Modal ─────────────────────────────────────────────
+// ─── Document Upload Modal
 const DocumentUploadModal = ({ isOpen, onClose, formData, setFormData, onSave, loading, documentTypes, users, filePreview }) => {
   const { errors, validate } = useZodValidation(documentUploadSchema, formData, isOpen);
 
@@ -289,7 +300,7 @@ const DocumentUploadModal = ({ isOpen, onClose, formData, setFormData, onSave, l
   );
 };
 
-// ─── Document Details Modal ────────────────────────────────────────────
+// ─── Document Details Modal
 const DocumentDetailsModal = ({ isOpen, onClose, document, getTypeName, getUserName, formatDateTime }) => {
   if (!isOpen || !document) return null;
 
@@ -325,9 +336,9 @@ const DocumentDetailsModal = ({ isOpen, onClose, document, getTypeName, getUserN
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Documents = () => {
-  // ─── State ──────────────────────────────────────────────────────────────
+  // ─── State
   const [activeTab, setActiveTab] = useState("documents");
   const [documents, setDocuments] = useState([]);
   const [documentTypes, setDocumentTypes] = useState([]);
@@ -352,13 +363,13 @@ const Documents = () => {
   const [docFormData, setDocFormData] = useState({ user: "", doc_type: "", file: null, title: "", description: "", filePreview: null });
   const itemsPerPage = 10;
 
-  // ─── Toast Helper ──────────────────────────────────────────────────────
+  // ─── Toast Helper
   const showToast = useCallback((message, type) => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -393,31 +404,40 @@ const Documents = () => {
     fetchData();
   }, [fetchData]);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchData();
     showToast("Data refreshed", "success");
   };
 
-  // ─── Helper Functions ─────────────────────────────────────────────────
+  // ─── Helper Functions
   const getTypeName = (typeId) => {
     if (!typeId) return "—";
     const type = documentTypes.find(t => t.id === typeId);
     return type?.name || "—";
   };
 
+  /**
+   * Loads user name.
+   */
   const getUserName = (userId) => {
     if (!userId) return "—";
     const user = users.find(u => u.id === userId);
     return user?.name || user?.full_name || "—";
   };
 
+  /**
+   * Loads document count.
+   */
   const getDocumentCount = (typeId) => {
     if (!typeId) return 0;
     return documents.filter(doc => doc.doc_type === typeId).length;
   };
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredDocuments = useMemo(() => {
     return documents.filter(doc => {
       if (filterType !== "all" && doc.doc_type !== Number(filterType)) return false;
@@ -447,7 +467,7 @@ const Documents = () => {
   const typeStartIndex = (currentPage - 1) * itemsPerPage;
   const typePageItems = filteredTypes.slice(typeStartIndex, typeStartIndex + itemsPerPage);
 
-  // ─── Stats ─────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = documents.length;
     const byType = {};
@@ -466,7 +486,7 @@ const Documents = () => {
     return { total, totalDocs, typesWithDocs };
   }, [documentTypes, documents]);
 
-  // ─── CRUD Operations ────────────────────────────────────────────────────
+  // ─── CRUD Operations
   
   // Document Types
   const handleSaveType = async () => {
@@ -574,19 +594,19 @@ const Documents = () => {
     }
   };
 
-  // ─── Clear Filters ─────────────────────────────────────────────────────
+  // ─── Clear Filters
   const clearFilters = () => {
     setSearchTerm("");
     setFilterType("all");
   };
 
-  // ─── Tabs ─────────────────────────────────────────────────────────────
+  // ─── Tabs
   const tabs = [
     { id: "documents", label: "Documents", icon: <FileText className="w-4 h-4" />, count: documents.length },
     { id: "types", label: "Document Types", icon: <FolderOpen className="w-4 h-4" />, count: documentTypes.length },
   ];
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -601,7 +621,7 @@ const Documents = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-8 px-4 sm:px-6 lg:px-8">
@@ -635,7 +655,7 @@ const Documents = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         {activeTab === "documents" ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card className="p-4 border-l-4 border-l-blue-500">
@@ -674,7 +694,7 @@ const Documents = () => {
           </div>
         )}
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex gap-6 -mb-px min-w-max" aria-label="Tabs">
             {tabs.map((tab) => {
@@ -700,7 +720,7 @@ const Documents = () => {
           </nav>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col sm:flex-row gap-4">
@@ -842,7 +862,7 @@ const Documents = () => {
         </Card>
       </div>
 
-      {/* Document Type Modal */}
+      {/* Document Type Modal*/}
       <DocumentTypeModal
         isOpen={typeModalOpen}
         onClose={() => { setTypeModalOpen(false); setSelectedType(null); }}
@@ -853,7 +873,7 @@ const Documents = () => {
         loading={saving}
       />
 
-      {/* Document Upload Modal */}
+      {/* Document Upload Modal*/}
       <DocumentUploadModal
         isOpen={docModalOpen}
         onClose={() => { setDocModalOpen(false); setDocFormData({ user: "", doc_type: "", file: null, title: "", description: "", filePreview: null }); }}
@@ -866,7 +886,7 @@ const Documents = () => {
         filePreview={docFormData.filePreview}
       />
 
-      {/* Document Details Modal */}
+      {/* Document Details Modal*/}
       <DocumentDetailsModal
         isOpen={detailsModalOpen}
         onClose={() => { setDetailsModalOpen(false); setSelectedDocument(null); }}
@@ -876,7 +896,7 @@ const Documents = () => {
         formatDateTime={formatDateTime}
       />
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}
@@ -893,7 +913,7 @@ const Documents = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : "bg-red-600"} text-white text-sm px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4" />}

@@ -1,4 +1,7 @@
-// src/modules/admin/pages/Students.jsx
+/**
+ * Students view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useCallback } from "react";
 import {
@@ -36,13 +39,13 @@ const STATUS_ICON = {
   rejected: "✕",
 };
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const getInitials = (name) => {
   if (!name) return "S";
   return name.charAt(0).toUpperCase();
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Students = () => {
   const {
     loading, 
@@ -69,13 +72,13 @@ const Students = () => {
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  // ─── Toast ──────────────────────────────────────────────────────────
+  // ─── Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Modal Handlers ──────────────────────────────────────────────
+  // ─── Modal Handlers
   const openAdd = useCallback(() => { 
     setEditingStudent(null); 
     setModalOpen(true); 
@@ -86,7 +89,7 @@ const Students = () => {
     setModalOpen(true); 
   }, []);
 
-  // ─── Submit Handler ──────────────────────────────────────────────
+  // ─── Submit Handler
   const handleSubmit = useCallback(async (values) => {
     setSaving(true);
     try {
@@ -107,7 +110,7 @@ const Students = () => {
     }
   }, [editingStudent, update, create, showToast]);
 
-  // ─── Delete Handler ──────────────────────────────────────────────
+  // ─── Delete Handler
   const handleDelete = useCallback(async () => {
     if (!deletingStudent) return;
     setSaving(true);
@@ -123,7 +126,7 @@ const Students = () => {
     }
   }, [deletingStudent, remove, showToast]);
 
-  // ─── Refresh Handler ──────────────────────────────────────────────
+  // ─── Refresh Handler
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await refresh();
@@ -131,19 +134,19 @@ const Students = () => {
     setRefreshing(false);
   }, [refresh, showToast]);
 
-  // ─── Clear Search ──────────────────────────────────────────────
+  // ─── Clear Search
   const clearSearch = useCallback(() => {
     setSearchTerm("");
   }, [setSearchTerm]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = {
     total: records.length,
     active: records.filter(s => s.status === 'active').length,
     pending: records.filter(s => s.status === 'pending').length,
   };
 
-  // ─── Loading State ──────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -167,7 +170,7 @@ const Students = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -208,7 +211,7 @@ const Students = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Students</p>
@@ -265,7 +268,7 @@ const Students = () => {
               <EmptyState icon={User} title={searchTerm ? "No students match your search" : "No students found"} description={searchTerm ? "Try adjusting your search terms" : "Add your first student to get started"} actionLabel="Add Student" onAction={openAdd} />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((student) => (
@@ -317,7 +320,7 @@ const Students = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -400,7 +403,7 @@ const Students = () => {
         </Card>
       </div>
 
-      {/* Modals */}
+      {/* Modals*/}
       {modalOpen && (
         <UserFormModal
           role="student"
@@ -426,7 +429,7 @@ const Students = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

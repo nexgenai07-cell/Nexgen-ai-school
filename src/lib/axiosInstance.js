@@ -1,10 +1,19 @@
-// src/services/api.js
+/**
+ * Shared Axios client for all backend requests.
+ *
+ * Adds the tenant header and access token to each request, renews an expired
+ * access token using the refresh token, signs the user out when the session
+ * cannot be recovered, and reports failed data loading to the user.
+ */
+
 import axios from "axios";
 import { reportLoadError } from "@/utils/loadErrors";
 
+/** Backend base URL and school tenant, both configurable through environment variables. */
 const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 const TENANT_SLUG = import.meta.env.VITE_TENANT_SLUG || "default-school";
 
+/** Preconfigured client with JSON headers and a request timeout. */
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -13,8 +22,10 @@ const api = axios.create({
   timeout: 30000,
 });
 
-// ─── Helper Functions ──────────────────────────────────────────────────────
-
+/**
+ * Reads the saved session from local storage.
+ * Returns an empty object when nothing is stored or the value is not valid JSON.
+ */
 const getAuthData = () => {
   try {
     const data = localStorage.getItem("auth_data");
@@ -24,18 +35,19 @@ const getAuthData = () => {
   }
 };
 
+/** Returns the current access token, falling back to the standalone storage key. */
 const getToken = () => {
   const authData = getAuthData();
   return authData.access || localStorage.getItem("access_token") || null;
 };
 
+/** Returns the current refresh token, falling back to the standalone storage key. */
 const getRefreshToken = () => {
   const authData = getAuthData();
   return authData.refresh || localStorage.getItem("refresh_token") || null;
 };
 
-// ─── Clear Auth Data ──────────────────────────────────────────────────────
-
+/** Removes every session related value so no stale login remains in the browser. */
 const clearAuthData = () => {
   localStorage.removeItem("auth_data");
   localStorage.removeItem("access_token");
@@ -46,21 +58,19 @@ const clearAuthData = () => {
   sessionStorage.removeItem("access_token");
 };
 
-// ─── Request Interceptor ──────────────────────────────────────────────────
-
+/**
+ * Request interceptor: identifies the school tenant and, when the user is
+ * signed in, attaches the access token as a bearer token.
+ */
 api.interceptors.request.use(
   (config) => {
     const token = getToken();
     
-    // Always ensure tenant header is present
     config.headers['X-Tenant-Slug'] = TENANT_SLUG;
     
     if (token) {
-      // Try Bearer format (most common for JWT)
       config.headers.Authorization = `Bearer ${token}`;
       
-      // If your backend uses Token format instead, uncomment this line and comment the one above:
-      // config.headers.Authorization = `Token ${token}`;
     }
     
     return config;
@@ -68,8 +78,10 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ─── Response Interceptor ──────────────────────────────────────────────────
-
+/**
+ * Response interceptor: successful responses pass through unchanged, while
+ * failures are logged and handled centrally.
+ */
 api.interceptors.response.use(
   (response) => {
     return response;
@@ -84,7 +96,10 @@ api.interceptors.response.use(
       data: error.response?.data,
     });
     
-    // If it's a 401 and we haven't retried yet
+    /**
+     * An unauthorized response usually means the access token has expired.
+     * The retry flag ensures each request is replayed only once, preventing loops.
+     */
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       
@@ -93,6 +108,10 @@ api.interceptors.response.use(
       if (refreshToken) {
         try {
           
+          /**
+           * The plain Axios client is used on purpose, so a failed refresh request does
+           * not pass through these interceptors again.
+           */
           const response = await axios.post(
             `${API_BASE_URL}/token/refresh/`,
             { refresh: refreshToken },
@@ -106,38 +125,39 @@ api.interceptors.response.use(
           
           const { access } = response.data;
           
+          // Save the new token and repeat the original request with it.
           if (access) {
-            // ✅ Update stored tokens
             const authData = getAuthData();
             authData.access = access;
             localStorage.setItem("auth_data", JSON.stringify(authData));
             localStorage.setItem("access_token", access);
             
             
-            // ✅ Retry the original request with new token
             originalRequest.headers.Authorization = `Bearer ${access}`;
             return api(originalRequest);
           }
         } catch (refreshError) {
           console.error("❌ Token refresh failed:", refreshError.response?.data || refreshError.message);
-          // Fall through to clear auth
         }
       } else {
         console.warn("⚠️ No refresh token available");
       }
     }
     
-    // ✅ Clear auth on any 401 that couldn't be resolved
+    // The session could not be recovered: clear it and send the user to the login page.
     if (error.response?.status === 401) {
       console.error("❌ Authentication failed, clearing auth data");
       clearAuthData();
       
-      // ✅ Only redirect if not already on login page
       if (!window.location.pathname.includes("/login")) {
         window.location.href = "/login";
       }
     }
     
+    /**
+     * Only failed data loading is reported here. Cancelled and unauthorized
+     * requests are excluded, and save actions handle their own error messages.
+     */
     if (originalRequest?.method === "get" && !axios.isCancel(error) && error.response?.status !== 401) {
       reportLoadError();
     }

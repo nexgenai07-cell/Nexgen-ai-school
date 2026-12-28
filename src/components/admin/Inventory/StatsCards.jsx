@@ -1,6 +1,13 @@
+/**
+ * Stats cards view.
+ */
+
 import { Package, AlertTriangle, TrendingUp, Layers } from 'lucide-react';
 import Card from '@/components/ui/Card';
 
+/**
+ * Renders the stats cards component.
+ */
 const StatsCards = ({ stats }) => {
   if (!stats) {
     return (

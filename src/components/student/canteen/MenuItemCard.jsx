@@ -1,15 +1,25 @@
+/**
+ * Menu item card view.
+ */
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Plus, Minus, Layers, XCircle } from "lucide-react";
 import { getCategoryIcon } from "./utils";
 
-// ─── Menu Item Card ────────────────────────────────────────────────────
+// ─── Menu Item Card
 
+/**
+ * Renders the menu item card component.
+ */
 function MenuItemCard({ item, onAddToCart, isInCart }) {
   const [quantity, setQuantity] = useState(isInCart ? 1 : 0);
   const [isHovered, setIsHovered] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
+  /**
+   * Helper that handles format price.
+   */
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -19,12 +29,18 @@ function MenuItemCard({ item, onAddToCart, isInCart }) {
     }).format(price || 0);
   };
 
+  /**
+   * Event handler for add.
+   */
   const handleAdd = () => {
     const newQty = quantity + 1;
     setQuantity(newQty);
     onAddToCart(item, newQty);
   };
 
+  /**
+   * Event handler for remove.
+   */
   const handleRemove = () => {
     const newQty = Math.max(0, quantity - 1);
     setQuantity(newQty);

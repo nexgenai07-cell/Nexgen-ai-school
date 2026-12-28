@@ -1,8 +1,15 @@
-// ─── Smart Name Resolution ────────────────────────────────────────────
+/**
+ * Definitions and helpers for utils.
+ */
 
+// ─── Smart Name Resolution
+
+/**
+ * Loads bus number.
+ */
 export const getBusNumber = (busStudent) => {
   if (!busStudent) return "N/A";
-  // ✅ 1. PRIORITY: Use bus_number from API (new field!)
+  //  1. PRIORITY: Use bus_number from API (new field!)
   if (busStudent.bus_number && busStudent.bus_number !== 'null') return busStudent.bus_number;
   // 2. FALLBACK: Use bus object
   if (busStudent.bus) {
@@ -13,9 +20,12 @@ export const getBusNumber = (busStudent) => {
   return "N/A";
 };
 
+/**
+ * Loads student name.
+ */
 export const getStudentName = (busStudent) => {
   if (!busStudent) return "N/A";
-  // ✅ 1. PRIORITY: Use student_name from API (new field!)
+  //  1. PRIORITY: Use student_name from API (new field!)
   if (busStudent.student_name && busStudent.student_name !== 'null') return busStudent.student_name;
   // 2. FALLBACK: Use student object
   if (busStudent.student) {
@@ -26,9 +36,12 @@ export const getStudentName = (busStudent) => {
   return "N/A";
 };
 
+/**
+ * Loads pickup stop name.
+ */
 export const getPickupStopName = (busStudent) => {
   if (!busStudent) return "N/A";
-  // ✅ 1. PRIORITY: Use pickup_stop_name from API (new field!)
+  //  1. PRIORITY: Use pickup_stop_name from API (new field!)
   if (busStudent.pickup_stop_name && busStudent.pickup_stop_name !== 'null') return busStudent.pickup_stop_name;
   // 2. FALLBACK: Use pickup_stop object
   if (busStudent.pickup_stop) {
@@ -39,9 +52,12 @@ export const getPickupStopName = (busStudent) => {
   return "N/A";
 };
 
+/**
+ * Loads drop stop name.
+ */
 export const getDropStopName = (busStudent) => {
   if (!busStudent) return "N/A";
-  // ✅ 1. PRIORITY: Use drop_stop_name from API (new field!)
+  //  1. PRIORITY: Use drop_stop_name from API (new field!)
   if (busStudent.drop_stop_name && busStudent.drop_stop_name !== 'null') return busStudent.drop_stop_name;
   // 2. FALLBACK: Use drop_stop object
   if (busStudent.drop_stop) {
@@ -52,6 +68,9 @@ export const getDropStopName = (busStudent) => {
   return "N/A";
 };
 
+/**
+ * Loads route name.
+ */
 export const getRouteName = (busStudent, routes) => {
   if (!busStudent) return "N/A";
   const routeId = busStudent.route || busStudent.route_id || busStudent.bus?.route;

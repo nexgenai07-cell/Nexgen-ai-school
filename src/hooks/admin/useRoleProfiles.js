@@ -1,4 +1,9 @@
-// src/modules/admin/hooks/useRoleProfiles.js
+/**
+ * Custom hook: use role profiles.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 import { useState, useEffect, useMemo } from "react";
 import {
   getUsers,
@@ -19,6 +24,9 @@ const PROFILE_FNS = {
   parent: getParentProfiles,
 };
 
+/**
+ * Custom hook for role profiles.
+ */
 export function useRoleProfiles(role, searchFields = (r) => [r.name, r.email]) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -29,6 +37,9 @@ export function useRoleProfiles(role, searchFields = (r) => [r.name, r.email]) {
 
   // Load data
   useEffect(() => {
+    /**
+     * Helper that handles load.
+     */
     const load = async () => {
       setLoading(true);
       setLoadError(null);
@@ -64,6 +75,9 @@ export function useRoleProfiles(role, searchFields = (r) => [r.name, r.email]) {
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(startIndex, startIndex + pageSize);
 
+  /**
+   * Helper that handles go to page.
+   */
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };

@@ -1,43 +1,10 @@
 /**
- * ============================================
- * APP ROUTES
- * ============================================
- * 
- * Purpose: Main application routing configuration
- * Used by: App component
- * 
- * Features:
- * - Public routes (login, register, forgot password)
- * - Protected routes (requires authentication)
- * - Role-based routes (admin, teacher, student, parent)
- * - Dashboard layout wrapper
- * - AI workspace route
- * - Catch-all redirect to login
- * 
- * Route Structure:
- * ┌─────────────────────────────────────────────────────┐
- * │ PublicRoutes (login, register, forgot-password)   │
- * ├─────────────────────────────────────────────────────┤
- * │ ProtectedRoute (requires auth)                    │
- * │   └── DashboardLayout                            │
- * │         ├── AdminRoutes                          │
- * │         ├── TeacherRoutes                       │
- * │         ├── StudentRoutes                       │
- * │         ├── ParentRoutes                        │
- * │         └── /ai-workspace                       │
- * ├─────────────────────────────────────────────────────┤
- * │ * → redirect to /login                           │
- * └─────────────────────────────────────────────────────┘
- * 
- * Dependencies:
- * - React Router for routing
- * - DashboardLayout for authenticated pages
- * - ProtectedRoute for authentication guard
- * - Role-based route configurations
- * ============================================
+ * Top level route configuration.
+ *
+ * Combines the public routes with the role based route groups. Every signed in
+ * page is protected and shares the same dashboard layout.
  */
 
-// ✅ CORRECT: No .jsx extension for package imports
 import { lazy } from "react";
 import {
   Routes,
@@ -53,42 +20,26 @@ import TeacherRoutes from "./TeacherRoutes.jsx";
 import StudentRoutes from "./StudentRoutes.jsx";
 import ParentRoutes from "./ParentRoutes.jsx";
 
+/** The AI workspace is loaded only when the user first opens it. */
 const AiWorkspacePage = lazy(() => import("@/pages/chat/AiWorkspacePage/AiWorkspacePage"));
 
-/**
- * AppRoutes Component
- * 
- * Main routing configuration for the entire application
- * 
- * @returns {JSX.Element} Route configuration with all app routes
- * 
- * @example
- * // In App.jsx:
- * <BrowserRouter>
- *   <AppRoutes />
- * </BrowserRouter>
- */
+/** Declares the complete route tree of the application. */
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public routes (login, register, forgot-password) */}
       {PublicRoutes}
 
-      {/* Protected routes (requires authentication) */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          {/* Role-based routes */}
           {AdminRoutesComponent}
           {TeacherRoutes}
           {StudentRoutes}
           {ParentRoutes}
           
-          {/* AI Workspace - accessible to all authenticated users */}
           <Route path="/ai-workspace" element={<AiWorkspacePage />} />
         </Route>
       </Route>
 
-      {/* Catch-all redirect to login */}
       <Route
         path="*"
         element={

@@ -1,6 +1,13 @@
+/**
+ * Confirm dialog view.
+ */
+
 import { useEffect, useRef, useState } from "react";
 import { registerConfirmDialog } from "@/utils/confirmDialog";
 
+/**
+ * Renders the confirm dialog component.
+ */
 function ConfirmDialog() {
   const dialogRef = useRef(null);
   const resolveRef = useRef(null);
@@ -19,6 +26,9 @@ function ConfirmDialog() {
     []
   );
 
+  /**
+   * Helper that handles answer.
+   */
   const answer = (confirmed) => {
     resolveRef.current?.(confirmed);
     resolveRef.current = null;

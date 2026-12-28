@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT SETTINGS COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Parent settings page for managing profile, preferences, and security
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title, subtitle, and breadcrumbs
  * - Profile management (name, email, phone, address, occupation)
@@ -24,25 +22,25 @@
  * - Loading and error states
  * - Toast notifications
  * - Form validation
- * 
+ *
  * Dependencies:
  * - react-redux for state management
  * - @/components/layout/PageHeader
  * - @/components/ui/* for UI components
  * - @/modules/parent/store/parentThunks
  * - react-hook-form for form validation
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/users/parents/ - Get parent profile
  * - PATCH /api/users/parents/{id}/ - Update parent profile
  * - POST /api/auth/change-password/ - Change password
  * - GET /api/users/students/ - Get children
  * - POST /api/auth/logout/ - Logout
- * 
+ *
  * Usage:
  * <Route path="/parent/settings" element={<ParentSettings />} />
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState } from "@/components/shared/ListState";
@@ -97,8 +95,11 @@ import {
   selectParentError,
 } from "@/store/parent/parentSlice";
 
-// ─── Change Password Modal ──────────────────────────────────────────────
+// ─── Change Password Modal
 
+/**
+ * Renders the change password modal component.
+ */
 const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
   const [formData, setFormData] = useState({
     current_password: "",
@@ -127,6 +128,9 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
     }
   }, [isOpen]);
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
     if (errors[field]) {
@@ -152,6 +156,9 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
     }
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = getFieldErrors(passwordChangeSchema, formData);
@@ -181,7 +188,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3 sm:space-y-4">
-          {/* Current Password */}
+          {/* Current Password*/}
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-600 mb-1">
               Current Password <span className="text-red-500">*</span>
@@ -205,7 +212,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
             {errors.current_password && <p className="text-xs text-red-500 mt-1">{errors.current_password}</p>}
           </div>
 
-          {/* New Password */}
+          {/* New Password*/}
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-600 mb-1">
               New Password <span className="text-red-500">*</span>
@@ -228,7 +235,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
             </div>
             {errors.new_password && <p className="text-xs text-red-500 mt-1">{errors.new_password}</p>}
             
-            {/* Password Strength Indicator */}
+            {/* Password Strength Indicator*/}
             {formData.new_password && (
               <div className="mt-2">
                 <div className="flex items-center gap-2">
@@ -246,7 +253,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
             )}
           </div>
 
-          {/* Confirm Password */}
+          {/* Confirm Password*/}
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-600 mb-1">
               Confirm Password <span className="text-red-500">*</span>
@@ -270,7 +277,7 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
             {errors.confirm_password && <p className="text-xs text-red-500 mt-1">{errors.confirm_password}</p>}
           </div>
 
-          {/* Buttons */}
+          {/* Buttons*/}
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 pt-2">
             <Button variant="outline" size="sm" onClick={onClose} disabled={loading} className="w-full sm:w-auto min-h-[36px] sm:min-h-[40px]">
               Cancel
@@ -286,19 +293,23 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent settings component.
+ * Dispatches: fetchProfile, fetchParentLinks, updateProfile.
+ */
 const ParentSettings = () => {
   const [profileErrors, setProfileErrors] = useState({});
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const profile = useSelector(selectParentProfile);
   const children = useSelector(selectParentLinks);
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
@@ -314,16 +325,16 @@ const ParentSettings = () => {
   const [toast, setToast] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchProfile());
     dispatch(fetchParentLinks());
   }, [dispatch]);
 
-  // ─── Populate Form on Profile Load ──────────────────────────────────
+  // ─── Populate Form on Profile Load
   useEffect(() => {
     if (profile) {
       setFormData({
@@ -336,11 +347,15 @@ const ParentSettings = () => {
     }
   }, [profile]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
   };
 
+  /**
+   * Event handler for save profile.
+   * Dispatches: updateProfile.
+   */
   const handleSaveProfile = async () => {
     const profileIssues = getFieldErrors(profileSchema, formData);
     setProfileErrors(profileIssues);
@@ -363,6 +378,9 @@ const ParentSettings = () => {
     }
   };
 
+  /**
+   * Event handler for change password.
+   */
   const handleChangePassword = async (data) => {
     setIsChangingPassword(true);
     try {
@@ -378,12 +396,18 @@ const ParentSettings = () => {
     }
   };
 
+  /**
+   * Event handler for logout.
+   */
   const handleLogout = () => {
     // In a real implementation, this would dispatch a logout action
     localStorage.removeItem("auth_data");
     window.location.href = "/login";
   };
 
+  /**
+   * Event handler for deactivate.
+   */
   const handleDeactivate = () => {
     // In a real implementation, this would call an API endpoint
     showToast("Account deactivated successfully", "success");
@@ -393,12 +417,15 @@ const ParentSettings = () => {
     }, 1500);
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && !profile) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -415,10 +442,10 @@ const ParentSettings = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* ─── Toast ──────────────────────────────────────────────────────── */}
+      {/* ─── Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : 
@@ -438,7 +465,7 @@ const ParentSettings = () => {
         </div>
       )}
 
-      {/* ─── Page Header ────────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Settings"
@@ -447,7 +474,7 @@ const ParentSettings = () => {
         />
       </FadeIn>
 
-      {/* ─── Error Message ────────────────────────────────────────────── */}
+      {/* ─── Error Message*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -460,7 +487,7 @@ const ParentSettings = () => {
         </div>
       )}
 
-      {/* ─── Profile Section ───────────────────────────────────────────── */}
+      {/* ─── Profile Section*/}
       <FadeIn>
         <Card className="p-4 sm:p-6 border border-gray-100">
           <div className="flex items-center justify-between mb-4 sm:mb-6">
@@ -611,9 +638,9 @@ const ParentSettings = () => {
         </Card>
       </FadeIn>
 
-      {/* ─── Settings Grid ────────────────────────────────────────────── */}
+      {/* ─── Settings Grid*/}
       <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        {/* Security */}
+        {/* Security*/}
         <StaggerItem>
           <Card className="p-4 sm:p-6 border border-gray-100 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-center gap-2 mb-4">
@@ -653,7 +680,7 @@ const ParentSettings = () => {
           </Card>
         </StaggerItem>
 
-        {/* Preferences */}
+        {/* Preferences*/}
         <StaggerItem>
           <Card className="p-4 sm:p-6 border border-gray-100 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-center gap-2 mb-4">
@@ -692,7 +719,7 @@ const ParentSettings = () => {
           </Card>
         </StaggerItem>
 
-        {/* Children */}
+        {/* Children*/}
         <StaggerItem>
           <Card className="p-4 sm:p-6 border border-gray-100 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-center gap-2 mb-4">
@@ -724,7 +751,7 @@ const ParentSettings = () => {
           </Card>
         </StaggerItem>
 
-        {/* Account */}
+        {/* Account*/}
         <StaggerItem>
           <Card className="p-4 sm:p-6 border border-gray-100 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-center gap-2 mb-4">
@@ -757,7 +784,7 @@ const ParentSettings = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* ─── Change Password Modal ────────────────────────────────────── */}
+      {/* ─── Change Password Modal*/}
       <ChangePasswordModal
         isOpen={isPasswordModalOpen}
         onClose={() => setIsPasswordModalOpen(false)}
@@ -765,7 +792,7 @@ const ParentSettings = () => {
         loading={isChangingPassword}
       />
 
-      {/* ─── Logout Confirmation Dialog ────────────────────────────────── */}
+      {/* ─── Logout Confirmation Dialog*/}
       <ConfirmDialog
         isOpen={isLogoutDialogOpen}
         onClose={() => setIsLogoutDialogOpen(false)}
@@ -777,7 +804,7 @@ const ParentSettings = () => {
         onCancel={() => setIsLogoutDialogOpen(false)}
       />
 
-      {/* ─── Deactivate Confirmation Dialog ────────────────────────────── */}
+      {/* ─── Deactivate Confirmation Dialog*/}
       <ConfirmDialog
         isOpen={isDeactivateDialogOpen}
         onClose={() => setIsDeactivateDialogOpen(false)}

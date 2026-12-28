@@ -1,4 +1,9 @@
-// src/modules/admin/pages/PTM.jsx
+/**
+ * Ptm view.
+ *
+ * Data comes from: @/api/academics.api, @/api/ptm.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -20,6 +25,9 @@ import MeetingModal from "@/components/admin/ptm/MeetingModal";
 import AttendeeModal from "@/components/admin/ptm/AttendeeModal";
 
 
+/**
+ * Helper for ptm.
+ */
 const PTM = () => {
   const [activeTab, setActiveTab] = useState("ptm");
   
@@ -145,53 +153,80 @@ const PTM = () => {
     fetchData();
   }, [fetchData]);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchData();
     showToast("PTM data refreshed", "success");
   };
 
+  /**
+   * Loads class name.
+   */
   const getClassName = (classId) => {
     if (!classId) return "—";
     const cls = classes.find(c => c.id === classId);
     return cls?.name || "—";
   };
 
+  /**
+   * Loads ptmname.
+   */
   const getPTMName = (ptmId) => {
     if (!ptmId) return "—";
     const ptm = ptms.find(p => p.id === ptmId);
     return ptm?.name || "—";
   };
 
+  /**
+   * Loads student name.
+   */
   const getStudentName = (studentId) => {
     if (!studentId) return "—";
     const student = students.find(s => s.id === studentId);
     return student?.name || student?.full_name || "—";
   };
 
+  /**
+   * Loads teacher name.
+   */
   const getTeacherName = (teacherId) => {
     if (!teacherId) return "—";
     const teacher = teachers.find(t => t.id === teacherId);
     return teacher?.name || teacher?.full_name || "—";
   };
 
+  /**
+   * Loads parent name.
+   */
   const getParentName = (parentId) => {
     if (!parentId) return "—";
     const parent = parents.find(p => p.id === parentId);
     return parent?.name || parent?.full_name || "—";
   };
 
+  /**
+   * Loads meeting name.
+   */
   const getMeetingName = (meetingId) => {
     if (!meetingId) return "—";
     const meeting = ptmMeetings.find(m => m.id === meetingId);
     return meeting?.ptm_name || meeting?.name || `Meeting ${meetingId}`;
   };
 
+  /**
+   * Loads meeting count.
+   */
   const getMeetingCount = (ptmId) => {
     if (!ptmId) return 0;
     return ptmMeetings.filter(m => m.ptm === ptmId).length;
   };
 
+  /**
+   * Loads attendee count.
+   */
   const getAttendeeCount = (ptmId) => {
     if (!ptmId) return 0;
     const meetings = ptmMeetings.filter(m => m.ptm === ptmId);
@@ -235,6 +270,9 @@ const PTM = () => {
     });
   }, [ptmAttendees, debouncedSearchTerm, filterAttended]);
 
+  /**
+   * Loads page items.
+   */
   const getPageItems = (items) => {
     const totalPages = Math.max(1, Math.ceil(items.length / itemsPerPage));
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -259,6 +297,9 @@ const PTM = () => {
   }, [ptms, ptmMeetings, ptmAttendees]);
 
   
+  /**
+   * Event handler for save ptm.
+   */
   const handleSavePTM = async () => {
     if (!ptmFormData.class_obj || !ptmFormData.name || !ptmFormData.date) {
       showToast("Please fill in all required fields", "error");
@@ -295,6 +336,9 @@ const PTM = () => {
     }
   };
 
+  /**
+   * Event handler for delete ptm.
+   */
   const handleDeletePTM = async () => {
     if (!deletingPTM) return;
     setSaving(true);
@@ -311,6 +355,9 @@ const PTM = () => {
     }
   };
 
+  /**
+   * Event handler for save meeting.
+   */
   const handleSaveMeeting = async () => {
     if (!meetingFormData.ptm || !meetingFormData.student || !meetingFormData.teacher || 
         !meetingFormData.meeting_date || !meetingFormData.start_time || !meetingFormData.end_time) {
@@ -352,6 +399,9 @@ const PTM = () => {
     }
   };
 
+  /**
+   * Event handler for delete meeting.
+   */
   const handleDeleteMeeting = async () => {
     if (!deletingMeeting) return;
     setSaving(true);
@@ -368,6 +418,9 @@ const PTM = () => {
     }
   };
 
+  /**
+   * Event handler for save attendee.
+   */
   const handleSaveAttendee = async () => {
     if (!attendeeFormData.ptm_meeting || !attendeeFormData.parent) {
       showToast("Please fill in all required fields", "error");
@@ -396,6 +449,9 @@ const PTM = () => {
     }
   };
 
+  /**
+   * Event handler for toggle attendance.
+   */
   const handleToggleAttendance = async (attendeeId, currentStatus) => {
     setSaving(true);
     try {
@@ -413,6 +469,9 @@ const PTM = () => {
     }
   };
 
+  /**
+   * Event handler for delete attendee.
+   */
   const handleDeleteAttendee = async () => {
     if (!deletingAttendee) return;
     setSaving(true);
@@ -482,7 +541,7 @@ const PTM = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           <Card className="p-4 border-l-4 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total PTMs</p>
@@ -511,7 +570,7 @@ const PTM = () => {
           </Card>
         </div>
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex gap-1 -mb-px min-w-max" aria-label="Tabs">
             {TABS.map((tab) => {
@@ -543,9 +602,9 @@ const PTM = () => {
           </nav>
         </div>
 
-        {/* ─── Tab Content ────────────────────────────────────────────────── */}
+        {/* ─── Tab Content*/}
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
-          {/* ─── Search & Filters ────────────────────────────────────────── */}
+          {/* ─── Search & Filters*/}
           <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1 relative">
@@ -594,7 +653,7 @@ const PTM = () => {
             </div>
           </div>
 
-          {/* ─── PTM Tab ────────────────────────────────────────────────── */}
+          {/* ─── PTM Tab*/}
           {activeTab === "ptm" && (
             <div className="overflow-x-auto">
               {ptms.length === 0 ? (
@@ -654,7 +713,7 @@ const PTM = () => {
             </div>
           )}
 
-          {/* ─── Meetings Tab ───────────────────────────────────────────── */}
+          {/* ─── Meetings Tab*/}
           {activeTab === "meetings" && (
             <div className="overflow-x-auto">
               {ptmMeetings.length === 0 ? (
@@ -705,7 +764,7 @@ const PTM = () => {
             </div>
           )}
 
-          {/* ─── Attendees Tab ──────────────────────────────────────────── */}
+          {/* ─── Attendees Tab*/}
           {activeTab === "attendees" && (
             <div className="overflow-x-auto">
               {ptmAttendees.length === 0 ? (
@@ -755,9 +814,9 @@ const PTM = () => {
         </Card>
       </div>
 
-      {/* ─── Modals ──────────────────────────────────────────────────────── */}
+      {/* ─── Modals*/}
       
-      {/* PTM Modal */}
+      {/* PTM Modal*/}
       <PTMModal
         isOpen={ptmModalOpen}
         onClose={() => { setPtmModalOpen(false); setSelectedPTM(null); }}
@@ -769,7 +828,7 @@ const PTM = () => {
         classes={classes}
       />
 
-      {/* Meeting Modal */}
+      {/* Meeting Modal*/}
       <MeetingModal
         isOpen={meetingModalOpen}
         onClose={() => { setMeetingModalOpen(false); setSelectedMeeting(null); }}
@@ -783,7 +842,7 @@ const PTM = () => {
         teachers={teachers}
       />
 
-      {/* Attendee Modal */}
+      {/* Attendee Modal*/}
       <AttendeeModal
         isOpen={attendeeModalOpen}
         onClose={() => setAttendeeModalOpen(false)}
@@ -795,7 +854,7 @@ const PTM = () => {
         parents={parents}
       />
 
-      {/* ─── Details Modal ───────────────────────────────────────────────── */}
+      {/* ─── Details Modal*/}
       {detailsModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => { setDetailsModalOpen(false); setSelectedPTM(null); setSelectedMeeting(null); setSelectedAttendee(null); }} />
@@ -849,7 +908,7 @@ const PTM = () => {
         </div>
       )}
 
-      {/* ─── Confirm Dialogs ─────────────────────────────────────────────── */}
+      {/* ─── Confirm Dialogs*/}
       {deletingPTM && (
         <ConfirmDialog open={true} title="Delete PTM" message={`Are you sure you want to delete "${deletingPTM.name}"? This action cannot be undone.`} confirmLabel="Delete" onConfirm={handleDeletePTM} onCancel={() => setDeletingPTM(null)} loading={saving} />
       )}
@@ -862,7 +921,7 @@ const PTM = () => {
         <ConfirmDialog open={true} title="Remove Attendee" message={`Are you sure you want to remove this PTM attendee?`} confirmLabel="Remove" onConfirm={handleDeleteAttendee} onCancel={() => setDeletingAttendee(null)} loading={saving} />
       )}
 
-      {/* ─── Toast ────────────────────────────────────────────────────────── */}
+      {/* ─── Toast*/}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : "bg-red-600"} text-white text-sm px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4" />}

@@ -1,4 +1,7 @@
-// src/components/admin/FeeDetailDrawer/index.jsx
+/**
+ * Fee detail drawer view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
@@ -8,6 +11,9 @@ import { X, Calendar, CreditCard, Receipt } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
+/**
+ * Helper that handles format currency.
+ */
 const formatCurrency = (amount) =>
   new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(amount || 0);
 
@@ -22,6 +28,9 @@ const STATUS_BADGE = {
   waived: "bg-gray-100 text-gray-700 border-gray-200",
 };
 
+/**
+ * Renders the fee detail drawer component.
+ */
 const FeeDetailDrawer = ({ fee, onRecordPayment, onClose }) => {
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [payment, setPayment] = useState({
@@ -36,6 +45,9 @@ const FeeDetailDrawer = ({ fee, onRecordPayment, onClose }) => {
 
   const { errors, validate } = useZodValidation(getPaymentSchema(fee?.balance), payment, showPaymentForm);
 
+  /**
+   * Event handler for record payment.
+   */
   const handleRecordPayment = async (e) => {
     e.preventDefault();
     setError(null);
@@ -68,7 +80,7 @@ const FeeDetailDrawer = ({ fee, onRecordPayment, onClose }) => {
         </div>
 
         <div className="p-6 space-y-6">
-          {/* Fee Summary */}
+          {/* Fee Summary*/}
           <div>
             <div className="flex items-start justify-between mb-3">
               <div>
@@ -102,7 +114,7 @@ const FeeDetailDrawer = ({ fee, onRecordPayment, onClose }) => {
             </p>
           </div>
 
-          {/* Record Payment */}
+          {/* Record Payment*/}
           {fee.balance > 0 && (
             <div>
               {!showPaymentForm ? (
@@ -191,7 +203,7 @@ const FeeDetailDrawer = ({ fee, onRecordPayment, onClose }) => {
             </div>
           )}
 
-          {/* Payment History */}
+          {/* Payment History*/}
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Payment History</p>
             {fee.payments.length === 0 ? (

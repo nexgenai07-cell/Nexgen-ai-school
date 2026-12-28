@@ -1,3 +1,7 @@
+/**
+ * Schema form view.
+ */
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle, Loader2 } from "lucide-react";
@@ -5,11 +9,17 @@ import { CheckCircle, Loader2 } from "lucide-react";
 const controlClass =
   "w-full rounded-xl border px-4 py-2.5 text-sm outline-none transition focus:ring-2";
 
+/**
+ * Helper that handles state class.
+ */
 const stateClass = (hasError) =>
   hasError
     ? "border-red-400 focus:border-red-500 focus:ring-red-200"
     : "border-gray-200 focus:border-blue-500 focus:ring-blue-500";
 
+/**
+ * Renders the schema form component.
+ */
 function SchemaForm({ schema, fields, defaultValues, onSubmit, onCancel, saving, submitLabel }) {
   const {
     register,
@@ -20,6 +30,9 @@ function SchemaForm({ schema, fields, defaultValues, onSubmit, onCancel, saving,
 
   const busy = saving || isSubmitting;
 
+  /**
+   * Helper that handles submit.
+   */
   const submit = async (values) => {
     const serverErrors = await onSubmit(values);
     if (!serverErrors || typeof serverErrors !== "object") return;

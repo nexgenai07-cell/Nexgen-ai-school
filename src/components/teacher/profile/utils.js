@@ -1,9 +1,13 @@
-// ─── Helper Functions ──────────────────────────────────────────────────
+/**
+ * Definitions and helpers for utils.
+ */
+
+// ─── Helper Functions
 
 // Helper to get teacher name from various possible locations
 export const getTeacherName = (profile) => {
   if (!profile) return "Teacher";
-  // Check all possible name locations (new API fields first)
+  // Check all possible name locations (API fields first)
   return profile.user_name || 
          profile.name || 
          profile.full_name || 
@@ -22,11 +26,17 @@ export const getTeacherEmail = (profile) => {
          "No email";
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name || name === "Teacher") return "T";
   return name.split(" ").slice(0, 2).map((n) => n[0]).join("").toUpperCase() || "T";
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {

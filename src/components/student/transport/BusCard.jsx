@@ -1,10 +1,17 @@
+/**
+ * Bus card view.
+ */
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bus, MapPin, CheckCircle, XCircle, AlertCircle, ChevronDown, Route, Eye, UserCircle } from "lucide-react";
 import { getBusNumber, getStudentName, getPickupStopName, getDropStopName, getRouteName } from "./utils";
 
-// ─── Bus Card ──────────────────────────────────────────────────────────
+// ─── Bus Card
 
+/**
+ * Renders the bus card component.
+ */
 function BusCard({ busStudent, route, routes, onViewDetails, index }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -17,6 +24,9 @@ function BusCard({ busStudent, route, routes, onViewDetails, index }) {
   const bus = busStudent?.bus || {};
   const status = bus.status || "active";
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       active: { color: "bg-emerald-100 text-emerald-700", icon: CheckCircle, label: "Active" },
@@ -40,7 +50,7 @@ function BusCard({ busStudent, route, routes, onViewDetails, index }) {
     >
       <div className="p-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-          {/* Left: Bus Info */}
+          {/* Left: Bus Info*/}
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100/30 flex items-center justify-center flex-shrink-0">
               <Bus className="h-6 w-6 text-indigo-600" />
@@ -74,7 +84,7 @@ function BusCard({ busStudent, route, routes, onViewDetails, index }) {
             </div>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Actions*/}
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
@@ -93,7 +103,7 @@ function BusCard({ busStudent, route, routes, onViewDetails, index }) {
           </div>
         </div>
 
-        {/* Expanded Details */}
+        {/* Expanded Details*/}
         <AnimatePresence>
           {isExpanded && (
             <motion.div

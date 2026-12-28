@@ -1,4 +1,7 @@
-// src/components/admin/FeeFormModal.jsx
+/**
+ * Fee form modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { feeSchema } from "@/schemas/operations.schema";
@@ -9,6 +12,9 @@ const STATUS_OPTIONS = ["pending", "partial", "paid", "overdue", "waived"];
 const inputClass =
   "w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none";
 
+/**
+ * Renders the field component.
+ */
 function Field({ label, required, children }) {
   return (
     <label className="block">
@@ -26,7 +32,7 @@ function Field({ label, required, children }) {
  * @param {Array} feeStructures - fee-structure records, for the fee-type dropdown
  * @param {(payload) => Promise<void>} onSubmit
  * @param {() => void} onClose
- */
+*/
 export default function FeeFormModal({ initialData, students, feeStructures, onSubmit, onClose }) {
   const isEdit = Boolean(initialData);
   const [values, setValues] = useState({
@@ -39,6 +45,9 @@ export default function FeeFormModal({ initialData, students, feeStructures, onS
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
+  /**
+   * Event handler for structure change.
+   */
   const handleStructureChange = (id) => {
     const structure = feeStructures.find((fs) => String(fs.id) === String(id));
     setValues((v) => ({
@@ -50,6 +59,9 @@ export default function FeeFormModal({ initialData, students, feeStructures, onS
 
   const { errors, validate } = useZodValidation(feeSchema, values);
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);

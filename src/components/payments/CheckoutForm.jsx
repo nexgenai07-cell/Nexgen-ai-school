@@ -1,11 +1,9 @@
 /**
- * ============================================
  * CHECKOUT FORM COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Stripe payment checkout form for processing payments
  * Used by: StripePaymentModal and payment flows
- * 
+ *
  * Features:
  * - Stripe PaymentElement integration
  * - Secure payment processing
@@ -14,19 +12,19 @@
  * - Amount display with PKR currency
  * - Security indicators
  * - Payment success callback
- * 
+ *
  * Dependencies:
  * - @stripe/react-stripe-js for Stripe integration
  * - lucide-react for icons
  * - @/components/ui/Button for action buttons
- * 
+ *
  * Usage:
  * <CheckoutForm
  *   amount={5000}
  *   onSuccess={handlePaymentSuccess}
  * />
- * ============================================
- */
+ *
+*/
 
 import { confirmDialog } from "@/utils/confirmDialog";
 import { useState, useCallback } from "react";
@@ -45,12 +43,10 @@ import {
 
 
 /**
- * ============================================
  * CHECKOUT FORM COMPONENT
- * ============================================
- * 
+ *
  * Renders a Stripe checkout form with secure payment processing
- * 
+ *
  * @param {Object} props - Component props
  * @param {number|string} props.amount - Amount to be charged (in PKR)
  * @param {Function} props.onSuccess - Callback function when payment succeeds
@@ -58,7 +54,7 @@ import {
  * @param {Function} props.onClose - Callback function to close modal
  * @param {Object} props.paymentIntent - Payment intent object (optional)
  * @returns {JSX.Element} Checkout form UI
- * 
+ *
  * @example
  * // Basic usage
  * <CheckoutForm
@@ -67,7 +63,7 @@ import {
  *     console.log('Payment successful:', paymentIntent);
  *   }}
  * />
- * 
+ *
  * @example
  * // Used in StripePaymentModal
  * <Elements stripe={stripePromise} options={options}>
@@ -76,8 +72,8 @@ import {
  *     onSuccess={() => handlePaymentSuccess()}
  *   />
  * </Elements>
- * ============================================
- */
+ *
+*/
 function CheckoutForm({
   amount,
   onSuccess,
@@ -88,25 +84,23 @@ function CheckoutForm({
   const stripe = useStripe();
   const elements = useElements();
 
-  // ─── State Management ──────────────────────────────────────────────────
+  // ─── State Management
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [paymentStatus, setPaymentStatus] = useState('idle'); // idle | processing | succeeded | failed
 
-  // ─── Handlers ──────────────────────────────────────────────────────────
+  // ─── Handlers
 
   /**
-   * ============================================
    * HANDLE SUBMIT
-   * ============================================
-   * 
+   *
    * Processes the payment:
    * 1. Validates Stripe and elements are available
    * 2. Sets loading state
    * 3. Confirms payment with Stripe
    * 4. Handles errors if payment fails
    * 5. Calls onSuccess callback if payment succeeds
-   */
+*/
   const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
 
@@ -165,12 +159,10 @@ function CheckoutForm({
   }, [stripe, elements, onSuccess, onError]);
 
   /**
-   * ============================================
    * FORMAT CURRENCY
-   * ============================================
-   * 
+   *
    * Formats the amount in PKR currency with proper locale support
-   */
+*/
   const formatCurrency = useCallback((value) => {
     if (!value) return "0";
     const num = Number(value);
@@ -182,12 +174,10 @@ function CheckoutForm({
   }, []);
 
   /**
-   * ============================================
    * HANDLE CLOSE
-   * ============================================
-   * 
+   *
    * Called when user cancels or closes the form
-   */
+*/
   const handleClose = useCallback(async () => {
     if (paymentStatus === 'processing') {
       // Optionally show a confirmation dialog before closing during processing
@@ -201,7 +191,7 @@ function CheckoutForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-      {/* ─── Header ────────────────────────────────────────────────────── */}
+      {/* ─── Header*/}
       <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="h-10 w-10 sm:h-12 sm:w-12 flex items-center justify-center rounded-full bg-blue-600 text-white shrink-0">
@@ -218,7 +208,7 @@ function CheckoutForm({
         </div>
       </div>
 
-      {/* ─── Amount Display ────────────────────────────────────────────── */}
+      {/* ─── Amount Display*/}
       {amount && (
         <div className="rounded-xl border border-green-200 bg-green-50 p-4 sm:p-5">
           <p className="text-xs sm:text-sm text-slate-500">Amount to Pay</p>
@@ -228,7 +218,7 @@ function CheckoutForm({
         </div>
       )}
 
-      {/* ─── Stripe Payment Element ────────────────────────────────────── */}
+      {/* ─── Stripe Payment Element*/}
       <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
         <PaymentElement 
           options={{
@@ -240,14 +230,14 @@ function CheckoutForm({
         />
       </div>
 
-      {/* ─── Error Display ──────────────────────────────────────────────── */}
+      {/* ─── Error Display*/}
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-3 sm:p-4">
           <p className="text-sm font-medium text-red-600 break-words">{error}</p>
         </div>
       )}
 
-      {/* ─── Payment Status ────────────────────────────────────────────── */}
+      {/* ─── Payment Status*/}
       {paymentStatus === 'succeeded' && (
         <div className="rounded-xl border border-green-200 bg-green-50 p-3 sm:p-4">
           <p className="text-sm font-medium text-green-700 flex items-center gap-2">
@@ -257,7 +247,7 @@ function CheckoutForm({
         </div>
       )}
 
-      {/* ─── Security Notice ────────────────────────────────────────────── */}
+      {/* ─── Security Notice*/}
       <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 sm:p-4">
         <ShieldCheck className="text-green-600 shrink-0 mt-0.5" size={18} />
         <div className="min-w-0 flex-1">
@@ -268,7 +258,7 @@ function CheckoutForm({
         </div>
       </div>
 
-      {/* ─── Action Buttons ────────────────────────────────────────────── */}
+      {/* ─── Action Buttons*/}
       <div className="flex flex-col sm:flex-row gap-3 pt-2">
         {onClose && (
           <button
@@ -304,7 +294,7 @@ function CheckoutForm({
         </button>
       </div>
 
-      {/* ─── Footer Note ────────────────────────────────────────────────── */}
+      {/* ─── Footer Note*/}
       <div className="text-center text-xs text-slate-400">
         <p>Powered by Stripe • Secure • PCI compliant</p>
       </div>

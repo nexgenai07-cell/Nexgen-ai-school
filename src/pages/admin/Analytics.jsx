@@ -1,4 +1,7 @@
-// src/modules/admin/pages/Analytics.jsx
+/**
+ * Analytics view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -32,7 +35,7 @@ import { Badge } from "@/components/ui/Badge";
 import { FadeIn } from "@/components/admin/animations/index.jsx";
 import api from "@/lib/axiosInstance";
 
-// ─── API Endpoints ──────────────────────────────────────────────────────
+// ─── API Endpoints
 const STUDENTS_API = "/users/students/";
 const TEACHERS_API = "/users/teachers/";
 const ATTENDANCE_API = "/attendance/attendance/";
@@ -45,7 +48,7 @@ const EVENTS_API = "/events/events/";
 const MESSAGES_API = "/communication/messages/";
 const NOTIFICATIONS_API = "/communication/notifications/";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatCurrency = (amount) => {
   const numAmount = Number(amount);
   if (isNaN(numAmount) || numAmount === 0) {
@@ -62,19 +65,25 @@ const formatCurrency = (amount) => {
   }).format(numAmount);
 };
 
+/**
+ * Loads trend icon.
+ */
 const getTrendIcon = (value) => {
   if (value > 0) return <TrendingUp className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-600" />;
   if (value < 0) return <TrendingDown className="w-3.5 h-3.5 md:w-4 md:h-4 text-red-600" />;
   return <Minus className="w-3.5 h-3.5 md:w-4 md:h-4 text-gray-400" />;
 };
 
+/**
+ * Loads trend color.
+ */
 const getTrendColor = (value) => {
   if (value > 0) return "text-emerald-600";
   if (value < 0) return "text-red-600";
   return "text-gray-400";
 };
 
-// ─── Stats Card Component ──────────────────────────────────────────────
+// ─── Stats Card Component
 const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, trend, trendLabel, subtitle, onClick }) => (
   <Card 
     className={`p-3 md:p-4 hover:shadow-md transition-all duration-200 border-l-4 border-l-blue-500 ${onClick ? 'cursor-pointer hover:scale-[1.02] active:scale-[0.98]' : ''}`}
@@ -117,10 +126,13 @@ const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, trend, trendLa
   </Card>
 );
 
-// ─── Detailed View Modal ───────────────────────────────────────────────
+// ─── Detailed View Modal
 const DetailedViewModal = ({ isOpen, onClose, title, data, columns, type }) => {
   if (!isOpen) return null;
 
+  /**
+   * Exports data.
+   */
   const exportData = () => {
     if (!data || data.length === 0) return;
     try {
@@ -246,7 +258,7 @@ const DetailedViewModal = ({ isOpen, onClose, title, data, columns, type }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Analytics = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -263,7 +275,7 @@ const Analytics = () => {
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
   const [showFilters, setShowFilters] = useState(false);
 
-  // ─── Analytics Data State ────────────────────────────────────────────
+  // ─── Analytics Data State
   const [analyticsData, setAnalyticsData] = useState({
     students: { total: 0, newThisMonth: 0, trend: 0, data: [] },
     teachers: { total: 0, active: 0, trend: 0, data: [] },
@@ -282,7 +294,7 @@ const Analytics = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Safe API Fetch ──────────────────────────────────────────────────
+  // ─── Safe API Fetch
   const safeFetch = useCallback(async (url, fallbackData = []) => {
     try {
       const response = await api.get(url);
@@ -300,7 +312,7 @@ const Analytics = () => {
     }
   }, []);
 
-  // ─── Fetch Analytics Data ──────────────────────────────────────────────
+  // ─── Fetch Analytics Data
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -567,13 +579,16 @@ const Analytics = () => {
     fetchAnalytics();
   }, [fetchAnalytics]);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchAnalytics();
     showToast("Analytics refreshed successfully", "success");
   };
 
-  // ─── Open Detailed View ──────────────────────────────────────────────
+  // ─── Open Detailed View
   const openDetailedView = useCallback((type, title, data, columns) => {
     if (!data || data.length === 0) {
       showToast(`No detailed data available for ${title}`, 'info');
@@ -588,7 +603,7 @@ const Analytics = () => {
     });
   }, [showToast]);
 
-  // ─── Column Definitions ──────────────────────────────────────────────
+  // ─── Column Definitions
   const columnDefs = useMemo(() => ({
     students: [
       { key: 'name', label: 'Name' },
@@ -656,13 +671,13 @@ const Analytics = () => {
     ],
   }), []);
 
-  // ─── Clear Date Filters ──────────────────────────────────────────────
+  // ─── Clear Date Filters
   const clearDateFilters = useCallback(() => {
     setDateRange({ from: '', to: '' });
     showToast('Date filters cleared', 'info');
   }, [showToast]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -681,7 +696,7 @@ const Analytics = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8">
@@ -731,7 +746,7 @@ const Analytics = () => {
           </div>
         )}
 
-        {/* ─── Date Range Filters ────────────────────────────────────────── */}
+        {/* ─── Date Range Filters*/}
         {showFilters && (
           <Card className="p-3 md:p-4 border-gray-100">
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 items-end">
@@ -763,7 +778,7 @@ const Analytics = () => {
           </Card>
         )}
 
-        {/* ─── Stats Row 1: Core Metrics ────────────────────────────────── */}
+        {/* ─── Stats Row 1: Core Metrics*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <StatsCard
             label="Total Students"
@@ -811,7 +826,7 @@ const Analytics = () => {
           />
         </div>
 
-        {/* ─── Stats Row 2: Academic Metrics ────────────────────────────── */}
+        {/* ─── Stats Row 2: Academic Metrics*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <StatsCard
             label="Exams"
@@ -853,7 +868,7 @@ const Analytics = () => {
           />
         </div>
 
-        {/* ─── Stats Row 3: Communication Metrics ────────────────────────── */}
+        {/* ─── Stats Row 3: Communication Metrics*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <StatsCard
             label="Messages"
@@ -891,7 +906,7 @@ const Analytics = () => {
           />
         </div>
 
-        {/* ─── Coming Soon: Detailed Analytics ───────────────────────────── */}
+        {/* ─── Coming Soon: Detailed Analytics*/}
         <Card className="p-4 md:p-6 text-center border-2 border-dashed border-gray-200 hover:border-blue-300 transition-all group cursor-pointer">
           <div className="flex flex-col items-center justify-center py-6 md:py-8">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-blue-50 flex items-center justify-center mb-3 md:mb-4 group-hover:scale-110 transition-transform duration-200">
@@ -916,7 +931,7 @@ const Analytics = () => {
           </div>
         </Card>
 
-        {/* ─── Detailed View Modal ───────────────────────────────────────── */}
+        {/* ─── Detailed View Modal*/}
         <DetailedViewModal
           isOpen={detailedView.isOpen}
           onClose={() => setDetailedView({ ...detailedView, isOpen: false })}
@@ -926,7 +941,7 @@ const Analytics = () => {
           type={detailedView.type}
         />
 
-        {/* ─── Toast ───────────────────────────────────────────────────────── */}
+        {/* ─── Toast*/}
         {toast && (
           <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : toast.type === "error" ? "bg-red-600" : "bg-blue-600"} text-white text-xs md:text-sm px-4 md:px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2 max-w-full md:max-w-md`}>
             {toast.type === "success" && <CheckCircle className="w-4 h-4 shrink-0" />}

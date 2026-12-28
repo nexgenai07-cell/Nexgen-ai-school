@@ -1,13 +1,10 @@
-// src/modules/student/pages/Canteen.jsx
 
 /**
- * ============================================
  * STUDENT CANTEEN PAGE - FULLY FUNCTIONAL
- * ============================================
- * 
+ *
  * Purpose: Browse menu, place orders, and view order history
  * Used by: Student module routes
- * 
+ *
  * Features:
  * - View menu items with real API data
  * - Filter by category
@@ -19,23 +16,23 @@
  * - Responsive design
  * - Toast notifications
  * - Loading states
- * 
+ *
  * API Endpoints:
  * - GET /api/canteen/menu-items/ - Get menu items
  * - GET /api/canteen/categories/ - Get categories
  * - GET /api/canteen/order-items/ - Get orders (Order History)
  * - POST /api/canteen/order-items/ - Create order
  * - GET /api/canteen/order-items/{id}/ - Get single order details
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - category_name from menu-items
  * - student_name from order-items
  * - item_name from order-items
- * 
+ *
  * Usage:
  * <Route path="/student/canteen" element={<Canteen />} />
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -71,8 +68,12 @@ import OrderHistoryCard from "@/components/student/canteen/OrderHistoryCard";
 import PremiumEmptyState from "@/components/student/canteen/PremiumEmptyState";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the canteen component.
+ * Dispatches: fetchMenuItems, fetchCategories, fetchOrders, createOrder.
+ */
 function Canteen() {
   const dispatch = useDispatch();
   const menuItems = useSelector(selectStudentMenuItems);
@@ -91,8 +92,12 @@ function Canteen() {
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [toast, setToast] = useState(null);
 
-  // ─── Load Data ──────────────────────────────────────────────────────
+  // ─── Load Data
 
+  /**
+   * Helper that handles load data.
+   * Dispatches: fetchMenuItems, fetchCategories, fetchOrders.
+   */
   const loadData = async () => {
     try {
       await Promise.all([
@@ -109,13 +114,16 @@ function Canteen() {
     loadData();
   }, [dispatch]);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
     setIsRefreshing(false);
   };
 
-  // ─── Stats ──────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const totalItems = menuItems?.length || 0;
@@ -129,7 +137,7 @@ function Canteen() {
     return { totalItems, availableItems, totalOrders, activeOrders, totalSpent };
   }, [menuItems, orders]);
 
-  // ─── Filter Menu Items ─────────────────────────────────────────────
+  // ─── Filter Menu Items
 
   const filteredItems = useMemo(() => {
     if (!menuItems) return [];
@@ -155,8 +163,11 @@ function Canteen() {
   }, [menuItems, filterCategory, debouncedSearchTerm]);
   const itemsPages = usePagination(filteredItems);
 
-  // ─── Cart Functions ─────────────────────────────────────────────────
+  // ─── Cart Functions
 
+  /**
+   * Event handler for add to cart.
+   */
   const handleAddToCart = (item, quantity) => {
     setCart(prev => {
       const existing = prev.find(i => i.id === item.id);
@@ -176,6 +187,9 @@ function Canteen() {
     });
   };
 
+  /**
+   * Event handler for update quantity.
+   */
   const handleUpdateQuantity = (itemId, quantity) => {
     setCart(prev => {
       if (quantity <= 0) {
@@ -187,10 +201,17 @@ function Canteen() {
     });
   };
 
+  /**
+   * Event handler for remove item.
+   */
   const handleRemoveItem = (itemId) => {
     setCart(prev => prev.filter(i => i.id !== itemId));
   };
 
+  /**
+   * Event handler for checkout.
+   * Dispatches: createOrder.
+   */
   const handleCheckout = async () => {
     if (cart.length === 0) return;
 
@@ -219,7 +240,7 @@ function Canteen() {
     return cart.reduce((sum, item) => sum + item.quantity, 0);
   }, [cart]);
 
-  // ─── Loading State ──────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !menuItems?.length) {
     return (
@@ -229,7 +250,7 @@ function Canteen() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -275,7 +296,7 @@ function Canteen() {
           </div>
         </PageHeader>
 
-        {/* Stats */}
+        {/* Stats*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6">
           <PremiumStatCard
             label="Menu Items"
@@ -311,7 +332,7 @@ function Canteen() {
           />
         </div>
 
-        {/* Error State */}
+        {/* Error State*/}
         {error && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -329,7 +350,7 @@ function Canteen() {
           </motion.div>
         )}
 
-        {/* Filters */}
+        {/* Filters*/}
         <div className="mt-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 relative group">
@@ -421,7 +442,7 @@ function Canteen() {
           </AnimatePresence>
         </div>
 
-        {/* Menu Grid */}
+        {/* Menu Grid*/}
         <div className="mt-6">
           {filteredItems.length === 0 ? (
             <PremiumEmptyState
@@ -459,7 +480,7 @@ function Canteen() {
           )}
         </div>
 
-        {/* Order History */}
+        {/* Order History*/}
         {orders && orders.length > 0 && (
           <div className="mt-8 space-y-4">
             <div className="flex items-center gap-3">
@@ -482,7 +503,7 @@ function Canteen() {
           </div>
         )}
 
-        {/* Cart Sidebar */}
+        {/* Cart Sidebar*/}
         <CartSidebar
           cart={cart}
           onUpdateQuantity={handleUpdateQuantity}

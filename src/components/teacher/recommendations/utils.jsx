@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { AlertCircle, AlertTriangle, Info, CheckCircle, Clock, Play, Lightbulb, Users, Brain, Activity, BookOpen, BookMarked } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -38,7 +51,7 @@ export const formatDateTime = (dateString) => {
   }
 };
 
-// ✅ Get priority based on type
+//  Get priority based on type
 export const getPriorityFromType = (type) => {
   const priorityMap = {
     'study_plan': 'high',
@@ -50,7 +63,7 @@ export const getPriorityFromType = (type) => {
   return priorityMap[type] || 'medium';
 };
 
-// ✅ Get readable type label
+//  Get readable type label
 export const getTypeLabel = (type) => {
   const typeMap = {
     'study_plan': 'Study Plan',
@@ -63,7 +76,7 @@ export const getTypeLabel = (type) => {
   return typeMap[type] || type || 'General';
 };
 
-// ✅ Get status with proper mapping
+//  Get status with proper mapping
 export const getStatus = (status) => {
   const statusMap = {
     'pending': 'pending',
@@ -75,6 +88,9 @@ export const getStatus = (status) => {
   return statusMap[status] || 'pending';
 };
 
+/**
+ * Loads priority badge.
+ */
 export const getPriorityBadge = (priority) => {
   const config = {
     high: {
@@ -103,6 +119,9 @@ export const getPriorityBadge = (priority) => {
   );
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const config = {
     pending: {
@@ -141,6 +160,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads type badge.
+ */
 export const getTypeBadge = (type) => {
   const config = {
     study_plan: {
@@ -184,6 +206,9 @@ export const getTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name || name === "Unknown") return "U";
   const parts = name.split(" ");
@@ -191,6 +216,9 @@ export const getInitials = (name) => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -205,7 +233,7 @@ export const getRandomColor = (id) => {
   return colors[(id || 0) % colors.length] || colors[0];
 };
 
-// ─── Animation Variants ──────────────────────────────────────────────
+// ─── Animation Variants
 
 export const containerVariants = {
   hidden: { opacity: 0 },

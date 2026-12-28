@@ -1,3 +1,7 @@
+/**
+ * Behavior log modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { behaviorLogSchema } from "@/schemas/teacher.schema";
@@ -5,8 +9,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ShieldAlert, X, Loader2, Save } from "lucide-react";
 
-// ─── Create/Edit Behavior Log Modal ────────────────────────────────────
+// ─── Create/Edit Behavior Log Modal
 
+/**
+ * Renders the behavior log modal component.
+ */
 const BehaviorLogModal = ({ isOpen, log, onClose, onSave, loading, students }) => {
   const [formData, setFormData] = useState({
     student: "",
@@ -43,11 +50,17 @@ const BehaviorLogModal = ({ isOpen, log, onClose, onSave, loading, students }) =
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;

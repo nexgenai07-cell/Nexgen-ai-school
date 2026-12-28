@@ -1,27 +1,24 @@
-// src/modules/student/pages/StudentNotification.jsx
 
 /**
- * ============================================
  * STUDENT NOTIFICATION - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Displays student notifications with full API integration
  * Used by: Student module routes
- * 
+ *
  * API Endpoints:
  * - GET /api/communication/notifications/ - List notifications
  * - PATCH /api/communication/notifications/{id}/ - Mark as read
  * - POST /api/communication/notifications/mark-all-read/ - Mark all as read
  * - DELETE /api/communication/notifications/{id}/ - Delete notification
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from notifications (read-only)
  * - sender_name from notifications (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -45,8 +42,12 @@ import NotificationDetailsModal from "@/components/student/notification/Notifica
 import PremiumEmptyState from "@/components/student/notification/PremiumEmptyState";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the student notification component.
+ * Dispatches: fetchProfile.
+ */
 function StudentNotification() {
   const dispatch = useDispatch();
   const profile = useSelector(selectStudentProfile);
@@ -60,14 +61,14 @@ function StudentNotification() {
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   
-  // ─── State ──────────────────────────────────────────────────────────
+  // ─── State
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const containerRef = useRef(null);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────
+  // ─── Fetch Data
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -77,7 +78,7 @@ function StudentNotification() {
       const data = response.data?.results || response.data || [];
       setNotifications(data);
       
-      // Debug: Check for new API fields
+      // Debug: Check for API fields
       if (data.length > 0) {
       }
       
@@ -99,7 +100,7 @@ function StudentNotification() {
     fetchData();
   }, [fetchData]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading) return;
 
@@ -118,7 +119,7 @@ function StudentNotification() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = notifications?.length || 0;
     const unread = notifications?.filter((n) => !n.is_read).length || 0;
@@ -134,7 +135,7 @@ function StudentNotification() {
     return { total, unread, read, byType };
   }, [notifications]);
 
-  // ─── Filter notifications ──────────────────────────────────────
+  // ─── Filter notifications
   const filteredNotifications = useMemo(() => {
     if (!notifications) return [];
     
@@ -159,8 +160,11 @@ function StudentNotification() {
   }, [notifications, filterType, debouncedSearchTerm]);
   const notificationsPages = usePagination(filteredNotifications);
 
-  // ─── Handlers ──────────────────────────────────────────────────
+  // ─── Handlers
   
+  /**
+   * Event handler for mark read.
+   */
   const handleMarkRead = async (id) => {
     try {
       await communicationEndpoints.updateNotificationsById(id, { is_read: true });
@@ -179,6 +183,9 @@ function StudentNotification() {
     }
   };
 
+  /**
+   * Event handler for mark all read.
+   */
   const handleMarkAllRead = async () => {
     try {
       await communicationEndpoints.createNotificationsMarkAllRead();
@@ -192,6 +199,9 @@ function StudentNotification() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await fetchData();
@@ -199,11 +209,17 @@ function StudentNotification() {
     setToast({ message: "🔄 Notifications refreshed", type: "info" });
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (notification) => {
     setSelectedNotification(notification);
     setIsDetailsModalOpen(true);
   };
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async (id) => {
     try {
       await communicationEndpoints.removeNotificationsById(id);
@@ -215,12 +231,15 @@ function StudentNotification() {
     }
   };
 
+  /**
+   * Event handler for close details.
+   */
   const handleCloseDetails = () => {
     setIsDetailsModalOpen(false);
     setSelectedNotification(null);
   };
 
-  // ─── Get unique notification types ────────────────────────────
+  // ─── Get unique notification types
   const notificationTypes = useMemo(() => {
     const types = new Set();
     notifications?.forEach(n => {
@@ -239,7 +258,7 @@ function StudentNotification() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50/50 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto">
-      {/* Toast */}
+      {/* Toast*/}
       <AnimatePresence>
         {toast && (
           <Toast
@@ -250,7 +269,7 @@ function StudentNotification() {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Notifications"
         subtitle="Stay updated with your latest notifications"
@@ -287,7 +306,7 @@ function StudentNotification() {
 
       <div className="mt-6" />
 
-      {/* ─── Stats ────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="stat-card-animate">
           <PremiumStatCard
@@ -331,7 +350,7 @@ function StudentNotification() {
         </div>
       </div>
 
-      {/* ─── Error State ──────────────────────────────────────────────── */}
+      {/* ─── Error State*/}
       {error && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -349,7 +368,7 @@ function StudentNotification() {
         </motion.div>
       )}
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -397,7 +416,7 @@ function StudentNotification() {
           </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Filter Chips*/}
         <AnimatePresence>
           {showFilters && (
             <motion.div
@@ -445,7 +464,7 @@ function StudentNotification() {
         </AnimatePresence>
       </motion.div>
 
-      {/* ─── Notifications List ────────────────────────────────────────── */}
+      {/* ─── Notifications List*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -501,7 +520,7 @@ function StudentNotification() {
         )}
       </motion.div>
 
-      {/* ─── Notification Details Modal ────────────────────────────────── */}
+      {/* ─── Notification Details Modal*/}
       <AnimatePresence>
         {isDetailsModalOpen && selectedNotification && (
           <NotificationDetailsModal
@@ -512,7 +531,7 @@ function StudentNotification() {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Notifications Module</p>
       </div>

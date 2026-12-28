@@ -1,9 +1,16 @@
+/**
+ * Complaint detail drawer view.
+ */
+
 import { motion } from "framer-motion";
 import { X, FileText } from "lucide-react";
 import { formatDateTime, getStatusBadge, getSeverityBadge, getTypeLabel } from "./utils";
 
-// ─── Complaint Detail Drawer ──────────────────────────────────────────
+// ─── Complaint Detail Drawer
 
+/**
+ * Renders the complaint detail drawer component.
+ */
 const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
   if (!isOpen || !complaint) return null;
 
@@ -33,13 +40,13 @@ const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
         </div>
 
         <div className="p-6 space-y-5">
-          {/* Title */}
+          {/* Title*/}
           <div>
             <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Title</label>
             <p className="text-base font-medium text-gray-800">{complaint.title}</p>
           </div>
 
-          {/* Type & Status */}
+          {/* Type & Status*/}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Type</label>
@@ -53,7 +60,7 @@ const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
             </div>
           </div>
 
-          {/* Severity & Related Child */}
+          {/* Severity & Related Child*/}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Severity</label>
@@ -65,7 +72,7 @@ const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
             </div>
           </div>
 
-          {/* Description */}
+          {/* Description*/}
           <div>
             <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Description</label>
             <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 text-sm leading-relaxed whitespace-pre-wrap">
@@ -73,7 +80,7 @@ const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
             </div>
           </div>
 
-          {/* Against User */}
+          {/* Against User*/}
           {complaint.against_user && (
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Against</label>
@@ -81,7 +88,7 @@ const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
             </div>
           )}
 
-          {/* Timestamps */}
+          {/* Timestamps*/}
           <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Submitted</label>
@@ -95,7 +102,7 @@ const ComplaintDetailDrawer = ({ isOpen, onClose, complaint }) => {
             )}
           </div>
 
-          {/* Resolution Notes */}
+          {/* Resolution Notes*/}
           {complaint.resolution_notes && (
             <div>
               <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Resolution Notes</label>

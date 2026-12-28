@@ -1,3 +1,7 @@
+/**
+ * Meeting detail modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { meetingSchema } from "@/schemas/teacher.schema";
@@ -6,8 +10,11 @@ import { motion } from "framer-motion";
 import { Handshake, X, Loader2, MapPin, Save } from "lucide-react";
 import { formatDate, formatTime } from "./utils";
 
-// ─── Meeting Detail Modal ──────────────────────────────────────────────
+// ─── Meeting Detail Modal
 
+/**
+ * Renders the meeting detail modal component.
+ */
 const MeetingDetailModal = ({ isOpen, meeting, onClose, onUpdate, loading }) => {
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
@@ -46,6 +53,9 @@ const MeetingDetailModal = ({ isOpen, meeting, onClose, onUpdate, loading }) => 
   const endTime = meeting.end_time || meeting.end || meeting.time_to;
   const location = meeting.location || meeting.room || meeting.venue || meeting.place;
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;

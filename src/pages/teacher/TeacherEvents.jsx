@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherEvents.jsx
 
 /**
- * ============================================
- * TEACHER EVENTS - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER EVENTS - COMPLETE
+ *
  * Purpose: View and manage events
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View events list
  * - Register for events
@@ -21,21 +18,21 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/events/events/ - Get events
  * - POST /api/events/event-participation/ - Register for event
  * - GET /api/events/event-participation/ - Get participations
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - organizer_name instead of organizer (nullable)
  * - event_name available in event-participation responses
  * - student_name available in event-participation responses
- * 
+ *
  * Usage:
  * <Route path="/teacher/events" element={<TeacherEvents />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -49,7 +46,7 @@ import { Calendar, MapPin, Clock, Search, Eye, Filter, ChevronDown, CheckCircle,
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchEvents,
   fetchEventParticipations,
@@ -63,20 +60,20 @@ import StatCard from "@/components/teacher/events/StatCard";
 import EventDetailModal from "@/components/teacher/events/EventDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherEvents() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const events = useSelector(selectTeacherEvents);
   const participations = useSelector(selectTeacherEventParticipations);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterType, setFilterType] = useState("all");
@@ -92,7 +89,7 @@ export default function TeacherEvents() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -117,7 +114,7 @@ export default function TeacherEvents() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -138,12 +135,12 @@ export default function TeacherEvents() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [events, participations]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -159,7 +156,7 @@ export default function TeacherEvents() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredEvents = useMemo(() => {
     let filtered = Array.isArray(events) ? [...events] : [];
@@ -171,7 +168,7 @@ export default function TeacherEvents() {
         (e.name || "").toLowerCase().includes(search) ||
         (e.description || "").toLowerCase().includes(search) ||
         (e.location || "").toLowerCase().includes(search) ||
-        // ✅ Search also in organizer_name
+        //  Search also in organizer_name
         (e.organizer_name || e.organizer || "").toLowerCase().includes(search)
       );
     }
@@ -189,13 +186,13 @@ export default function TeacherEvents() {
     return filtered;
   }, [events, debouncedSearchTerm, filterType, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredEvents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const eventsArray = Array.isArray(events) ? events : [];
@@ -210,6 +207,9 @@ export default function TeacherEvents() {
     };
   }, [events, participations]);
 
+  /**
+   * Helper that handles is registered.
+   */
   const isRegistered = (eventId) => {
     return Array.isArray(participations) && participations.some(p => {
       const event = p.event || p.event_id;
@@ -219,13 +219,20 @@ export default function TeacherEvents() {
 
   const hasActiveFilters = searchTerm || filterType !== "all" || filterStatus !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (event) => {
     setSelectedEvent(event);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for register.
+   * Dispatches: createEventParticipation.
+   */
   const handleRegister = async (eventId) => {
     setRegistering(true);
     try {
@@ -240,6 +247,9 @@ export default function TeacherEvents() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -248,6 +258,9 @@ export default function TeacherEvents() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterType("all");
@@ -256,7 +269,7 @@ export default function TeacherEvents() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && events.length === 0) {
     return (
@@ -269,12 +282,12 @@ export default function TeacherEvents() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Events"
         subtitle="View and manage events"
@@ -294,7 +307,7 @@ export default function TeacherEvents() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -317,7 +330,7 @@ export default function TeacherEvents() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Events"
@@ -349,11 +362,11 @@ export default function TeacherEvents() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -373,7 +386,7 @@ export default function TeacherEvents() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -395,7 +408,7 @@ export default function TeacherEvents() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -415,7 +428,7 @@ export default function TeacherEvents() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -426,7 +439,7 @@ export default function TeacherEvents() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Type Filter */}
+                  {/* Type Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Event Type</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -456,7 +469,7 @@ export default function TeacherEvents() {
                     </div>
                   </div>
 
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -494,7 +507,7 @@ export default function TeacherEvents() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -512,7 +525,7 @@ export default function TeacherEvents() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredEvents.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -553,7 +566,7 @@ export default function TeacherEvents() {
         </motion.div>
       )}
 
-      {/* ─── Events List ──────────────────────────────────────────────── */}
+      {/* ─── Events List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -563,7 +576,7 @@ export default function TeacherEvents() {
               ? "Try adjusting your search or filters to see more results."
               : "There are no events available at the moment. Check back later for updates."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -573,7 +586,7 @@ export default function TeacherEvents() {
           {pageItems.map((event) => {
             const registered = isRegistered(event.id);
             const upcoming = isUpcoming(event.event_date);
-            // ✅ Use new API field: organizer_name (nullable)
+            //  Use API fields: organizer_name (nullable)
             const organizerName = event.organizer_name || event.organizer || null;
             
             return (
@@ -655,7 +668,7 @@ export default function TeacherEvents() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -673,7 +686,7 @@ export default function TeacherEvents() {
                 {pageItems.map((event) => {
                   const registered = isRegistered(event.id);
                   const upcoming = isUpcoming(event.event_date);
-                  // ✅ Use new API field: organizer_name (nullable)
+                  //  Use API fields: organizer_name (nullable)
                   const organizerName = event.organizer_name || event.organizer || null;
                   
                   return (
@@ -747,7 +760,7 @@ export default function TeacherEvents() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -798,7 +811,7 @@ export default function TeacherEvents() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Events Module</p>
         <p className="mt-1">
@@ -809,7 +822,7 @@ export default function TeacherEvents() {
         </p>
       </div>
 
-      {/* ─── Event Detail Modal ────────────────────────────────────── */}
+      {/* ─── Event Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedEvent && (
           <EventDetailModal

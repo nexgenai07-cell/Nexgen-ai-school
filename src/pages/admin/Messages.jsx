@@ -1,3 +1,9 @@
+/**
+ * Messages view.
+ *
+ * Data comes from: @/api/communication.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { RefreshCw, AlertCircle, CheckCircle, Mail, Inbox } from "lucide-react";
@@ -14,6 +20,9 @@ import ComposeMessageModal from "@/components/admin/messages/ComposeMessageModal
 import ViewMessageModal from "@/components/admin/messages/ViewMessageModal";
 
 
+/**
+ * Renders the messages component.
+ */
 const Messages = () => {
   // Tab State
   const [activeTab, setActiveTab] = useState("messages");
@@ -247,7 +256,7 @@ const Messages = () => {
           }
         />
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex gap-0.5 sm:gap-1 -mb-px min-w-max" aria-label="Tabs">
             {tabs.map((tab) => {
@@ -269,7 +278,7 @@ const Messages = () => {
           </nav>
         </div>
 
-        {/* Tab Content */}
+        {/* Tab Content*/}
         {activeTab === "messages" && (
           <MessagesTab
             messages={messages}
@@ -331,7 +340,7 @@ const Messages = () => {
         )}
       </div>
 
-      {/* Compose/Reply Modal */}
+      {/* Compose/Reply Modal*/}
       <ComposeMessageModal
         isOpen={composeOpen}
         onClose={() => {
@@ -343,7 +352,7 @@ const Messages = () => {
         replyTo={replyTo}
       />
 
-      {/* View Message Modal */}
+      {/* View Message Modal*/}
       <ViewMessageModal
         isOpen={viewOpen}
         onClose={() => {
@@ -353,7 +362,7 @@ const Messages = () => {
         message={selectedMessage}
       />
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}
@@ -373,7 +382,7 @@ const Messages = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

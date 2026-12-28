@@ -1,9 +1,13 @@
+/**
+ * Category modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { canteenCategorySchema } from "@/schemas/admin-forms.schema";
 import { X, RefreshCw, CheckCircle, Tag } from "lucide-react";
 
-// --- Category Modal -----------------------------------------------------
+// --- Category Modal
 const CategoryModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(canteenCategorySchema, formData, isOpen);
 

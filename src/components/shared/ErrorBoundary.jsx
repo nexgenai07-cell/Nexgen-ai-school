@@ -1,16 +1,29 @@
+/**
+ * Error boundary view.
+ */
+
 import { Component } from "react";
 
 class ErrorBoundary extends Component {
   state = { hasError: false };
 
+  /**
+   * Loads derived state from error.
+   */
   static getDerivedStateFromError() {
     return { hasError: true };
   }
 
+  /**
+   * Helper that handles component did catch.
+   */
   componentDidCatch(error, info) {
     console.error(error, info.componentStack);
   }
 
+  /**
+   * Helper that handles render.
+   */
   render() {
     if (!this.state.hasError) return this.props.children;
 

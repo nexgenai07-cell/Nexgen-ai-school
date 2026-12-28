@@ -1,12 +1,22 @@
+/**
+ * Fee details modal view.
+ */
+
 import { motion } from "framer-motion";
 import { Clock, CheckCircle, XCircle, AlertCircle, User, X } from "lucide-react";
 import { getStudentName, getFeeTitle } from "./utils";
 
-// ─── Fee Details Modal ───────────────────────────────────────────────
+// ─── Fee Details Modal
 
+/**
+ * Renders the fee details modal component.
+ */
 const FeeDetailsModal = ({ open, fee, onClose }) => {
   if (!open || !fee) return null;
 
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -16,6 +26,9 @@ const FeeDetailsModal = ({ open, fee, onClose }) => {
     }).format(amount || 0);
   };
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -29,6 +42,9 @@ const FeeDetailsModal = ({ open, fee, onClose }) => {
     }
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       paid: { color: "bg-emerald-100 text-emerald-700 border-emerald-200", icon: CheckCircle, label: "Paid" },
@@ -60,7 +76,7 @@ const FeeDetailsModal = ({ open, fee, onClose }) => {
         className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-5 text-white rounded-t-2xl">
           <div className="flex items-start justify-between">
             <div className="min-w-0 pr-3">
@@ -87,7 +103,7 @@ const FeeDetailsModal = ({ open, fee, onClose }) => {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-gray-50 rounded-lg p-3 text-center">
@@ -128,7 +144,7 @@ const FeeDetailsModal = ({ open, fee, onClose }) => {
           </div>
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
           <button
             onClick={onClose}

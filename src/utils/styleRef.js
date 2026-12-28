@@ -1,3 +1,6 @@
+/**
+ * Helper that handles to css name.
+ */
 const toCssName = (key) =>
   key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
@@ -12,6 +15,9 @@ const unitlessProperties = new Set([
   "order",
 ]);
 
+/**
+ * Helper that handles style ref.
+ */
 export const styleRef = (values) => (element) => {
   if (!element || !values) return;
 

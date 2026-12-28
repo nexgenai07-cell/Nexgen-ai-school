@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { STATUS_CONFIG, SEVERITY_LEVELS, COMPLAINT_TYPES } from "./constants";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -22,6 +29,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -37,8 +47,11 @@ export const formatDateTime = (dateString) => {
   }
 };
 
-// ─── Badge Components ──────────────────────────────────────────────────
+// ─── Badge Components
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const config = STATUS_CONFIG[status?.toLowerCase()] || STATUS_CONFIG.pending;
   const Icon = config.icon;
@@ -50,6 +63,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads severity badge.
+ */
 export const getSeverityBadge = (severity) => {
   const config = SEVERITY_LEVELS.find(s => s.value === severity) || SEVERITY_LEVELS[0];
   return (
@@ -59,6 +75,9 @@ export const getSeverityBadge = (severity) => {
   );
 };
 
+/**
+ * Loads type label.
+ */
 export const getTypeLabel = (type) => {
   const found = COMPLAINT_TYPES.find(t => t.value === type);
   return found?.label || type || "Other";

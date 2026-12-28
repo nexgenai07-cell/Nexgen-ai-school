@@ -1,9 +1,16 @@
+/**
+ * Route modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { busRouteSchema } from "@/schemas/operations.schema";
 import { MapPin, X, RefreshCw, CheckCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the route modal component.
+ */
 const RouteModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(busRouteSchema, formData, isOpen);
 

@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherSettings.jsx
 
 /**
- * ============================================
  * TEACHER SETTINGS - FULLY FUNCTIONAL
- * ============================================
- * 
+ *
  * Purpose: Manage teacher settings and preferences
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - Profile management (view and update)
  * - Change password
@@ -22,20 +19,20 @@
  * - Toast notifications
  * - Loading states
  * - Error handling
- * 
+ *
  * API Endpoints:
  * - GET /api/users/teachers/me - Get profile
  * - PATCH /api/users/teachers/me - Update profile
  * - POST /api/users/teachers/me/change-password/ - Change password
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from /api/users/teachers/me response
  * - employee_name from profile (nullable)
- * 
+ *
  * Usage:
  * <Route path="/teacher/settings" element={<TeacherSettings />} />
- * ============================================
- */
+ *
+*/
 
 import { passwordChangeSchema } from "@/schemas/user.schema";
 import { getFieldErrors } from "@/hooks/useZodValidation";
@@ -70,7 +67,7 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchProfile,
   updateProfile,
@@ -79,8 +76,11 @@ import {
 
 import { selectTeacherProfile, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "T";
   return name
@@ -91,8 +91,11 @@ const getInitials = (name) => {
     .toUpperCase() || "T";
 };
 
-// ─── Setting Card ──────────────────────────────────────────────────────
+// ─── Setting Card
 
+/**
+ * Renders the setting card component.
+ */
 const SettingCard = ({ title, description, icon: Icon, children, className = "" }) => {
   return (
     <motion.div
@@ -114,8 +117,11 @@ const SettingCard = ({ title, description, icon: Icon, children, className = "" 
   );
 };
 
-// ─── Toggle Switch ─────────────────────────────────────────────────────
+// ─── Toggle Switch
 
+/**
+ * Renders the toggle switch component.
+ */
 const ToggleSwitch = ({ value, onChange, label, description, disabled = false }) => {
   return (
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
@@ -140,7 +146,7 @@ const ToggleSwitch = ({ value, onChange, label, description, disabled = false })
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherSettings() {
   const [passwordErrors, setPasswordErrors] = useState({});
@@ -148,13 +154,13 @@ export default function TeacherSettings() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const profile = useSelector(selectTeacherProfile);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
@@ -176,7 +182,7 @@ export default function TeacherSettings() {
   const [dataFetched, setDataFetched] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   
-  // ─── Preferences ──────────────────────────────────────────────────────
+  // ─── Preferences
   const [preferences, setPreferences] = useState({
     emailNotifications: true,
     pushNotifications: false,
@@ -185,7 +191,7 @@ export default function TeacherSettings() {
     language: "en",
   });
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -210,7 +216,7 @@ export default function TeacherSettings() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -228,12 +234,12 @@ export default function TeacherSettings() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Set form data when profile loads ──────────────────────────────
+  // ─── Set form data when profile loads
 
   useEffect(() => {
     if (profile) {
       
-      // ✅ Use the actual API fields
+      //  Use the actual API fields
       const displayName = profile.user_name || profile.name || profile.full_name || '';
       const email = profile.email || profile.user?.email || '';
       const phone = profile.phone || profile.phone_number || '';
@@ -252,7 +258,7 @@ export default function TeacherSettings() {
     }
   }, [profile]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -268,8 +274,12 @@ export default function TeacherSettings() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for profile update.
+   * Dispatches: updateProfile.
+   */
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
     const profileIssues = getFieldErrors(profileSchema, formData);
@@ -297,6 +307,10 @@ export default function TeacherSettings() {
     }
   };
 
+  /**
+   * Event handler for password change.
+   * Dispatches: changePassword.
+   */
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     const passwordIssues = getFieldErrors(passwordChangeSchema, passwordData);
@@ -324,6 +338,9 @@ export default function TeacherSettings() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -332,6 +349,9 @@ export default function TeacherSettings() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Event handler for preference toggle.
+   */
   const handlePreferenceToggle = (key) => {
     setPreferences(prev => ({
       ...prev,
@@ -340,6 +360,9 @@ export default function TeacherSettings() {
     toast.success(`${key} preference updated`);
   };
 
+  /**
+   * Event handler for language change.
+   */
   const handleLanguageChange = (e) => {
     const lang = e.target.value;
     setPreferences(prev => ({
@@ -349,6 +372,9 @@ export default function TeacherSettings() {
     toast.success(`Language changed to ${lang}`);
   };
 
+  /**
+   * Event handler for logout all devices.
+   */
   const handleLogoutAllDevices = async () => {
     if (await confirmDialog("Are you sure you want to logout from all devices?")) {
       toast.loading("Logging out from all devices...");
@@ -360,6 +386,9 @@ export default function TeacherSettings() {
     }
   };
 
+  /**
+   * Event handler for two factor toggle.
+   */
   const handleTwoFactorToggle = () => {
     setPreferences(prev => ({
       ...prev,
@@ -368,7 +397,7 @@ export default function TeacherSettings() {
     toast.success(`Two-Factor Authentication ${preferences.twoFactorAuth ? 'disabled' : 'enabled'}`);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && !profile) {
     return (
@@ -381,12 +410,12 @@ export default function TeacherSettings() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Settings"
         subtitle="Manage your profile and preferences"
@@ -406,7 +435,7 @@ export default function TeacherSettings() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       <AnimatePresence>
         {successMessage && (
           <motion.div
@@ -435,7 +464,7 @@ export default function TeacherSettings() {
         )}
       </AnimatePresence>
 
-      {/* ─── Profile Card ────────────────────────────────────────────── */}
+      {/* ─── Profile Card*/}
       <motion.div
         variants={itemVariants}
         className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6"
@@ -473,7 +502,7 @@ export default function TeacherSettings() {
         </div>
       </motion.div>
 
-      {/* ─── Settings Grid ────────────────────────────────────────────── */}
+      {/* ─── Settings Grid*/}
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -481,7 +510,7 @@ export default function TeacherSettings() {
         className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5"
       >
         
-        {/* ─── Profile Information ────────────────────────────────────── */}
+        {/* ─── Profile Information*/}
         <SettingCard
           title="Profile Information"
           description="Update your personal information"
@@ -589,7 +618,7 @@ export default function TeacherSettings() {
           </form>
         </SettingCard>
 
-        {/* ─── Security ────────────────────────────────────────────────── */}
+        {/* ─── Security*/}
         <SettingCard
           title="Security"
           description="Manage your account security"
@@ -636,7 +665,7 @@ export default function TeacherSettings() {
           </div>
         </SettingCard>
 
-        {/* ─── Notifications ───────────────────────────────────────────── */}
+        {/* ─── Notifications*/}
         <SettingCard
           title="Notifications"
           description="Manage your notification preferences"
@@ -659,7 +688,7 @@ export default function TeacherSettings() {
           </div>
         </SettingCard>
 
-        {/* ─── Preferences ─────────────────────────────────────────────── */}
+        {/* ─── Preferences*/}
         <SettingCard
           title="Preferences"
           description="Customize your experience"
@@ -693,7 +722,7 @@ export default function TeacherSettings() {
 
       </motion.div>
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Settings Module</p>
         <p className="mt-1">
@@ -704,7 +733,7 @@ export default function TeacherSettings() {
         </p>
       </div>
 
-      {/* ─── Change Password Modal ────────────────────────────────────── */}
+      {/* ─── Change Password Modal*/}
       <AnimatePresence>
         {isPasswordModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">

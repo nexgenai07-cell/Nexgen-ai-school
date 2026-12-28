@@ -1,4 +1,9 @@
-// src/modules/admin/pages/NotificationManagement.jsx
+/**
+ * Notification management view.
+ *
+ * Data comes from: @/api/communication.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState, LoadingState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -24,9 +29,9 @@ import ConfirmDialog from '@/components/admin/common/ConfirmModal';
 import * as communicationEndpoints from "@/api/communication.api";
 import * as usersEndpoints from "@/api/users.api";
 
-// ─── API Endpoints from Documentation ──────────────────────────────────
+// ─── API Endpoints from Documentation
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleString("en-PK", {
@@ -38,6 +43,9 @@ const formatDateTime = (dateString) => {
   });
 };
 
+/**
+ * Loads type badge.
+ */
 const getTypeBadge = (type) => {
   switch(type?.toLowerCase()) {
     case 'sms':
@@ -51,7 +59,7 @@ const getTypeBadge = (type) => {
   }
 };
 
-// ─── Notification Stats Component ──────────────────────────────────────
+// ─── Notification Stats Component
 const NotificationStats = ({ stats }) => {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -79,7 +87,7 @@ const NotificationStats = ({ stats }) => {
   );
 };
 
-// ─── Notification Filters Component ────────────────────────────────────
+// ─── Notification Filters Component
 const NotificationFilters = ({ 
   filter, setFilter, 
   searchTerm, setSearchTerm,
@@ -137,7 +145,7 @@ const NotificationFilters = ({
   );
 };
 
-// ─── Notification List Component ──────────────────────────────────────
+// ─── Notification List Component
 const NotificationList = ({ 
   notifications, 
   onMarkRead, 
@@ -254,7 +262,7 @@ const NotificationList = ({
   );
 };
 
-// ─── Send Notification Drawer ──────────────────────────────────────────
+// ─── Send Notification Drawer
 const SendNotificationDrawer = ({ 
   isOpen, 
   onClose, 
@@ -344,7 +352,7 @@ const SendNotificationDrawer = ({
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 export default function NotificationManagement() {
   // State
   const [notifications, setNotifications] = useState([]);
@@ -369,12 +377,15 @@ export default function NotificationManagement() {
     type: "sms",
   });
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = 'success') => {
     setToast({ message, type, visible: true });
     setTimeout(() => setToast({ message: '', type: '', visible: false }), 4000);
   };
 
-  // ─── Fetch Functions ──────────────────────────────────────────────────
+  // ─── Fetch Functions
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -424,7 +435,7 @@ export default function NotificationManagement() {
     fetchAllData();
   }, []);
 
-  // ─── Actions ──────────────────────────────────────────────────────────
+  // ─── Actions
   const handleSendNotification = async () => {
     if (!sendForm.user || !sendForm.title || !sendForm.message) {
       showToast("Please fill in all required fields", "error");
@@ -453,6 +464,9 @@ export default function NotificationManagement() {
     }
   };
 
+  /**
+   * Event handler for mark read.
+   */
   const handleMarkRead = async (notification) => {
     try {
       await communicationEndpoints.updateNotificationsById(notification.id, { is_read: true });
@@ -466,6 +480,9 @@ export default function NotificationManagement() {
     }
   };
 
+  /**
+   * Event handler for mark all read.
+   */
   const handleMarkAllRead = async () => {
     try {
       const unreadIds = notifications.filter(n => !n.is_read).map(n => n.id);
@@ -480,6 +497,9 @@ export default function NotificationManagement() {
     }
   };
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -496,11 +516,14 @@ export default function NotificationManagement() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     await fetchAllData();
   };
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredNotifications = useMemo(() => {
     let filtered = notifications;
     
@@ -520,7 +543,7 @@ export default function NotificationManagement() {
     return filtered;
   }, [notifications, filter, debouncedSearchTerm]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = {
     total: notifications.length,
     read: notifications.filter(n => n.is_read).length,
@@ -528,12 +551,12 @@ export default function NotificationManagement() {
     unreadCount: notifications.filter(n => !n.is_read).length,
   };
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredNotifications.length / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filteredNotifications.slice(startIndex, startIndex + pageSize);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && notifications.length === 0) {
     return (
       <FadeIn>
@@ -575,10 +598,10 @@ export default function NotificationManagement() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="p-4 space-y-6 bg-gray-50 min-h-screen px-4 sm:px-6 lg:px-8">
-      {/* Toast */}
+      {/* Toast*/}
       {toast.visible && (
         <div className="fixed top-4 right-4 z-50 max-w-sm w-full bg-white rounded-lg shadow-lg border border-gray-200 p-4 flex items-start gap-3 animate-in slide-in-from-top-4 duration-300">
           {toast.type === 'success' ? (
@@ -658,7 +681,7 @@ export default function NotificationManagement() {
         </Card>
       </FadeIn>
 
-      {/* Send Notification Drawer */}
+      {/* Send Notification Drawer*/}
       <SendNotificationDrawer
         isOpen={isDrawerOpen}
         onClose={() => {
@@ -672,7 +695,7 @@ export default function NotificationManagement() {
         loading={saving}
       />
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}

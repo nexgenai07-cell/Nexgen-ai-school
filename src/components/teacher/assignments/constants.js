@@ -1,6 +1,10 @@
+/**
+ * Definitions and helpers for constants.
+ */
+
 import { CheckCircle, Clock, Upload, AlertCircle } from "lucide-react";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 export const ASSIGNMENT_STATUS = {
   draft: { label: "Draft", color: "bg-gray-100 text-gray-700 border-gray-200" },

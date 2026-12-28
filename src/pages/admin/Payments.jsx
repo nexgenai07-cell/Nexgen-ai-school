@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Payments.jsx
+/**
+ * Payments view.
+ *
+ * Data comes from: @/api/finance.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -22,6 +27,9 @@ import MethodBadge from "@/components/admin/payments/MethodBadge";
 import StatusBadge from "@/components/admin/payments/StatusBadge";
 
 
+/**
+ * Renders the payments component.
+ */
 const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [students, setStudents] = useState([]);
@@ -60,6 +68,9 @@ const Payments = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
+  /**
+   * Loads students.
+   */
   const fetchStudents = async () => {
     try {
       const response = await usersEndpoints.fetchStudents();
@@ -70,6 +81,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Loads payments.
+   */
   const fetchPayments = async () => {
     setLoading(true);
     setRefreshing(false);
@@ -88,6 +102,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchPayments();
@@ -139,6 +156,9 @@ const Payments = () => {
   const pageItems = filtered.slice(startIndex, startIndex + pageSize);
   const hasActiveFilters = filterMethod !== "all" || filterStatus !== "all" || dateFrom || dateTo || searchTerm;
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchInput("");
     setFilterMethod("all");
@@ -147,6 +167,9 @@ const Payments = () => {
     setDateTo("");
   };
 
+  /**
+   * Toggles select all.
+   */
   const toggleSelectAll = () => {
     if (selectedIds.size === pageItems.length && pageItems.length > 0) {
       setSelectedIds(new Set());
@@ -155,6 +178,9 @@ const Payments = () => {
     }
   };
   
+  /**
+   * Toggles select one.
+   */
   const toggleSelectOne = (id) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -163,6 +189,9 @@ const Payments = () => {
     });
   };
 
+  /**
+   * Event handler for export.
+   */
   const handleExport = () => {
     if (filtered.length === 0) { showToast("Nothing to export", "error"); return; }
     const headers = ["Student", "Receipt No", "Amount", "Method", "Date", "Transaction ID", "Status"];
@@ -188,6 +217,9 @@ const Payments = () => {
     showToast("Exported " + filtered.length + " payments", "success");
   };
 
+  /**
+   * Helper that handles open add.
+   */
   const openAdd = () => {
     setModal({ 
       mode: "add", 
@@ -203,10 +235,22 @@ const Payments = () => {
     });
   };
   
+  /**
+   * Helper that handles open view.
+   */
   const openView = (payment) => setModal({ mode: "view", payment });
+  /**
+   * Helper that handles open edit.
+   */
   const openEdit = (payment) => setModal({ mode: "edit", payment: { ...payment } });
+  /**
+   * Helper that handles close modal.
+   */
   const closeModal = () => setModal({ mode: null, payment: null });
 
+  /**
+   * Event handler for add payment.
+   */
   const handleAddPayment = async () => {
     const { payment } = modal;
     if (!payment) return;
@@ -232,6 +276,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Event handler for save edit.
+   */
   const handleSaveEdit = async () => {
     const { payment } = modal;
     if (!payment) return;
@@ -254,6 +301,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Event handler for confirm delete.
+   */
   const handleConfirmDelete = async () => {
     if (!deletingPayment) return;
     setSaving(true);
@@ -269,6 +319,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Event handler for send receipt.
+   */
   const handleSendReceipt = async (payment) => {
     try {
       await financeEndpoints.createPaymentsByIdSendReceipt(payment.id);
@@ -278,6 +331,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Event handler for bulk delete.
+   */
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
     if (!await confirmDialog("Delete " + selectedIds.size + " selected payment(s)?")) return;
@@ -291,6 +347,9 @@ const Payments = () => {
     }
   };
 
+  /**
+   * Helper that handles copy to clipboard.
+   */
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
     setCopiedId(text);
@@ -318,7 +377,7 @@ const Payments = () => {
   return (
     <FadeIn>
       <div className="space-y-6 px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
+        {/* Page Header*/}
         <PageHeader 
           title="Payments" 
           subtitle={`Track and manage all payment transactions across the school${payments.length > 0 ? ` — ${payments.length} total payments` : ""}`}
@@ -359,7 +418,7 @@ const Payments = () => {
           </div>
         )}
 
-        {/* Stats */}
+        {/* Stats*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card className="p-4 border-l-4 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Collected</p>
@@ -383,7 +442,7 @@ const Payments = () => {
           </Card>
         </div>
 
-        {/* Quick Stats Row */}
+        {/* Quick Stats Row*/}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card className="p-4 bg-gradient-to-r from-blue-50 to-blue-100/50 border-blue-200">
             <div className="flex items-center justify-between">
@@ -426,9 +485,9 @@ const Payments = () => {
           </Card>
         </div>
 
-        {/* Main Table Card */}
+        {/* Main Table Card*/}
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100">
-          {/* Filters */}
+          {/* Filters*/}
           <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1 relative">
@@ -531,7 +590,7 @@ const Payments = () => {
             )}
           </div>
 
-          {/* Table */}
+          {/* Table*/}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px]">
               <thead>
@@ -688,7 +747,7 @@ const Payments = () => {
         </Card>
       </div>
 
-      {/* Add Payment Modal */}
+      {/* Add Payment Modal*/}
       {modal.mode === "add" && modal.payment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -800,7 +859,7 @@ const Payments = () => {
         </div>
       )}
 
-      {/* View Modal */}
+      {/* View Modal*/}
       {modal.mode === "view" && modal.payment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -849,7 +908,7 @@ const Payments = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
+      {/* Edit Modal*/}
       {modal.mode === "edit" && modal.payment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -923,7 +982,7 @@ const Payments = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingPayment && (
         <ConfirmDialog
           open={true}
@@ -936,7 +995,7 @@ const Payments = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : toast.type === "error" ? "bg-red-600" : "bg-blue-600"} text-white text-sm px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4" />}

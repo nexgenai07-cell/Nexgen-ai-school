@@ -1,6 +1,12 @@
-// src/components/composite/Statcard.jsx
+/**
+ * Stat card view.
+ */
+
 import Card from '@/components/ui/Card';
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ 
   label, 
   value, 

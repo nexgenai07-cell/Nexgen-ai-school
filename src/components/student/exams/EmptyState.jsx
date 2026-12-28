@@ -1,7 +1,14 @@
+/**
+ * Empty state view.
+ */
+
 import { motion } from "framer-motion";
 
-// ─── Empty State ─────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the empty state component.
+ */
 const EmptyState = ({ icon: Icon, title, description, action }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}

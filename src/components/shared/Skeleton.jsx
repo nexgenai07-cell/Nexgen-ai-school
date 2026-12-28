@@ -1,7 +1,13 @@
+/**
+ * Renders the skeleton component.
+ */
 export function Skeleton({ className = "" }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-lg bg-gray-200 motion-reduce:animate-none ${className}`} />;
 }
 
+/**
+ * Renders the page skeleton component.
+ */
 export function PageSkeleton({ label = "Loading..." }) {
   return (
     <div role="status" className="w-full space-y-6 p-4 sm:p-6">

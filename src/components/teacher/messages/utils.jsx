@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { Mail, MailOpen } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -25,6 +35,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (isRead) => {
   if (isRead) {
     return (
@@ -42,6 +55,9 @@ export const getStatusBadge = (isRead) => {
   );
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name || name === "Unknown" || name.startsWith("User ")) return "U";
   const parts = name.split(" ");
@@ -49,6 +65,9 @@ export const getInitials = (name) => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -63,7 +82,7 @@ export const getRandomColor = (id) => {
   return colors[(id || 0) % colors.length] || colors[0];
 };
 
-// ─── Animation Variants ──────────────────────────────────────────────
+// ─── Animation Variants
 
 export const containerVariants = {
   hidden: { opacity: 0 },

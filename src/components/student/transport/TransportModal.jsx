@@ -1,12 +1,22 @@
+/**
+ * Transport modal view.
+ */
+
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Bus, XCircle } from "lucide-react";
 import { getBusNumber, getStudentName, getPickupStopName, getDropStopName, getRouteName } from "./utils";
 
-// ─── Transport Details Modal ──────────────────────────────────────────
+// ─── Transport Details Modal
 
+/**
+ * Renders the transport modal component.
+ */
 function TransportModal({ busStudent, routes, onClose }) {
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -47,7 +57,7 @@ function TransportModal({ busStudent, routes, onClose }) {
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="flex-shrink-0 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0 pr-3">
@@ -70,7 +80,7 @@ function TransportModal({ busStudent, routes, onClose }) {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-gray-50 rounded-xl p-3">
@@ -105,7 +115,7 @@ function TransportModal({ busStudent, routes, onClose }) {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex-shrink-0 flex justify-end gap-3 border-t border-gray-100 px-6 py-4 bg-gray-50/50">
           <button
             onClick={onClose}

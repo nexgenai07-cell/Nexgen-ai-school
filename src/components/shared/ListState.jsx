@@ -1,10 +1,20 @@
+/**
+ * List state view.
+ */
+
 import { AlertCircle, Inbox, RefreshCw } from "lucide-react";
 import { PageSkeleton } from "@/components/shared/Skeleton";
 
+/**
+ * Renders the loading state component.
+ */
 export function LoadingState({ label }) {
   return <PageSkeleton label={label} />;
 }
 
+/**
+ * Renders the empty state component.
+ */
 export function EmptyState({ icon: Icon = Inbox, title, description, actionLabel, onAction }) {
   return (
     <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
@@ -26,6 +36,9 @@ export function EmptyState({ icon: Icon = Inbox, title, description, actionLabel
   );
 }
 
+/**
+ * Renders the error state component.
+ */
 export function ErrorState({ title = "Could not load data", message, onRetry }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-2 px-4 py-12 text-center">

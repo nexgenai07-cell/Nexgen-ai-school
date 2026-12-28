@@ -1,5 +1,12 @@
+/**
+ * Definitions and helpers for portal.schema.
+ */
+
 import { z } from "zod";
 
+/**
+ * Helper that handles text.
+ */
 const text = (label, max, min = 1) =>
   z
     .string()
@@ -8,6 +15,9 @@ const text = (label, max, min = 1) =>
     .min(min, `${label} must be at least ${min} characters`)
     .max(max, `${label} must be ${max} characters or fewer`);
 
+/**
+ * Helper that handles choose.
+ */
 const choose = (message) => z.coerce.string().min(1, message);
 
 export const studentComplaintSchema = z.object({
@@ -41,5 +51,8 @@ export const profileSchema = z.object({
 
 export const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 
+/**
+ * Loads file error.
+ */
 export const getFileError = (file) =>
   file && file.size > MAX_UPLOAD_SIZE ? "File must be 10 MB or smaller" : "";

@@ -1,8 +1,6 @@
 /**
- * ============================================
  * SEARCH BAR COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Search/filter input with debounced search and clear button
  * Features:
  * - Fixed search icon on the left
@@ -12,10 +10,10 @@
  * - Role-based focus ring (brand, admin, teacher, student, parent)
  * - Multiple size options (sm, md, lg)
  * - Responsive styling
- * 
+ *
  * Dependencies:
  * - lucide-react for icons (Search, X)
- * 
+ *
  * Usage:
  * <SearchBar
  *   value={query}
@@ -26,17 +24,16 @@
  *   size="md"
  *   debounceMs={400}
  * />
- * ============================================
- */
+ *
+*/
 
 import { useEffect, useRef, useCallback } from 'react';
 import { Search, X } from 'lucide-react';
 
 /**
- * ============================================
  * SIZE CLASSES
- * ============================================
- */
+ *
+*/
 const SIZE_CLASSES = {
   sm: 'h-input-sm text-sm',
   md: 'h-input-md text-base',
@@ -44,10 +41,9 @@ const SIZE_CLASSES = {
 };
 
 /**
- * ============================================
  * ICON SIZE CLASSES
- * ============================================
- */
+ *
+*/
 const ICON_SIZE_CLASSES = {
   sm: 'w-icon-sm h-icon-sm',
   md: 'w-icon-sm h-icon-sm',
@@ -55,10 +51,9 @@ const ICON_SIZE_CLASSES = {
 };
 
 /**
- * ============================================
  * TONE FOCUS RING
- * ============================================
- */
+ *
+*/
 const TONE_FOCUS_RING = {
   brand: 'focus:ring-brand-primary focus:border-brand-primary',
   admin: 'focus:ring-admin-primary focus:border-admin-primary',
@@ -68,10 +63,9 @@ const TONE_FOCUS_RING = {
 };
 
 /**
- * ============================================
  * SEARCH BAR COMPONENT
- * ============================================
- */
+ *
+*/
 function SearchBar({
   value,
   onChange,
@@ -85,10 +79,9 @@ function SearchBar({
   const debounceTimer = useRef(null);
 
   /**
-   * ============================================
    * DEBOUNCE EFFECT
-   * ============================================
-   */
+   *
+*/
   useEffect(() => {
     if (!onSearch) return;
 
@@ -100,10 +93,9 @@ function SearchBar({
   }, [value, debounceMs, onSearch]);
 
   /**
-   * ============================================
    * HANDLE CLEAR
-   * ============================================
-   */
+   *
+*/
   const handleClear = useCallback(() => {
     const event = { target: { value: '' } };
     onChange(event);
@@ -112,14 +104,14 @@ function SearchBar({
 
   return (
     <div className={`relative w-full ${className}`}>
-      {/* ─── Search Icon ─── */}
+      {/* ─── Search Icon ───*/}
       <span
         className={`pointer-events-none absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-text-muted ${ICON_SIZE_CLASSES[size]}`}
       >
         <Search size={size === 'lg' ? 18 : 16} />
       </span>
 
-      {/* ─── Input Field ─── */}
+      {/* ─── Input Field ───*/}
       <input
         type="text"
         value={value}
@@ -130,7 +122,7 @@ function SearchBar({
         } ${SIZE_CLASSES[size]}`}
       />
 
-      {/* ─── Clear Button ─── */}
+      {/* ─── Clear Button ───*/}
       {value && (
         <button
           type="button"

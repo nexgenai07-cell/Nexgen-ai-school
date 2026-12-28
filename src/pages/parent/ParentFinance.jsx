@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT FINANCE PAGE
- * ============================================
- * 
+ *
  * Purpose: Finance management for parents
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Fee summary dashboard
  * - Fee schedule for children
@@ -13,7 +11,7 @@
  * - Fee payment with Stripe
  * - Fee structure viewing
  * - Outstanding fees tracking
- * 
+ *
  * Dependencies:
  * - react for component
  * - react-redux for state management
@@ -21,11 +19,11 @@
  * - @/components/ui/Card for containers
  * - @/components/ui/Button for actions
  * - @/modules/parent/store/parentThunks for data fetching
- * 
+ *
  * Usage:
  * <Route path="/parent/finance" element={<ParentFinance />} />
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -59,18 +57,22 @@ import {
   selectFees,
   selectFeeSummary,
   selectPayments,
-  selectFeeStructures,  // ✅ Now this exists in parentSlice
+  selectFeeStructures,  //  Now this exists in parentSlice
   selectParentLoading,
 } from "@/store/parent/parentSlice";
 import StripePaymentModal from "@/components/payments/StripePaymentModal";
 
+/**
+ * Renders the parent finance component.
+ * Dispatches: fetchFeeStructures, fetchFees, fetchFeeSummary, fetchPayments.
+ */
 const ParentFinance = () => {
   const dispatch = useDispatch();
   const selectedChild = useSelector(selectSelectedChild);
   const fees = useSelector(selectFees);
   const feeSummary = useSelector(selectFeeSummary);
   const payments = useSelector(selectPayments);
-  const feeStructures = useSelector(selectFeeStructures);  // ✅ Using the selector
+  const feeStructures = useSelector(selectFeeStructures);  //  Using the selector
   const loading = useSelector(selectParentLoading);
 
   const [selectedFee, setSelectedFee] = useState(null);
@@ -88,8 +90,11 @@ const ParentFinance = () => {
     }
   }, [dispatch, selectedChild]);
 
-  // ─── Handlers ──────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for payment.
+   */
   const handlePayment = async (fee) => {
     setSelectedFee(fee);
     setIsProcessing(true);
@@ -112,6 +117,9 @@ const ParentFinance = () => {
     }
   };
 
+  /**
+   * Loads status badge.
+   */
   const getStatusBadge = (status) => {
     switch (status?.toLowerCase()) {
       case "paid":
@@ -127,11 +135,17 @@ const ParentFinance = () => {
     }
   };
 
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     if (!amount) return "PKR 0";
     return `PKR ${Number(amount).toLocaleString()}`;
   };
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (date) => {
     if (!date) return "N/A";
     const d = new Date(date);
@@ -164,8 +178,11 @@ const ParentFinance = () => {
   });
   const paymentsPages = usePagination(filteredPayments);
 
-  // ─── Helper functions for fee data ────────────────────────────────
+  // ─── Helper functions for fee data
 
+  /**
+   * Loads fee structure name.
+   */
   const getFeeStructureName = (fee) => {
     if (fee.fee_structure_title) return fee.fee_structure_title;
     if (fee.fee_structure?.title) return fee.fee_structure.title;
@@ -175,6 +192,9 @@ const ParentFinance = () => {
     return "Fee";
   };
 
+  /**
+   * Loads fee month.
+   */
   const getFeeMonth = (fee) => {
     if (fee.month) return fee.month;
     if (fee.fee_structure?.month) return fee.fee_structure.month;
@@ -198,7 +218,7 @@ const ParentFinance = () => {
         bgColor="bg-parent-light"
       />
 
-      {/* ─── Fee Summary Cards ──────────────────────────────────────────── */}
+      {/* ─── Fee Summary Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <Card className="p-4 text-center">
           <div className="flex items-center justify-center gap-2 text-blue-600">
@@ -233,7 +253,7 @@ const ParentFinance = () => {
         </Card>
       </div>
 
-      {/* ─── Fee Schedule ────────────────────────────────────────────────── */}
+      {/* ─── Fee Schedule*/}
       <Card>
         <div className="p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-text-primary mb-4">Fee Schedule</h3>
@@ -293,7 +313,7 @@ const ParentFinance = () => {
         </div>
       </Card>
 
-      {/* ─── Fee Structures ───────────────────────────────────────────────── */}
+      {/* ─── Fee Structures*/}
       {feeStructures && feeStructures.length > 0 && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -317,7 +337,7 @@ const ParentFinance = () => {
         </Card>
       )}
 
-      {/* ─── Payment History ───────────────────────────────────────────────── */}
+      {/* ─── Payment History*/}
       <Card>
         <div className="p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -422,7 +442,7 @@ const ParentFinance = () => {
         </div>
       </Card>
 
-      {/* ─── Stripe Payment Modal ───────────────────────────────────────── */}
+      {/* ─── Stripe Payment Modal*/}
       <StripePaymentModal
         open={showPaymentModal}
         clientSecret={clientSecret}

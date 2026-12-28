@@ -1,3 +1,7 @@
+/**
+ * Constants view.
+ */
+
 import { Calendar, Clock, CheckCircle, XCircle, FileText } from "lucide-react";
 
 // Status badge configurations

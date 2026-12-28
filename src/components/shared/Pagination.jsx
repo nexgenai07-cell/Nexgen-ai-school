@@ -1,8 +1,15 @@
+/**
+ * Pagination view.
+ */
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const buttonClass =
   "inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50";
 
+/**
+ * Renders the pagination component.
+ */
 function Pagination({ page, totalPages, pageSize, total, setPage }) {
   if (totalPages <= 1) return null;
 

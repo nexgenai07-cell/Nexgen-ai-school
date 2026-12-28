@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { Calendar, Clock, CheckCircle, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
-// ─── Safe Name Resolution ────────────────────────────────────────────
+// ─── Safe Name Resolution
 
+/**
+ * Loads subject name.
+ */
 export const getSubjectName = (exam) => {
   if (!exam) return "N/A";
   if (exam.subject_name && exam.subject_name !== 'null') return exam.subject_name;
@@ -13,6 +20,9 @@ export const getSubjectName = (exam) => {
   return "N/A";
 };
 
+/**
+ * Loads class name.
+ */
 export const getClassName = (exam) => {
   if (!exam) return null;
   if (exam.class_name && exam.class_name !== 'null') return exam.class_name;
@@ -24,6 +34,9 @@ export const getClassName = (exam) => {
   return null;
 };
 
+/**
+ * Loads teacher name.
+ */
 export const getTeacherName = (exam) => {
   if (!exam) return null;
   if (exam.teacher_name && exam.teacher_name !== 'null') return exam.teacher_name;
@@ -35,6 +48,9 @@ export const getTeacherName = (exam) => {
   return null;
 };
 
+/**
+ * Loads student name.
+ */
 export const getStudentName = (result) => {
   if (!result) return null;
   if (result.student_name && result.student_name !== 'null') return result.student_name;
@@ -46,6 +62,9 @@ export const getStudentName = (result) => {
   return null;
 };
 
+/**
+ * Loads exam name.
+ */
 export const getExamName = (result) => {
   if (!result) return null;
   if (result.exam_name && result.exam_name !== 'null') return result.exam_name;
@@ -57,8 +76,11 @@ export const getExamName = (result) => {
   return null;
 };
 
-// ─── Helper Functions ─────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Loads exam status.
+ */
 export const getExamStatus = (exam) => {
   if (!exam?.date) return { 
     label: "Upcoming", 
@@ -96,6 +118,9 @@ export const getExamStatus = (exam) => {
   }
 };
 
+/**
+ * Loads performance icon.
+ */
 export const getPerformanceIcon = (percentage) => {
   if (percentage === null || percentage === undefined) return <Minus className="h-4 w-4 text-gray-400" />;
   if (percentage >= 80) return <TrendingUp className="h-4 w-4 text-emerald-600" />;
@@ -103,6 +128,9 @@ export const getPerformanceIcon = (percentage) => {
   return <TrendingDown className="h-4 w-4 text-rose-600" />;
 };
 
+/**
+ * Loads days until.
+ */
 export const getDaysUntil = (dateString) => {
   if (!dateString) return "Soon";
   try {

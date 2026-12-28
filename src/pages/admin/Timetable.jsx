@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Timetable.jsx
+/**
+ * Timetable view.
+ *
+ * Data comes from: @/api/academics.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -35,8 +40,11 @@ import * as academicsEndpoints from "@/api/academics.api";
 import * as usersEndpoints from "@/api/users.api";
 
 
+/**
+ * Renders the timetable component.
+ */
 const Timetable = () => {
-  // --- State --------------------------------------------------------------
+  // --- State
   const [timetable, setTimetable] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errored, setErrored] = useState(false);
@@ -51,7 +59,7 @@ const Timetable = () => {
   const [filterTeacher, setFilterTeacher] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   
-  // --- Drawer/Modal States ---------------------------------------------
+  // --- Drawer/Modal States
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState("add");
   const [editingEntry, setEditingEntry] = useState(null);
@@ -61,7 +69,7 @@ const Timetable = () => {
   const [conflictResult, setConflictResult] = useState(null);
   const [drawerError, setDrawerError] = useState("");
   
-  // --- Form Data ---------------------------------------------------------
+  // --- Form Data
   const [formData, setFormData] = useState({
     class_section: "",
     day: "",
@@ -72,7 +80,7 @@ const Timetable = () => {
     room: "",
   });
   
-  // --- Options Data -----------------------------------------------------
+  // --- Options Data
   const [classes, setClasses] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -81,17 +89,20 @@ const Timetable = () => {
   const [roomOptions, setRoomOptions] = useState([]);
   const [classOptions, setClassOptions] = useState([]);
 
-  // --- Toast Helper -----------------------------------------------------
+  // --- Toast Helper
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch All Data ----------------------------------------------------
+  // --- Fetch All Data
   useEffect(() => {
     fetchAllData();
   }, []);
 
+  /**
+   * Loads all data.
+   */
   const fetchAllData = async () => {
     setLoading(true);
     setErrored(false);
@@ -145,7 +156,7 @@ const Timetable = () => {
     }
   };
 
-  // --- Helper Functions ----------------------------------------------------
+  // --- Helper Functions
   const getClassName = (item) => {
     if (!item) return "—";
     
@@ -168,6 +179,9 @@ const Timetable = () => {
     return "—";
   };
 
+  /**
+   * Loads subject name.
+   */
   const getSubjectName = (item) => {
     if (!item) return "—";
     
@@ -190,6 +204,9 @@ const Timetable = () => {
     return "—";
   };
 
+  /**
+   * Loads teacher name.
+   */
   const getTeacherName = (item) => {
     if (!item) return "—";
     
@@ -212,6 +229,9 @@ const Timetable = () => {
     return "—";
   };
 
+  /**
+   * Loads room name.
+   */
   const getRoomName = (item) => {
     if (!item) return "—";
     
@@ -234,6 +254,9 @@ const Timetable = () => {
     return "—";
   };
 
+  /**
+   * Loads day label.
+   */
   const getDayLabel = (day) => {
     if (!day) return "—";
     const dayMap = {
@@ -251,7 +274,7 @@ const Timetable = () => {
     return dayMap[normalizedDay] || day;
   };
 
-  // --- Build Grid Data ----------------------------------------------------
+  // --- Build Grid Data
   const buildGridData = useCallback(() => {
     const grid = {};
     TIME_SLOTS.forEach(time => {
@@ -277,7 +300,7 @@ const Timetable = () => {
     return grid;
   }, [timetable]);
 
-  // --- Open Add/Edit Functions ------------------------------------------
+  // --- Open Add/Edit Functions
   const openAddDrawer = (day, time) => {
     setDrawerMode("add");
     setEditingEntry(null);
@@ -298,6 +321,9 @@ const Timetable = () => {
     setDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles open edit drawer.
+   */
   const openEditDrawer = (entry) => {
     setDrawerMode("edit");
     setEditingEntry(entry);
@@ -315,6 +341,9 @@ const Timetable = () => {
     setDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles open add.
+   */
   const openAdd = () => {
     setDrawerMode("add");
     setEditingEntry(null);
@@ -332,13 +361,16 @@ const Timetable = () => {
     setDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles close drawer.
+   */
   const closeDrawer = () => {
     setDrawerOpen(false);
     setEditingEntry(null);
     setDrawerError("");
   };
 
-  // --- Save Entry --------------------------------------------------------
+  // --- Save Entry
   const handleSave = async () => {
     setSaving(true);
     setDrawerError("");
@@ -387,7 +419,7 @@ const Timetable = () => {
     }
   };
 
-  // --- Delete Entry ------------------------------------------------------
+  // --- Delete Entry
   const handleDelete = async () => {
     setSaving(true);
     try {
@@ -403,7 +435,7 @@ const Timetable = () => {
     }
   };
 
-  // --- Filter Logic ------------------------------------------------------
+  // --- Filter Logic
   const filteredData = useMemo(() => {
     let filtered = timetable;
     
@@ -445,6 +477,9 @@ const Timetable = () => {
   const pageItems = filteredData.slice(startIndex, startIndex + pageSize);
   const hasActiveFilters = filterClass || filterDay || filterTeacher || searchTerm;
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterClass("");
@@ -452,7 +487,7 @@ const Timetable = () => {
     setFilterTeacher("");
   };
 
-  // --- Stats --------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const total = timetable.length;
     const uniqueClasses = new Set(timetable.map(t => getClassName(t))).size;
@@ -463,14 +498,14 @@ const Timetable = () => {
 
   const gridData = buildGridData();
 
-  // --- Loading State ----------------------------------------------------
+  // --- Loading State
   if (loading) {
     return (
       <LoadingState label="Loading timetable..." />
     );
   }
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-6">
@@ -535,7 +570,7 @@ const Timetable = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Entries</p>
@@ -559,9 +594,9 @@ const Timetable = () => {
           </Card>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="overflow-hidden shadow-sm border border-gray-100">
-          {/* Filters */}
+          {/* Filters*/}
           <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4">
               <div className="flex-1 relative">
@@ -623,7 +658,7 @@ const Timetable = () => {
             </div>
           </div>
 
-          {/* Content - Grid View */}
+          {/* Content - Grid View*/}
           {viewMode === "grid" ? (
             <div className="p-3 sm:p-4">
               <TimetableGrid
@@ -746,7 +781,7 @@ const Timetable = () => {
         </Card>
       </div>
 
-      {/* Timetable Drawer for Add/Edit */}
+      {/* Timetable Drawer for Add/Edit*/}
       <TimetableDrawer
         isOpen={drawerOpen}
         onClose={closeDrawer}
@@ -765,7 +800,7 @@ const Timetable = () => {
         subjects={subjects}
       />
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingEntry && (
         <ConfirmDialog
           open={true}
@@ -778,7 +813,7 @@ const Timetable = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

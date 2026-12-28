@@ -1,5 +1,12 @@
+/**
+ * Utils view.
+ */
+
 import { Badge } from "@/components/ui/Badge";
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -13,6 +20,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -28,6 +38,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format time.
+ */
 export const formatTime = (timeString) => {
   if (!timeString) return "—";
   try {
@@ -40,6 +53,9 @@ export const formatTime = (timeString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status, statusMap) => {
   const info = statusMap?.[status] || { label: status || "Unknown", color: "bg-gray-50 text-gray-700 border-gray-200" };
   return <Badge className={`${info.color} text-[10px] sm:text-xs`}>{info.label}</Badge>;

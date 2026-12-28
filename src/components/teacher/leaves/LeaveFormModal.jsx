@@ -1,3 +1,7 @@
+/**
+ * Leave form modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { leaveSchema } from "@/schemas/teacher.schema";
@@ -5,8 +9,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Calendar, Loader2, X } from "lucide-react";
 
-// ─── Create/Edit Leave Modal ──────────────────────────────────────────
+// ─── Create/Edit Leave Modal
 
+/**
+ * Renders the leave form modal component.
+ */
 const LeaveFormModal = ({ isOpen, leaveToEdit, onClose, onSave, loading }) => {
   const [formData, setFormData] = useState({
     leave_type: "",
@@ -40,11 +47,17 @@ const LeaveFormModal = ({ isOpen, leaveToEdit, onClose, onSave, loading }) => {
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;

@@ -1,8 +1,15 @@
+/**
+ * Stat card view.
+ */
+
 import { motion } from "framer-motion";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 function StatCard({ title, value, subtitle, icon: Icon, color = "indigo", delay = 0, trend, onClick }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600",

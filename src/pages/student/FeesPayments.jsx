@@ -1,10 +1,7 @@
-// src/modules/student/pages/FeesPayments.jsx
 
 /**
- * ============================================
  * STUDENT FEES & PAYMENTS - COMPLETE
- * ============================================
- * 
+ *
  * Features:
  * - View all fee records
  * - View payment history
@@ -15,25 +12,25 @@
  * - Detailed fee view
  * - Real-time stats
  * - Premium UI/UX
- * 
+ *
  * API Endpoints:
  * - GET /api/finance/fees/ - List fees
  * - GET /api/finance/payments/ - List payments
  * - GET /api/finance/fee-history/ - List fee history
  * - POST /api/finance/payments/ - Create payment
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from fees (read-only)
  * - fee_structure_title from fees (read-only)
  * - student_name from payments (read-only)
  * - fee_title from payments (read-only)
  * - student_name from fee-history (read-only)
  * - changed_by_name from fee-history (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { LoadingState } from "@/components/shared/ListState";
 import { useEffect, useState } from "react";
@@ -69,8 +66,12 @@ import FeeHistoryLog from "@/components/student/fees-payments/FeeHistoryLog";
 import FeeDetailsModal from "@/components/student/fees-payments/FeeDetailsModal";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the fees payments component.
+ * Dispatches: fetchFees, fetchPayments, fetchFeeHistory, setSelectedFee, createPaymentIntent, clearSelectedFee.
+ */
 function FeesPayments() {
   const dispatch = useDispatch();
   const fees = useSelector(selectStudentFees);
@@ -91,6 +92,10 @@ function FeesPayments() {
     loadData();
   }, [dispatch]);
 
+  /**
+   * Helper that handles load data.
+   * Dispatches: fetchFees, fetchPayments, fetchFeeHistory.
+   */
   const loadData = async () => {
     try {
       await Promise.all([
@@ -104,6 +109,9 @@ function FeesPayments() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -111,15 +119,27 @@ function FeesPayments() {
     setToast({ message: "Fees refreshed", type: "info" });
   };
 
+  /**
+   * Event handler for view fee.
+   * Dispatches: setSelectedFee.
+   */
   const handleViewFee = (fee) => {
     dispatch(setSelectedFee(fee));
     setDetailsOpen(true);
   };
 
+  /**
+   * Event handler for select fee.
+   * Dispatches: setSelectedFee.
+   */
   const handleSelectFee = (fee) => {
     dispatch(setSelectedFee(fee));
   };
 
+  /**
+   * Event handler for payment.
+   * Dispatches: createPaymentIntent.
+   */
   const handlePayment = async () => {
     if (!selectedFee) return;
     
@@ -143,6 +163,10 @@ function FeesPayments() {
     }
   };
 
+  /**
+   * Event handler for payment success.
+   * Dispatches: clearSelectedFee.
+   */
   const handlePaymentSuccess = () => {
     setShowStripe(false);
     setClientSecret("");
@@ -164,7 +188,7 @@ function FeesPayments() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Fees & Payments"
           subtitle="View your fee schedule, payment history and securely pay outstanding fees"
@@ -184,7 +208,7 @@ function FeesPayments() {
 
         <div className="mt-6" />
 
-        {/* ─── Fee Due Alert ──────────────────────────────────────────── */}
+        {/* ─── Fee Due Alert*/}
         {feeDue > 0 && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -221,10 +245,10 @@ function FeesPayments() {
           </motion.div>
         )}
 
-        {/* ─── Summary Cards ──────────────────────────────────────────── */}
+        {/* ─── Summary Cards*/}
         <FeeSummaryCards fees={fees} />
 
-        {/* ─── Table & Payment Panel ────────────────────────────────── */}
+        {/* ─── Table & Payment Panel*/}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-6">
           <div className="xl:col-span-2 min-w-0">
             <FeeScheduleTable fees={fees} onView={handleViewFee} onPay={handleSelectFee} />
@@ -234,17 +258,17 @@ function FeesPayments() {
           </div>
         </div>
 
-        {/* ─── Payment History ────────────────────────────────────────── */}
+        {/* ─── Payment History*/}
         <div className="mt-6">
           <PaymentHistory payments={payments} fees={fees} />
         </div>
 
-        {/* ─── Fee History ────────────────────────────────────────────── */}
+        {/* ─── Fee History*/}
         <div className="mt-6">
           <FeeHistoryLog history={feeHistory} fees={fees} />
         </div>
 
-        {/* ─── Footer ────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Finance Module</p>
           <p className="mt-1 flex items-center justify-center gap-2">
@@ -253,7 +277,7 @@ function FeesPayments() {
           </p>
         </div>
 
-        {/* ─── Fee Details Modal ──────────────────────────────────────── */}
+        {/* ─── Fee Details Modal*/}
         <AnimatePresence>
           {detailsOpen && (
             <FeeDetailsModal
@@ -268,7 +292,7 @@ function FeesPayments() {
         </AnimatePresence>
       </div>
 
-      {/* ─── Stripe Payment Modal ────────────────────────────────────── */}
+      {/* ─── Stripe Payment Modal*/}
       <StripePaymentModal
         open={showStripe}
         clientSecret={clientSecret}

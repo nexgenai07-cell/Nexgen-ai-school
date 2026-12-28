@@ -1,8 +1,12 @@
+/**
+ * Event stats view.
+ */
+
 import { Calendar, Users, Trophy, Clock } from "lucide-react";
 import { StaggerGroup, StaggerItem } from "@/components/admin/animations/index.jsx";
 import StatsCard from "./StatsCard";
 
-// --- Event Stats Component ---------------------------------------------
+// --- Event Stats Component
 const EventStats = ({ stats }) => {
   const cards = [
     { label: 'Total Events', value: stats.total, icon: Calendar, iconBg: 'bg-blue-50', iconColor: 'text-blue-600', subtitle: 'All events' },

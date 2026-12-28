@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { EVENT_TYPES } from "./constants";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -38,6 +51,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads type badge.
+ */
 export const getTypeBadge = (type) => {
   const config = EVENT_TYPES[type] || EVENT_TYPES.other;
   return (
@@ -47,6 +63,9 @@ export const getTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (eventDate) => {
   const isUpcoming = new Date(eventDate) >= new Date();
   return (
@@ -58,10 +77,16 @@ export const getStatusBadge = (eventDate) => {
   );
 };
 
+/**
+ * Helper that handles is upcoming.
+ */
 export const isUpcoming = (eventDate) => {
   return new Date(eventDate) >= new Date();
 };
 
+/**
+ * Loads days remaining.
+ */
 export const getDaysRemaining = (eventDate) => {
   const now = new Date();
   const event = new Date(eventDate);

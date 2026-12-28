@@ -1,3 +1,7 @@
+/**
+ * Definitions and helpers for constants.
+ */
+
 import { Calendar, Users, CalendarDays } from "lucide-react";
 
 

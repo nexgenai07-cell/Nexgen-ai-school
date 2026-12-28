@@ -1,4 +1,8 @@
-﻿// src/modules/auth/store/authSlice.js
+/**
+ * Redux slice holding the authentication state: the user, role, tokens,
+ * loading flag and the latest error message.
+ */
+
 import { createSlice } from "@reduxjs/toolkit";
 import { 
   loginUser, 
@@ -8,8 +12,10 @@ import {
   refreshAccessToken 
 } from "./authThunks";
 
-// ─── Get initial auth state from localStorage ──────────────────────────
-
+/**
+ * Restores the session from local storage so a page reload keeps the user signed in.
+ * Falls back to a signed out state if the stored value is damaged.
+ */
 const getInitialAuth = () => {
   try {
     const authData = JSON.parse(localStorage.getItem("auth_data") || "{}");
@@ -39,19 +45,22 @@ const getInitialAuth = () => {
 
 const initialState = getInitialAuth();
 
-// ─── Slice ──────────────────────────────────────────────────────────────
-
+/** Reducers for local state changes and for the results of the authentication thunks. */
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    // Removes the current error message.
     clearAuthError: (state) => {
       state.error = null;
     },
+    // Merges the given values into the authentication state.
     setAuthState: (state, action) => {
       return { ...state, ...action.payload };
     },
+    // Returns to the state captured when the application started.
     resetAuth: () => initialState,
+    // Signs the user out and removes the stored session.
     logout: (state) => {
       state.isAuthenticated = false;
       state.user = null;
@@ -65,6 +74,7 @@ const authSlice = createSlice({
       localStorage.removeItem("user_role");
       localStorage.removeItem("user_id");
     },
+    // Stores user details and any new tokens, and marks the user as signed in.
     setUser: (state, action) => {
       state.user = action.payload.user || state.user;
       state.role = action.payload.role || state.role;
@@ -77,9 +87,14 @@ const authSlice = createSlice({
       }
     },
   },
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
-    // ─── Login ──────────────────────────────────────────────────────
     builder
+      // Login lifecycle.
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -99,8 +114,8 @@ const authSlice = createSlice({
         state.error = action.payload || "Login failed";
       });
 
-    // ─── Register ────────────────────────────────────────────────────
     builder
+      // Registration lifecycle. Registering does not sign the user in.
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -114,8 +129,8 @@ const authSlice = createSlice({
         state.error = action.payload || "Registration failed";
       });
 
-    // ─── Fetch Profile ──────────────────────────────────────────────
     builder
+      // Profile loading lifecycle.
       .addCase(fetchUserProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -130,8 +145,8 @@ const authSlice = createSlice({
         state.error = action.payload || "Failed to fetch profile";
       });
 
-    // ─── Refresh Token ──────────────────────────────────────────────
     builder
+      // Token renewal: a failure means the session has expired, so the user is signed out.
       .addCase(refreshAccessToken.fulfilled, (state, action) => {
         state.accessToken = action.payload.access;
         state.isAuthenticated = true;
@@ -146,7 +161,7 @@ const authSlice = createSlice({
         state.error = action.payload || "Session expired";
       });
 
-    // ─── Logout ──────────────────────────────────────────────────────
+    // Clear the state once logout has finished.
     builder.addCase(logoutUser.fulfilled, (state) => {
       state.isAuthenticated = false;
       state.user = null;
@@ -158,8 +173,7 @@ const authSlice = createSlice({
   },
 });
 
-// ─── Export Actions ──────────────────────────────────────────────────────
-
+/** Actions for use in components. */
 export const { 
   clearAuthError, 
   setAuthState, 
@@ -168,16 +182,31 @@ export const {
   setUser,
 } = authSlice.actions;
 
-// ─── Export Selectors ──────────────────────────────────────────────────────
-
+/** Selectors that give components read access to the authentication state. */
 export const selectAuth = (state) => state.auth;
+/**
+ * Selects is authenticated.
+ */
 export const selectIsAuthenticated = (state) => state.auth.isAuthenticated;
+/**
+ * Selects user.
+ */
 export const selectUser = (state) => state.auth.user;
+/**
+ * Selects user role.
+ */
 export const selectUserRole = (state) => state.auth.role;
+/**
+ * Selects auth loading.
+ */
 export const selectAuthLoading = (state) => state.auth.loading;
+/**
+ * Selects auth error.
+ */
 export const selectAuthError = (state) => state.auth.error;
+/**
+ * Selects access token.
+ */
 export const selectAccessToken = (state) => state.auth.accessToken;
-
-// ─── Export Reducer ──────────────────────────────────────────────────────
 
 export default authSlice.reducer;

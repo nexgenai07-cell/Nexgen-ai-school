@@ -1,10 +1,7 @@
-// src/modules/teacher/pages/TeacherDashboard.jsx
 
 /**
- * ============================================
- * TEACHER DASHBOARD - COMPLETE (UPDATED)
- * ============================================
- * 
+ * TEACHER DASHBOARD - COMPLETE
+ *
  * Clean, modern teacher dashboard with:
  * - Professional design
  * - Smooth animations with GSAP + Framer Motion
@@ -15,8 +12,8 @@
  * - Quick actions for common tasks
  * - NO MOCK DATA - Everything from API
  * - Updated to use new API name fields (user_name, class_name, etc.)
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
@@ -46,7 +43,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchStudents,
   fetchAssignments,
@@ -75,8 +72,11 @@ import {
   selectTeacherSuccessMessage,
 } from "@/store/teacher/teacherSlice";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "T";
   return name
@@ -87,8 +87,11 @@ const getInitials = (name) => {
     .toUpperCase() || "T";
 };
 
-// ─── Skeleton ──────────────────────────────────────────────────────────
+// ─── Skeleton
 
+/**
+ * Renders the dashboard skeleton component.
+ */
 function DashboardSkeleton() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
@@ -108,8 +111,11 @@ function DashboardSkeleton() {
   );
 }
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 function StatCard({ title, value, subtitle, icon: Icon, color = "indigo", delay = 0, trend, isLoading }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600",
@@ -165,8 +171,11 @@ function StatCard({ title, value, subtitle, icon: Icon, color = "indigo", delay 
   );
 }
 
-// ─── Attendance Chart ──────────────────────────────────────────────────
+// ─── Attendance Chart
 
+/**
+ * Renders the attendance chart component.
+ */
 function AttendanceChart({ data, totalDays, presentDays, isLoading }) {
   if (isLoading) {
     return (
@@ -233,8 +242,11 @@ function AttendanceChart({ data, totalDays, presentDays, isLoading }) {
   );
 }
 
-// ─── Quick Action ──────────────────────────────────────────────────────
+// ─── Quick Action
 
+/**
+ * Renders the quick action component.
+ */
 function QuickAction({ icon: Icon, label, color = "indigo", onClick }) {
   const colors = {
     indigo: "hover:bg-indigo-50 text-indigo-600",
@@ -259,14 +271,14 @@ function QuickAction({ icon: Icon, label, color = "indigo", onClick }) {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherDashboard() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const profile = useSelector(selectTeacherProfile);
   const students = useSelector(selectTeacherStudents);
   const assignments = useSelector(selectTeacherAssignments);
@@ -282,13 +294,13 @@ export default function TeacherDashboard() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ─────────────────────────────────────────────────────
+  // ─── Local State
   const [animatedValues, setAnimatedValues] = useState({
     attendance: 0,
   });
   const [dataFetched, setDataFetched] = useState(false);
 
-  // ─── Computed Values (from API data only) ──────────────────────────
+  // ─── Computed Values (from API data only)
 
   const todayClasses = useMemo(() => {
     if (!Array.isArray(timetable)) return [];
@@ -304,7 +316,7 @@ export default function TeacherDashboard() {
     return assignments.filter(a => a.status === 'active' || a.status === 'published');
   }, [assignments]);
 
-  // ─── Stats Calculation with new field names ──────────────────────
+  // ─── Stats Calculation with new field names
 
   const stats = useMemo(() => {
     const studentsArray = Array.isArray(students) ? students : [];
@@ -346,7 +358,7 @@ export default function TeacherDashboard() {
     };
   }, [students, assignments, exams, messages, todayClasses, pendingAssignments, attendanceStats, attendance, timetable, behaviorLogs, unreadCount]);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -373,7 +385,7 @@ export default function TeacherDashboard() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── GSAP Animations ─────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading && dataFetched) return;
@@ -392,7 +404,7 @@ export default function TeacherDashboard() {
     return () => ctx.revert();
   }, [loading, dataFetched]);
 
-  // ─── Animate Stats ──────────────────────────────────────────────────
+  // ─── Animate Stats
 
   useEffect(() => {
     if (loading) return;
@@ -410,24 +422,30 @@ export default function TeacherDashboard() {
     }
   }, [loading, stats.attendanceRate]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for navigate.
+   */
   const handleNavigate = (path) => {
     navigate(path);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     await fetchAllData();
     toast.success("Data refreshed");
   };
 
-  // ─── Loading State ──────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && !profile) {
     return <DashboardSkeleton />;
   }
 
-  // ─── Error State ────────────────────────────────────────────────────
+  // ─── Error State
 
   if (error && !dataFetched) {
     return (
@@ -447,12 +465,12 @@ export default function TeacherDashboard() {
     );
   }
 
-  // ─── Teacher Name (using new field names) ──────────────────────────
+  // ─── Teacher Name (using new field names)
 
   const teacherName = profile?.user_name || profile?.name || profile?.full_name || "Teacher";
   const firstName = teacherName.split(' ')[0] || "Teacher";
 
-  // ─── Quick Actions ──────────────────────────────────────────────────
+  // ─── Quick Actions
 
   const quickActions = [
     { icon: Users, label: 'Take Attendance', color: 'indigo', path: '/teacher/attendance' },
@@ -467,7 +485,7 @@ export default function TeacherDashboard() {
     <div ref={containerRef} className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        {/* ─── Header ──────────────────────────────────────────────────── */}
+        {/* ─── Header*/}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -518,7 +536,7 @@ export default function TeacherDashboard() {
           </div>
         </motion.div>
 
-        {/* ─── Success Message ────────────────────────────────────────── */}
+        {/* ─── Success Message*/}
         {successMessage && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -530,7 +548,7 @@ export default function TeacherDashboard() {
           </motion.div>
         )}
 
-        {/* ─── Stats ──────────────────────────────────────────────────── */}
+        {/* ─── Stats*/}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Students"
@@ -570,9 +588,9 @@ export default function TeacherDashboard() {
           />
         </div>
 
-        {/* ─── Charts Row ─────────────────────────────────────────────── */}
+        {/* ─── Charts Row*/}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Attendance Chart - 2 columns */}
+          {/* Attendance Chart - 2 columns*/}
           <div className="lg:col-span-2 animate-section bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <AttendanceChart
               data={attendanceStats?.monthly_data || []}
@@ -582,7 +600,7 @@ export default function TeacherDashboard() {
             />
           </div>
 
-          {/* Quick Stats - 1 column */}
+          {/* Quick Stats - 1 column*/}
           <div className="animate-section bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-700">Quick Overview</p>
@@ -635,7 +653,7 @@ export default function TeacherDashboard() {
           </div>
         </div>
 
-        {/* ─── Today's Schedule ───────────────────────────────────────── */}
+        {/* ─── Today's Schedule*/}
         <div className="animate-section bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -676,13 +694,13 @@ export default function TeacherDashboard() {
                         {item.start_time} - {item.end_time}
                       </p>
                       <p className="text-xs text-gray-500 truncate">
-                        {/* Using new field names: class_name, subject_name */}
+                        {/* Using new field names: class_name, subject_name*/}
                         {item.class_name || item.class_obj?.name || 'Class'} • {item.subject_name || item.subject?.name || 'Subject'}
                       </p>
                     </div>
                   </div>
                   <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0 ml-2">
-                    {/* Using new field name: room_name */}
+                    {/* Using new field name: room_name*/}
                     {item.room_name || item.room?.name || 'Room'} • {item.section_name || item.section?.name || 'A'}
                   </span>
                 </div>
@@ -691,7 +709,7 @@ export default function TeacherDashboard() {
           )}
         </div>
 
-        {/* ─── Quick Actions ──────────────────────────────────────────── */}
+        {/* ─── Quick Actions*/}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

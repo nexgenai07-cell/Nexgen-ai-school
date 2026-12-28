@@ -1,8 +1,12 @@
+/**
+ * Certificate issuance view.
+ */
+
 import { Award } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
-// --- Certificate Issuance Component ------------------------------------
+// --- Certificate Issuance Component
 const CertificateIssuance = ({ events, selectedEventId, setSelectedEventId, participants, onGenerate }) => {
   const selectedEvent = events.find(e => e.id === selectedEventId);
   const eventParticipants = selectedEventId ? participants[selectedEventId] || [] : [];

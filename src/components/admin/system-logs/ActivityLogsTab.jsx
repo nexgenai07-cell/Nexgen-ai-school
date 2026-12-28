@@ -1,3 +1,7 @@
+/**
+ * Activity logs tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Clock, X, AlertCircle, FileText, User } from "lucide-react";
@@ -6,6 +10,9 @@ import Card from "@/components/ui/Card";
 import Pagination from "@/components/admin/common/TablePagination";
 import { formatDateTime, getLevelBadge, getLevelIcon, getLevelLabel } from "./utils";
 
+/**
+ * Renders the activity logs tab component.
+ */
 const ActivityLogsTab = ({ 
   logs, loading, error, errorMessage,
   searchTerm, setSearchTerm,
@@ -35,7 +42,7 @@ const ActivityLogsTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
           <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -114,7 +121,7 @@ const ActivityLogsTab = ({
             <EmptyState icon={FileText} title="No activity logs found" description="Activity logs will appear here as users interact with the system" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block md:hidden">
                 <div className="divide-y divide-gray-100">
                   {pageItems.map((log) => {
@@ -150,7 +157,7 @@ const ActivityLogsTab = ({
                 </div>
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full">
                   <thead>

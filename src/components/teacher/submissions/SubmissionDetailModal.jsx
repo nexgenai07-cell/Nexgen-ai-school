@@ -1,13 +1,20 @@
+/**
+ * Submission detail modal view.
+ */
+
 import { motion } from "framer-motion";
 import { X, FileText, Award, File, Calendar, User, BookOpen } from "lucide-react";
 import { formatDate, getStatusBadge } from "./utils";
 
-// ─── Submission Detail Modal ────────────────────────────────────────────
+// ─── Submission Detail Modal
 
+/**
+ * Renders the submission detail modal component.
+ */
 const SubmissionDetailModal = ({ isOpen, submission, onClose }) => {
   if (!isOpen || !submission) return null;
 
-  // ✅ Use new API fields with fallbacks
+  //  Use API fields with fallbacks
   const studentName = submission.student_name || submission.student?.name || "Unknown";
   const assignmentTitle = submission.assignment_title || submission.assignment?.title || "Unknown";
 

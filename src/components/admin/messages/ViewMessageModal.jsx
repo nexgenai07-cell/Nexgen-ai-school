@@ -1,7 +1,14 @@
+/**
+ * View message modal view.
+ */
+
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { formatDateTime } from "./utils";
 
+/**
+ * Renders the view message modal component.
+ */
 const ViewMessageModal = ({ isOpen, onClose, message }) => {
   if (!isOpen || !message) return null;
 

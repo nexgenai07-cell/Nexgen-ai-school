@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherPredictions.jsx
 
 /**
- * ============================================
  * TEACHER PREDICTIONS PAGE - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: View student performance predictions and analytics
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View student performance predictions
  * - Risk analysis for students
@@ -21,18 +18,18 @@
  * - Loading states
  * - GSAP animations
  * - Framer Motion transitions
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/analytics/predictions/ - Get predictions
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from API response
  * - prediction_type, value, risk_score from API
- * 
+ *
  * Usage:
  * <Route path="/teacher/predictions" element={<TeacherPredictions />} />
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -47,7 +44,7 @@ import { AlertCircle, CheckCircle, RefreshCw, Search, Filter, ChevronDown, Chevr
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchPredictions,
   fetchTeacherClasses,
@@ -61,19 +58,19 @@ import StatCard from "@/components/teacher/predictions/StatCard";
 import PredictionDetailModal from "@/components/teacher/predictions/PredictionDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherPredictions() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const predictions = useSelector(selectTeacherPredictions);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterRisk, setFilterRisk] = useState("all");
@@ -87,7 +84,7 @@ export default function TeacherPredictions() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -110,7 +107,7 @@ export default function TeacherPredictions() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -126,7 +123,7 @@ export default function TeacherPredictions() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   // Process predictions with computed values
   const processedPredictions = useMemo(() => {
@@ -207,13 +204,13 @@ export default function TeacherPredictions() {
     return filtered;
   }, [enrichedPredictions, debouncedSearchTerm, filterRisk]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredPredictions.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredPredictions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const total = enrichedPredictions.length;
@@ -237,8 +234,11 @@ export default function TeacherPredictions() {
 
   const hasActiveFilters = searchTerm || filterRisk !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (student) => {
     // Find the latest prediction for this student
     const latest = student.latest_prediction || student.predictions[0];
@@ -248,6 +248,9 @@ export default function TeacherPredictions() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -256,6 +259,9 @@ export default function TeacherPredictions() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterRisk("all");
@@ -263,7 +269,7 @@ export default function TeacherPredictions() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && enrichedPredictions.length === 0) {
     return (
@@ -276,12 +282,12 @@ export default function TeacherPredictions() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Predictions & Analytics"
         subtitle={`${stats.totalPredictions} total predictions for ${stats.total} students`}
@@ -301,7 +307,7 @@ export default function TeacherPredictions() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -324,7 +330,7 @@ export default function TeacherPredictions() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Total Students"
@@ -363,11 +369,11 @@ export default function TeacherPredictions() {
         />
       </div>
 
-      {/* ─── Filter Bar ──────────────────────────────────────────────── */}
+      {/* ─── Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -387,7 +393,7 @@ export default function TeacherPredictions() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -409,7 +415,7 @@ export default function TeacherPredictions() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -429,7 +435,7 @@ export default function TeacherPredictions() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -487,7 +493,7 @@ export default function TeacherPredictions() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -505,7 +511,7 @@ export default function TeacherPredictions() {
         </div>
       </div>
 
-      {/* ─── Results Summary ─────────────────────────────────────────── */}
+      {/* ─── Results Summary*/}
       {filteredPredictions.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -539,7 +545,7 @@ export default function TeacherPredictions() {
         </motion.div>
       )}
 
-      {/* ─── Predictions List ────────────────────────────────────────── */}
+      {/* ─── Predictions List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -549,7 +555,7 @@ export default function TeacherPredictions() {
               ? "Try adjusting your search or filters to see more results."
               : "Predictions will appear here once data is available."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -639,7 +645,7 @@ export default function TeacherPredictions() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -737,7 +743,7 @@ export default function TeacherPredictions() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -788,7 +794,7 @@ export default function TeacherPredictions() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Predictions Module</p>
         <p className="mt-1">
@@ -798,7 +804,7 @@ export default function TeacherPredictions() {
         </p>
       </div>
 
-      {/* ─── Prediction Detail Modal ────────────────────────────────── */}
+      {/* ─── Prediction Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedPrediction && (
           <PredictionDetailModal

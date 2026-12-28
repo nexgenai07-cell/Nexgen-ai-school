@@ -1,10 +1,17 @@
+/**
+ * Grade modal view.
+ */
+
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { X, Loader2, Award, Save } from "lucide-react";
 import { formatDate, getStatusBadge, getGradeLetter } from "./utils";
 
-// ─── Grade Modal ─────────────────────────────────────────────────────────
+// ─── Grade Modal
 
+/**
+ * Renders the grade modal component.
+ */
 const GradeModal = ({ isOpen, submission, onClose, onGrade, loading, gradeScale }) => {
   const [marks, setMarks] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -22,7 +29,7 @@ const GradeModal = ({ isOpen, submission, onClose, onGrade, loading, gradeScale 
   const currentMarks = parseFloat(marks);
   const isValid = !isNaN(currentMarks) && currentMarks >= 0 && currentMarks <= totalMarks;
   
-  // ✅ Use new API fields with fallbacks
+  //  Use API fields with fallbacks
   const studentName = submission.student_name || submission.student?.name || "Student";
   const assignmentTitle = submission.assignment_title || submission.assignment?.title || "Unknown";
 

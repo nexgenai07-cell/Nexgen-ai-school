@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { Clock, CheckCircle, AlertCircle } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -38,6 +51,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format currency.
+ */
 export const formatCurrency = (amount) => {
   if (!amount && amount !== 0) return "Rs. 0";
   
@@ -53,6 +69,9 @@ export const formatCurrency = (amount) => {
   }).format(numAmount);
 };
 
+/**
+ * Loads month name.
+ */
 export const getMonthName = (monthString) => {
   if (!monthString) return "—";
   const [year, month] = monthString.split('-');
@@ -60,6 +79,9 @@ export const getMonthName = (monthString) => {
   return date.toLocaleDateString('en-PK', { month: 'long', year: 'numeric' });
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const statusMap = {
     paid: {
@@ -88,6 +110,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name || name === "Unknown") return "U";
   const parts = name.split(" ");
@@ -95,6 +120,9 @@ export const getInitials = (name) => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -109,7 +137,7 @@ export const getRandomColor = (id) => {
   return colors[(id || 0) % colors.length] || colors[0];
 };
 
-// ─── Animation Variants ──────────────────────────────────────────────
+// ─── Animation Variants
 
 export const containerVariants = {
   hidden: { opacity: 0 },
@@ -134,8 +162,11 @@ export const itemVariants = {
   },
 };
 
-// ─── Payslip Generator ─────────────────────────────────────────────────
+// ─── Payslip Generator
 
+/**
+ * Generates payslip html.
+ */
 export const generatePayslipHTML = (payroll, employeeName, schoolName = "Smart School") => {
   const totalEarnings = (payroll.basic_salary || 0) + (payroll.allowances || 0);
   const totalDeductions = payroll.deductions || 0;

@@ -1,3 +1,9 @@
+/**
+ * Assignments view.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 // src/modules/admin/pages/Assignments.jsx (Enhanced Responsive Version)
 import { useDebounce } from "@/hooks/useDebounce";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
@@ -46,6 +52,9 @@ const STATUS_LABELS = {
   overdue: "Overdue",
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -55,7 +64,7 @@ const formatDate = (dateString) => {
   });
 };
 
-// ─── Mobile Assignment Card ──────────────────────────────────────────────
+// ─── Mobile Assignment Card
 const MobileAssignmentCard = ({ assignment, onView, onEdit, onDelete }) => {
   const isOverdue = assignment.status === "overdue";
   const statusStyle = STATUS_STYLES[assignment.status] || "bg-gray-100 text-gray-700 border-gray-200";
@@ -120,7 +129,7 @@ const MobileAssignmentCard = ({ assignment, onView, onEdit, onDelete }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Assignments = () => {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -155,6 +164,10 @@ const Assignments = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
+  /**
+   * Loads assignments.
+   * Uses adminService.getAssignments.
+   */
   const fetchAssignments = async () => {
     setLoading(true);
     setErrored(false);
@@ -173,6 +186,9 @@ const Assignments = () => {
   };
 
 
+  /**
+   * Helper that handles open add.
+   */
   const openAdd = () => {
     setEditingAssignment(null);
     setFormData({
@@ -187,6 +203,9 @@ const Assignments = () => {
     setModalOpen(true);
   };
 
+  /**
+   * Helper that handles open edit.
+   */
   const openEdit = (assignment) => {
     setEditingAssignment(assignment);
     setFormData({
@@ -201,17 +220,27 @@ const Assignments = () => {
     setModalOpen(true);
   };
 
+  /**
+   * Helper that handles open detail.
+   */
   const openDetail = (assignment) => {
     setSelectedAssignment(assignment);
     setDetailModalOpen(true);
   };
 
+  /**
+   * Helper that handles close modal.
+   */
   const closeModal = () => {
     setModalOpen(false);
     setEditingAssignment(null);
   };
 
 
+  /**
+   * Event handler for submit.
+   * Uses adminService.updateAssignment, adminService.createAssignment.
+   */
   const handleSubmit = async (values) => {
     setSaving(true);
     try {
@@ -278,7 +307,7 @@ const Assignments = () => {
   return (
     <FadeIn>
       <div className="space-y-6 px-3 sm:px-4 lg:px-6">
-        {/* ─── Header ────────────────────────────────────────────── */}
+        {/* ─── Header*/}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Assignments</h1>
@@ -312,7 +341,7 @@ const Assignments = () => {
           </div>
         )}
 
-        {/* ─── Stats Cards ────────────────────────────────────────── */}
+        {/* ─── Stats Cards*/}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -341,7 +370,7 @@ const Assignments = () => {
           </Card>
         </div>
 
-        {/* ─── Filters ────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100">
           <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col md:flex-row md:items-center gap-3">
@@ -361,7 +390,7 @@ const Assignments = () => {
             </div>
           </div>
 
-          {/* ─── Desktop Table ────────────────────────────────────── */}
+          {/* ─── Desktop Table*/}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -470,7 +499,7 @@ const Assignments = () => {
             </table>
           </div>
 
-          {/* ─── Mobile Cards ─────────────────────────────────────── */}
+          {/* ─── Mobile Cards*/}
           <div className="md:hidden p-3 sm:p-4 space-y-3">
             {pageItems.length === 0 ? (
               <EmptyState icon={FileText} title={searchTerm ? "No assignments match your search" : "No assignments found"} description={searchTerm ? "Try adjusting your search" : "Add an assignment to get started"} actionLabel="Add Assignment" onAction={openAdd} />
@@ -487,7 +516,7 @@ const Assignments = () => {
             )}
           </div>
 
-          {/* ─── Pagination ────────────────────────────────────────── */}
+          {/* ─── Pagination*/}
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -499,8 +528,8 @@ const Assignments = () => {
         </Card>
       </div>
 
-      {/* ─── Modals ────────────────────────────────────────────────── */}
-      {/* Add/Edit Assignment Modal */}
+      {/* ─── Modals*/}
+      {/* Add/Edit Assignment Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -533,8 +562,8 @@ const Assignments = () => {
         </div>
       )}
 
-      {/* ... rest of the modals remain the same but with responsive classes */}
-      {/* Detail Modal, Delete Confirmation, Toast */}
+      {/* ... rest of the modals remain the same but with responsive classes*/}
+      {/* Detail Modal, Delete Confirmation, Toast*/}
     </FadeIn>
   );
 };

@@ -1,3 +1,7 @@
+/**
+ * Ptmmodal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { ptmSchema } from "@/schemas/admin-forms.schema";
@@ -5,6 +9,9 @@ import { X, RefreshCw, CheckCircle, Calendar } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { PTM_TYPES } from "./constants";
 
+/**
+ * Helper that handles ptmmodal.
+ */
 const PTMModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, classes }) => {
   const { errors, validate } = useZodValidation(ptmSchema, formData, isOpen);
 

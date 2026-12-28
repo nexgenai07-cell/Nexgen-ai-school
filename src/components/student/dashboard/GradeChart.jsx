@@ -1,10 +1,17 @@
+/**
+ * Grade chart view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState } from "@/components/shared/ListState";
 import { motion } from "framer-motion";
 import { Award } from "lucide-react";
 
-// ─── Grade Chart ──────────────────────────────────────────────────────
+// ─── Grade Chart
 
+/**
+ * Renders the grade chart component.
+ */
 function GradeChart({ subjects }) {
   if (!subjects || subjects.length === 0) {
     return (

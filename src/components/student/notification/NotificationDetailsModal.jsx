@@ -1,12 +1,22 @@
+/**
+ * Notification details modal view.
+ */
+
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Bell, X, Award, ArrowRight, MessageSquare, DollarSign, BookOpen, Users, CalendarDays, Check, Circle } from "lucide-react";
 import { getUserName, getSenderName } from "./utils";
 
-// ─── Notification Details Modal ────────────────────────────────────────
+// ─── Notification Details Modal
 
+/**
+ * Renders the notification details modal component.
+ */
 function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -22,6 +32,9 @@ function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
 
   if (!notification) return null;
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -37,6 +50,9 @@ function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
     }
   };
 
+  /**
+   * Loads type config.
+   */
   const getTypeConfig = (type) => {
     const map = {
       assignment: { icon: BookOpen, color: "bg-blue-100 text-blue-700", label: "Assignment" },
@@ -56,6 +72,9 @@ function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
   const senderName = getSenderName(notification);
   const userName = getUserName(notification);
 
+  /**
+   * Event handler for mark read.
+   */
   const handleMarkRead = async () => {
     if (!notification.is_read) {
       await onMarkRead(notification.id);
@@ -78,7 +97,7 @@ function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="flex-shrink-0 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0 pr-3">
@@ -103,7 +122,7 @@ function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${typeConfig.color}`}>
@@ -170,7 +189,7 @@ function NotificationDetailsModal({ notification, onClose, onMarkRead }) {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex-shrink-0 flex justify-end gap-3 border-t border-gray-100 px-6 py-4 bg-gray-50/50">
           {!notification.is_read && (
             <button

@@ -1,3 +1,7 @@
+/**
+ * Constants view.
+ */
+
 import { CreditCard, Wallet, Banknote, Receipt, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 
 export const PAYMENT_METHOD_ICONS = {

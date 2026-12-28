@@ -1,10 +1,17 @@
+/**
+ * Salary history modal view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { motion } from "framer-motion";
 import { X, History, ArrowUpRight } from "lucide-react";
 import { formatDateTime, formatCurrency } from "./utils";
 
-// ─── Salary History Modal ──────────────────────────────────────────────
+// ─── Salary History Modal
 
+/**
+ * Renders the salary history modal component.
+ */
 const SalaryHistoryModal = ({ isOpen, history, onClose }) => {
   if (!isOpen || !history || history.length === 0) return null;
 

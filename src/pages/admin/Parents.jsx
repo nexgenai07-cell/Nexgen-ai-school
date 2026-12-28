@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Parents.jsx
+/**
+ * Parents view.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -41,6 +46,9 @@ const STATUS_ICON = {
   rejected: "✕",
 };
 
+/**
+ * Loads mock parents.
+ */
 const getMockParents = () => [
   { 
     id: 1, 
@@ -109,7 +117,7 @@ const getMockParents = () => [
   }
 ];
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Parents = () => {
   const [parents, setParents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -129,13 +137,13 @@ const Parents = () => {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Toast ──────────────────────────────────────────────────────────────
+  // ─── Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Parents ─────────────────────────────────────────────────────
+  // ─── Fetch Parents
   const fetchParents = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
@@ -203,7 +211,7 @@ const Parents = () => {
     showToast("Parents refreshed", "success");
   }, [fetchParents, showToast]);
 
-  // ─── Modal Handlers ──────────────────────────────────────────────────
+  // ─── Modal Handlers
   const openAdd = useCallback(() => { 
     setEditingParent(null); 
     setModalOpen(true); 
@@ -219,7 +227,7 @@ const Parents = () => {
     setDetailModalOpen(true);
   }, []);
 
-  // ─── Submit Handler ──────────────────────────────────────────────────
+  // ─── Submit Handler
   const handleSubmit = useCallback(async (values) => {
     setSaving(true);
     try {
@@ -252,7 +260,7 @@ const Parents = () => {
     }
   }, [editingParent, parents, showToast]);
 
-  // ─── Delete Handler ──────────────────────────────────────────────────
+  // ─── Delete Handler
   const handleDelete = useCallback(async () => {
     setSaving(true);
     try {
@@ -267,7 +275,7 @@ const Parents = () => {
     }
   }, [deletingParent, showToast]);
 
-  // ─── Filter Logic ────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredParents = useMemo(() => {
     let filtered = parents;
     
@@ -285,7 +293,7 @@ const Parents = () => {
     return filtered;
   }, [parents, debouncedSearchTerm]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: parents.length,
     active: parents.filter(p => p.status === 'active').length,
@@ -293,7 +301,7 @@ const Parents = () => {
     totalChildren: parents.reduce((acc, p) => acc + (p.children || 0), 0),
   }), [parents]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredParents.length / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = filteredParents.slice(startIndex, startIndex + itemsPerPage);
@@ -303,7 +311,7 @@ const Parents = () => {
     setCurrentPage(1);
   }, []);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -327,7 +335,7 @@ const Parents = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -368,7 +376,7 @@ const Parents = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Parents</p>
@@ -393,7 +401,7 @@ const Parents = () => {
         </div>
 
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
-          {/* Header with search and actions */}
+          {/* Header with search and actions*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
@@ -419,13 +427,13 @@ const Parents = () => {
             </div>
           </div>
 
-          {/* Table / Mobile Cards */}
+          {/* Table / Mobile Cards*/}
           <div className="overflow-x-auto">
             {pageItems.length === 0 ? (
               <EmptyState icon={UserCircle} title={searchTerm ? "No parents match your search" : "No parents found"} description={searchTerm ? "Try adjusting your search terms" : "Add your first parent to get started"} actionLabel="Add Parent" onAction={openAdd} />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((parent) => (
@@ -487,7 +495,7 @@ const Parents = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -595,7 +603,7 @@ const Parents = () => {
         </Card>
       </div>
 
-      {/* Modals */}
+      {/* Modals*/}
       {modalOpen && (
         <UserFormModal
           role="parent"
@@ -638,7 +646,7 @@ const Parents = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

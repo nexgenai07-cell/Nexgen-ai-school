@@ -1,9 +1,16 @@
+/**
+ * Leave modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { leaveRequestSchema } from "@/schemas/operations.schema";
 import { X, RefreshCw, CheckCircle, Calendar } from "lucide-react";
 import { LEAVE_TYPES } from "./constants";
 
+/**
+ * Renders the leave modal component.
+ */
 const LeaveModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, employees }) => {
   const { errors, validate } = useZodValidation(leaveRequestSchema, formData, isOpen);
 

@@ -1,11 +1,18 @@
+/**
+ * Grade submissions drawer view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { Download, FileText, Users, X, Save, Send, Loader2 } from "lucide-react";
 import { formatDate, getSubmissionStatusBadge } from "./utils";
 
-// ─── Grade Submissions Drawer ──────────────────────────────────────────
+// ─── Grade Submissions Drawer
 
+/**
+ * Renders the grade submissions drawer component.
+ */
 const GradeSubmissionsDrawer = ({ isOpen, onClose, assignment, submissions, onGrade, loading, totalMarks }) => {
   const [grades, setGrades] = useState({});
   const [feedback, setFeedback] = useState({});
@@ -25,14 +32,23 @@ const GradeSubmissionsDrawer = ({ isOpen, onClose, assignment, submissions, onGr
 
   if (!isOpen || !assignment) return null;
 
+  /**
+   * Event handler for grade change.
+   */
   const handleGradeChange = (submissionId, value) => {
     setGrades({ ...grades, [submissionId]: value });
   };
 
+  /**
+   * Event handler for feedback change.
+   */
   const handleFeedbackChange = (submissionId, value) => {
     setFeedback({ ...feedback, [submissionId]: value });
   };
 
+  /**
+   * Event handler for submit grade.
+   */
   const handleSubmitGrade = (submissionId) => {
     const marks = parseFloat(grades[submissionId]);
     if (isNaN(marks) || marks < 0 || marks > totalMarks) {
@@ -46,6 +62,9 @@ const GradeSubmissionsDrawer = ({ isOpen, onClose, assignment, submissions, onGr
     });
   };
 
+  /**
+   * Event handler for submit all.
+   */
   const handleSubmitAll = () => {
     const entries = Object.entries(grades).filter(([_, value]) => value !== "" && value !== undefined);
     if (entries.length === 0) {

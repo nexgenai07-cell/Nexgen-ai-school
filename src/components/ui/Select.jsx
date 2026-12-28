@@ -1,8 +1,6 @@
 /**
- * ============================================
  * SELECT COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Custom dropdown select with role-based theming
  * Features:
  * - Role-based colors (brand, admin, teacher, student, parent)
@@ -15,10 +13,10 @@
  * - Required field indicator
  * - Animated dropdown with checkmark for selected
  * - Accessible with ARIA attributes
- * 
+ *
  * Dependencies:
  * - lucide-react for icons (ChevronDown, Check)
- * 
+ *
  * Usage:
  * <Select
  *   label="Status"
@@ -33,25 +31,23 @@
  *   disabled={false}
  *   required={true}
  * />
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 
 /**
- * ============================================
  * SIZE CLASSES
- * ============================================
- * 
+ *
  * Maps size prop to Tailwind classes
- * 
+ *
  * @constant {Object} SIZE_CLASSES
  * @constant {Object} OPTION_SIZE_CLASSES
  * @constant {Object} CHEVRON_SIZE
  * @constant {Object} CHECK_SIZE
- */
+*/
 const SIZE_CLASSES = {
   sm: 'text-xs px-3 py-1.5 h-8',
   md: 'text-sm px-3.5 py-2 h-10',
@@ -77,26 +73,22 @@ const CHECK_SIZE = {
 };
 
 /**
- * ============================================
  * TONE COLORS
- * ============================================
- * 
+ *
  * Maps tone to CSS color variables
- * 
+ *
  * @constant {Object} TONE_COLORS
  * @property {string} primary - Primary color
  * @property {string} light - Light background color
  * @property {string} border - Border color
  * @property {string} ring - Focus ring color
- */
+*/
 
 /**
- * ============================================
  * SELECT COMPONENT
- * ============================================
- * 
+ *
  * Renders a custom dropdown select with role-based theming
- * 
+ *
  * @param {Object} props - Component props
  * @param {string} props.label - Label text above the dropdown
  * @param {Array} props.options - Array of { value, label } objects
@@ -113,14 +105,14 @@ const CHECK_SIZE = {
  * @param {string} props.id - Input ID
  * @param {string} props.name - Input name
  * @returns {JSX.Element} Select dropdown UI
- * 
+ *
  * @example
  * const [value, setValue] = useState('');
  * const options = [
  *   { value: 'open', label: 'Open' },
  *   { value: 'closed', label: 'Closed' }
  * ];
- * 
+ *
  * <Select
  *   label="Status"
  *   options={options}
@@ -131,8 +123,8 @@ const CHECK_SIZE = {
  *   placeholder="Select status..."
  *   required={true}
  * />
- * ============================================
- */
+ *
+*/
 const Select = ({
   label,
   options = [],
@@ -149,7 +141,7 @@ const Select = ({
   id,
   name,
 }) => {
-  // ─── State Management ──────────────────────────────────────────────
+  // ─── State Management
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const containerRef = useRef(null);
@@ -164,13 +156,14 @@ const Select = ({
   const hasError = Boolean(error);
 
   /**
-   * ============================================
    * CLICK OUTSIDE TO CLOSE
-   * ============================================
-   * 
+   *
    * Closes the dropdown when clicking outside the component
-   */
+*/
   useEffect(() => {
+    /**
+     * Event handler for click outside.
+     */
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setIsOpen(false);
@@ -182,15 +175,16 @@ const Select = ({
   }, []);
 
   /**
-   * ============================================
    * KEYBOARD NAVIGATION
-   * ============================================
-   * 
+   *
    * Supports arrow keys for navigation, Enter to select, Escape to close
-   */
+*/
   useEffect(() => {
     if (!isOpen) return;
 
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       switch (e.key) {
         case 'ArrowDown':
@@ -226,10 +220,9 @@ const Select = ({
   }, [isOpen, focusedIndex, options, onChange]);
 
   /**
-   * ============================================
    * SCROLL FOCUSED OPTION INTO VIEW
-   * ============================================
-   */
+   *
+*/
   useEffect(() => {
     if (focusedIndex >= 0 && optionRefs.current[focusedIndex]) {
       optionRefs.current[focusedIndex]?.scrollIntoView({
@@ -241,7 +234,7 @@ const Select = ({
 
   /**
    * Reset focused index when dropdown closes
-   */
+*/
   useEffect(() => {
     if (!isOpen) {
       setFocusedIndex(-1);
@@ -249,13 +242,11 @@ const Select = ({
   }, [isOpen]);
 
   /**
-   * ============================================
    * HANDLE TOGGLE
-   * ============================================
-   * 
+   *
    * Opens/closes the dropdown
    * When opening, focuses the currently selected option
-   */
+*/
   const handleToggle = () => {
     if (!disabled) {
       setIsOpen(!isOpen);
@@ -268,12 +259,10 @@ const Select = ({
   };
 
   /**
-   * ============================================
    * HANDLE SELECT
-   * ============================================
-   * 
+   *
    * Selects an option and closes the dropdown
-   */
+*/
   const handleSelect = (selectedValue) => {
     onChange(selectedValue);
     setIsOpen(false);
@@ -283,7 +272,7 @@ const Select = ({
 
   return (
     <div ref={containerRef} className="relative">
-      {/* ─── Label ────────────────────────────────────────────────── */}
+      {/* ─── Label*/}
       {label && (
         <label
           htmlFor={id || name}
@@ -294,7 +283,7 @@ const Select = ({
         </label>
       )}
 
-      {/* ─── Select Button ──────────────────────────────────────────── */}
+      {/* ─── Select Button*/}
       <button
         
         id={id || name}
@@ -340,7 +329,7 @@ else if (forwarded) forwarded.current = element;
         />
       </button>
 
-      {/* ─── Dropdown Options ────────────────────────────────────────── */}
+      {/* ─── Dropdown Options*/}
       {isOpen && !disabled && (
         <div
           className="
@@ -386,7 +375,7 @@ else if (forwarded) forwarded.current = element;
         </div>
       )}
 
-      {/* ─── Error / Helper Text ────────────────────────────────────── */}
+      {/* ─── Error / Helper Text*/}
       {hasError && (
         <p className="mt-1.5 text-xs text-[var(--color-danger)]">
           {error}

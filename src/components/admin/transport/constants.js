@@ -1,3 +1,7 @@
+/**
+ * Definitions and helpers for constants.
+ */
+
 import { Bus, MapPin, Users, StopCircle, CalendarDays } from "lucide-react";
 
 

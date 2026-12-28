@@ -1,3 +1,9 @@
+/**
+ * Security view.
+ *
+ * Data comes from: @/api/security.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -24,9 +30,9 @@ import { FadeIn } from "@/components/admin/animations/index.jsx";
 import Pagination from "@/components/admin/common/TablePagination";
 import * as securityEndpoints from "@/api/security.api";
 
-// ─── API Endpoints from Documentation ──────────────────────────────────
+// ─── API Endpoints from Documentation
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -36,6 +42,9 @@ const formatDate = (dateString) => {
   });
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleString("en-PK", {
@@ -47,6 +56,9 @@ const formatDateTime = (dateString) => {
   });
 };
 
+/**
+ * Helper that handles format time.
+ */
 const formatTime = (timeString) => {
   if (!timeString) return "—";
   return new Date(`2000-01-01T${timeString}`).toLocaleTimeString("en-PK", {
@@ -55,6 +67,9 @@ const formatTime = (timeString) => {
   });
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   switch(status?.toLowerCase()) {
     case 'success':
@@ -72,6 +87,9 @@ const getStatusBadge = (status) => {
   }
 };
 
+/**
+ * Loads status icon.
+ */
 const getStatusIcon = (status) => {
   switch(status?.toLowerCase()) {
     case 'success':
@@ -87,12 +105,15 @@ const getStatusIcon = (status) => {
   }
 };
 
+/**
+ * Loads status label.
+ */
 const getStatusLabel = (status) => {
   if (!status) return "Unknown";
   return status.charAt(0).toUpperCase() + status.slice(1);
 };
 
-// ─── Tab Components ────────────────────────────────────────────────────
+// ─── Tab Components
 
 // 1. Access Logs Tab
 const AccessLogsTab = ({ 
@@ -124,7 +145,7 @@ const AccessLogsTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Logs</p>
@@ -293,7 +314,7 @@ const EntryExitLogsTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Entries</p>
@@ -414,7 +435,7 @@ const VisitorsTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Visitors</p>
@@ -491,7 +512,7 @@ const VisitorsTab = ({
                           {visitor.name || "—"}
                         </span>
                       </div>
-                      {/* Purpose shown below on small screens */}
+                      {/* Purpose shown below on small screens*/}
                       <div className="sm:hidden mt-1 text-xs text-gray-500">
                         <span className="truncate block">{visitor.purpose || "—"}</span>
                       </div>
@@ -533,7 +554,7 @@ const VisitorsTab = ({
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Security = () => {
   // Tab State
   const [activeTab, setActiveTab] = useState("access-logs");
@@ -573,7 +594,7 @@ const Security = () => {
   const pageSize = 10;
 
 
-  // ─── Fetch Functions ──────────────────────────────────────────────────
+  // ─── Fetch Functions
   const fetchAccessLogs = useCallback(async () => {
     setLoadingAccess(true);
     setAccessError(false);
@@ -642,7 +663,7 @@ const Security = () => {
     fetchAllData();
   }, []);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredAccessLogs = useMemo(() => {
     let filtered = accessLogs;
     if (accessFilterStatus !== "all") {
@@ -688,7 +709,7 @@ const Security = () => {
     return filtered;
   }, [visitors, debouncedVisitorsSearchTerm, visitorsFilterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const accessTotalPages = Math.max(1, Math.ceil(filteredAccessLogs.length / pageSize));
   const accessStartIndex = (accessCurrentPage - 1) * pageSize;
   const accessPageItems = filteredAccessLogs.slice(accessStartIndex, accessStartIndex + pageSize);
@@ -703,12 +724,15 @@ const Security = () => {
 
   const hasActiveFilters = accessFilterStatus !== "all" || accessSearchTerm;
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setAccessSearchTerm("");
     setAccessFilterStatus("all");
   };
 
-  // ─── Tabs ─────────────────────────────────────────────────────────────
+  // ─── Tabs
   const tabs = [
     { id: "access-logs", label: "Access Logs", icon: <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4" />, count: accessLogs.length },
     { id: "entry-exit", label: "Entry/Exit", icon: <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />, count: entryExitLogs.length },
@@ -735,7 +759,7 @@ const Security = () => {
           }
         />
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="-mb-px flex gap-1 sm:gap-2 min-w-max px-1">
             {tabs.map((tab) => {
@@ -764,7 +788,7 @@ const Security = () => {
           </nav>
         </div>
 
-        {/* Tab Content */}
+        {/* Tab Content*/}
         {activeTab === "access-logs" && (
           <AccessLogsTab
             logs={accessLogs}
@@ -825,7 +849,7 @@ const Security = () => {
         )}
       </div>
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : "bg-red-600"

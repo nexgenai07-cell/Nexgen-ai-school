@@ -1,5 +1,12 @@
+/**
+ * Behavior stats view.
+ */
+
 import Card from "@/components/ui/Card";
 
+/**
+ * Renders the behavior stats component.
+ */
 const BehaviorStats = ({ stats }) => {
   if (!stats) return null;
 

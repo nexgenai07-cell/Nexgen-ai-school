@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { FileCheck, CheckCircle, AlertCircle, RefreshCw, Clock } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const statusMap = {
     submitted: { label: "Submitted", color: "bg-blue-100 text-blue-700 border-blue-200", icon: FileCheck },
@@ -41,6 +54,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads grade letter.
+ */
 export const getGradeLetter = (marks, totalMarks, gradeScale) => {
   if (!marks && marks !== 0) return "—";
   if (!totalMarks || totalMarks === 0) return "—";
@@ -63,6 +79,9 @@ export const getGradeLetter = (marks, totalMarks, gradeScale) => {
   return "F";
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -77,6 +96,9 @@ export const getRandomColor = (id) => {
   return colors[id % colors.length] || colors[0];
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return "S";
   const parts = name.split(" ");

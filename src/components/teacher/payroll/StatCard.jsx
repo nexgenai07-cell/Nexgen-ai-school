@@ -1,8 +1,15 @@
+/**
+ * Stat card view.
+ */
+
 import { motion } from "framer-motion";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 
-// ─── Stat Card ──────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading, trend }) => {
   const colors = {
     blue: "bg-blue-50 text-blue-600",

@@ -1,8 +1,15 @@
-// ─── Smart Name Resolution ────────────────────────────────────────────
+/**
+ * Definitions and helpers for utils.
+ */
 
+// ─── Smart Name Resolution
+
+/**
+ * Loads user name.
+ */
 export const getUserName = (notification) => {
   if (!notification) return null;
-  // ✅ 1. PRIORITY: Use user_name from API (new field!)
+  //  1. PRIORITY: Use user_name from API (new field!)
   if (notification.user_name && notification.user_name !== 'null') return notification.user_name;
   // 2. FALLBACK: Use user object
   if (notification.user) {
@@ -13,9 +20,12 @@ export const getUserName = (notification) => {
   return null;
 };
 
+/**
+ * Loads sender name.
+ */
 export const getSenderName = (notification) => {
   if (!notification) return null;
-  // ✅ 1. PRIORITY: Use sender_name from API (new field!)
+  //  1. PRIORITY: Use sender_name from API (new field!)
   if (notification.sender_name && notification.sender_name !== 'null') return notification.sender_name;
   // 2. FALLBACK: Use sender object
   if (notification.sender) {
@@ -26,6 +36,9 @@ export const getSenderName = (notification) => {
   return null;
 };
 
+/**
+ * Loads profile name.
+ */
 export const getProfileName = (profile) => {
   if (!profile) return null;
   if (profile.user_name && profile.user_name !== 'null') return profile.user_name;

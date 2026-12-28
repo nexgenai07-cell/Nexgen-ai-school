@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherNotifications.jsx
 
 /**
- * ============================================
  * TEACHER NOTIFICATIONS - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: View and manage notifications
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View notifications list
  * - Mark as read/unread
@@ -21,16 +18,16 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/communication/notifications/ - Get notifications
  * - PATCH /api/communication/notifications/{id}/ - Update notification
  * - POST /api/communication/notifications/mark-all-read/ - Mark all as read
- * 
+ *
  * Usage:
  * <Route path="/teacher/notifications" element={<TeacherNotifications />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -63,7 +60,7 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchNotifications,
   markNotificationRead,
@@ -72,7 +69,7 @@ import {
 
 import { selectTeacherNotifications, selectTeacherUnreadCount, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 const NOTIFICATION_TYPES = {
   info: { label: "Info", color: "bg-blue-100 text-blue-700 border-blue-200", icon: Bell },
@@ -84,9 +81,12 @@ const NOTIFICATION_TYPES = {
   message: { label: "Message", color: "bg-indigo-100 text-indigo-700 border-indigo-200", icon: MessageSquare },
 };
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -102,6 +102,9 @@ const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads type badge.
+ */
 const getTypeBadge = (type) => {
   const config = NOTIFICATION_TYPES[type] || NOTIFICATION_TYPES.info;
   const Icon = config.icon;
@@ -113,6 +116,9 @@ const getTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (isRead) => {
   return (
     <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${
@@ -125,8 +131,11 @@ const getStatusBadge = (isRead) => {
   );
 };
 
-// ─── Stat Card ──────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading }) => {
   const colors = {
     blue: "bg-blue-50 text-blue-600",
@@ -163,8 +172,11 @@ const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading }) => {
   );
 };
 
-// ─── Notification Detail Modal ──────────────────────────────────────────
+// ─── Notification Detail Modal
 
+/**
+ * Renders the notification detail modal component.
+ */
 const NotificationDetailModal = ({ isOpen, notification, onClose, onMarkRead, loading }) => {
   if (!isOpen || !notification) return null;
 
@@ -260,20 +272,20 @@ const NotificationDetailModal = ({ isOpen, notification, onClose, onMarkRead, lo
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherNotifications() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const notifications = useSelector(selectTeacherNotifications);
   const unreadCount = useSelector(selectTeacherUnreadCount);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -287,7 +299,7 @@ export default function TeacherNotifications() {
 
   const ITEMS_PER_PAGE = 10;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -312,7 +324,7 @@ export default function TeacherNotifications() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -330,12 +342,12 @@ export default function TeacherNotifications() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [notifications, unreadCount]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -351,7 +363,7 @@ export default function TeacherNotifications() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredNotifications = useMemo(() => {
     let filtered = Array.isArray(notifications) ? [...notifications] : [];
@@ -382,13 +394,13 @@ export default function TeacherNotifications() {
     return filtered;
   }, [notifications, debouncedSearchTerm, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredNotifications.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredNotifications.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const notificationsArray = Array.isArray(notifications) ? notifications : [];
@@ -403,8 +415,11 @@ export default function TeacherNotifications() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (notification) => {
     setSelectedNotification(notification);
     setIsDetailOpen(true);
@@ -413,6 +428,10 @@ export default function TeacherNotifications() {
     }
   };
 
+  /**
+   * Event handler for mark read.
+   * Dispatches: markNotificationRead.
+   */
   const handleMarkRead = async (id, showToast = true) => {
     setMarking(true);
     try {
@@ -426,6 +445,10 @@ export default function TeacherNotifications() {
     }
   };
 
+  /**
+   * Event handler for mark all read.
+   * Dispatches: markAllNotificationsRead.
+   */
   const handleMarkAllRead = async () => {
     if (stats.unread === 0) {
       toast.info("All notifications are already read");
@@ -444,6 +467,9 @@ export default function TeacherNotifications() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -452,6 +478,9 @@ export default function TeacherNotifications() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -459,7 +488,7 @@ export default function TeacherNotifications() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && notifications.length === 0) {
     return (
@@ -472,12 +501,12 @@ export default function TeacherNotifications() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Notifications"
         subtitle="View and manage notifications"
@@ -507,7 +536,7 @@ export default function TeacherNotifications() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -530,7 +559,7 @@ export default function TeacherNotifications() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <StatCard
           title="Total"
@@ -555,11 +584,11 @@ export default function TeacherNotifications() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -579,7 +608,7 @@ export default function TeacherNotifications() {
               )}
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -599,7 +628,7 @@ export default function TeacherNotifications() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -610,7 +639,7 @@ export default function TeacherNotifications() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -648,7 +677,7 @@ export default function TeacherNotifications() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -666,7 +695,7 @@ export default function TeacherNotifications() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredNotifications.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -701,7 +730,7 @@ export default function TeacherNotifications() {
         </motion.div>
       )}
 
-      {/* ─── Notifications List ───────────────────────────────────────── */}
+      {/* ─── Notifications List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -768,7 +797,7 @@ export default function TeacherNotifications() {
             })}
           </div>
 
-          {/* Footer */}
+          {/* Footer*/}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50">
             <div className="text-xs text-gray-500">
               {filteredNotifications.length} notifications • 
@@ -782,7 +811,7 @@ export default function TeacherNotifications() {
         </motion.div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -833,7 +862,7 @@ export default function TeacherNotifications() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Notifications Module</p>
         <p className="mt-1">
@@ -843,7 +872,7 @@ export default function TeacherNotifications() {
         </p>
       </div>
 
-      {/* ─── Notification Detail Modal ──────────────────────────────── */}
+      {/* ─── Notification Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedNotification && (
           <NotificationDetailModal

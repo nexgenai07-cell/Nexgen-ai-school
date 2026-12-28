@@ -1,9 +1,16 @@
+/**
+ * Exam card view.
+ */
+
 import { motion } from "framer-motion";
 import { Calendar, Award, Eye, GraduationCap, User, CalendarDays, Clock as ClockIcon, Layers } from "lucide-react";
 import { getSubjectName, getClassName, getTeacherName, getStudentName, getExamStatus, getPerformanceIcon, getDaysUntil } from "./utils";
 
-// ─── Exam Card ────────────────────────────────────────────────────────
+// ─── Exam Card
 
+/**
+ * Renders the exam card component.
+ */
 const ExamCard = ({ exam, result, gradeScale, onViewDetails }) => {
   const status = getExamStatus(exam);
   const StatusIcon = status.icon;
@@ -17,6 +24,9 @@ const ExamCard = ({ exam, result, gradeScale, onViewDetails }) => {
   const grade = hasResult ? result.grade : null;
   const gpa = hasResult ? result.gpa : null;
   
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -32,6 +42,9 @@ const ExamCard = ({ exam, result, gradeScale, onViewDetails }) => {
     }
   };
 
+  /**
+   * Loads exam type color.
+   */
   const getExamTypeColor = (type) => {
     const types = {
       term: "bg-purple-100 text-purple-700 border-purple-200",
@@ -61,7 +74,7 @@ const ExamCard = ({ exam, result, gradeScale, onViewDetails }) => {
 
       <div className="p-5 pl-6">
         <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-          {/* Left: Exam Info */}
+          {/* Left: Exam Info*/}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <h4 className="text-base font-semibold text-gray-900 truncate">
@@ -116,7 +129,7 @@ const ExamCard = ({ exam, result, gradeScale, onViewDetails }) => {
             </div>
           </div>
 
-          {/* Right: Results & Actions */}
+          {/* Right: Results & Actions*/}
           <div className="flex items-center gap-3 flex-wrap shrink-0">
             {hasResult ? (
               <div className="flex items-center gap-3 px-4 py-2 bg-gray-50 rounded-lg min-w-[140px]">
@@ -169,7 +182,7 @@ const ExamCard = ({ exam, result, gradeScale, onViewDetails }) => {
           </div>
         </div>
 
-        {/* Progress bar for results */}
+        {/* Progress bar for results*/}
         {hasResult && percentage !== null && (
           <div className="mt-3">
             <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">

@@ -1,6 +1,10 @@
+/**
+ * Definitions and helpers for constants.
+ */
+
 import { X, CheckCircle, Clock, RefreshCw } from "lucide-react";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 export const COMPLAINT_TYPES = [
   { value: "academic", label: "Academic" },

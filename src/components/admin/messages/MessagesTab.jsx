@@ -1,3 +1,7 @@
+/**
+ * Messages tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Plus, Trash2, Eye, X, AlertCircle, CheckCircle, MessageSquare, Mail, Clock, Reply } from "lucide-react";
@@ -6,6 +10,9 @@ import Card from "@/components/ui/Card";
 import Pagination from "@/components/admin/common/TablePagination";
 import { formatDateTime } from "./utils";
 
+/**
+ * Renders the messages tab component.
+ */
 const MessagesTab = ({ 
   messages, loading, error, errorMessage,
   searchTerm, setSearchTerm,
@@ -33,7 +40,7 @@ const MessagesTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-3 gap-3 md:gap-4">
         <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
           <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -100,7 +107,7 @@ const MessagesTab = ({
             <EmptyState icon={MessageSquare} title="No messages found" description="Messages will appear here when communication is sent" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block md:hidden">
                 <div className="divide-y divide-gray-100">
                   {pageItems.map((message) => (
@@ -153,7 +160,7 @@ const MessagesTab = ({
                 </div>
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full">
                   <thead>

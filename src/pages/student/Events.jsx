@@ -1,26 +1,23 @@
-// src/modules/student/pages/Events.jsx
 
 /**
- * ============================================
  * STUDENT EVENTS & PARTICIPATIONS - MODERN UI/UX
- * ============================================
- * 
+ *
  * Design Philosophy:
  * - Clean, minimal, professional
  * - Card-based layout with depth
  * - Smooth micro-interactions
  * - Clear visual hierarchy
  * - Responsive and accessible
- * 
+ *
  * API Endpoints:
  * - GET /api/events/events/ - List events
  * - GET /api/events/event-participation/ - List participations
  * - GET /api/events/certificates/ - List certificates
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - organizer_name, event_name, student_name (READ-ONLY)
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -56,8 +53,11 @@ import {
 } from "@/store/student/studentThunks";
 import { selectStudentParticipations, selectStudentCertificates, selectStudentEvents, selectStudentLoading } from "@/store/student/studentSlice";
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads event name.
+ */
 const getEventName = (item) => {
   if (item.event_name && item.event_name !== 'null') return item.event_name;
   if (item.event) {
@@ -68,6 +68,9 @@ const getEventName = (item) => {
   return "Event";
 };
 
+/**
+ * Loads organizer name.
+ */
 const getOrganizerName = (item) => {
   if (item.organizer_name && item.organizer_name !== 'null') return item.organizer_name;
   if (item.organizer) {
@@ -78,6 +81,9 @@ const getOrganizerName = (item) => {
   return null;
 };
 
+/**
+ * Loads student name.
+ */
 const getStudentName = (item) => {
   if (item.student_name && item.student_name !== 'null') return item.student_name;
   if (item.student) {
@@ -88,8 +94,11 @@ const getStudentName = (item) => {
   return null;
 };
 
-// ─── Toast Component ──────────────────────────────────────────────────
+// ─── Toast Component
 
+/**
+ * Renders the toast component.
+ */
 const Toast = ({ message, type, onClose }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -117,8 +126,11 @@ const Toast = ({ message, type, onClose }) => {
   );
 };
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ label, value, subtext, icon: Icon, color, delay }) => {
   const colors = {
     purple: { bg: "from-purple-50 to-purple-100/50", text: "text-purple-600", ring: "ring-purple-400/20" },
@@ -162,13 +174,19 @@ const StatCard = ({ label, value, subtext, icon: Icon, color, delay }) => {
   );
 };
 
-// ─── Participation Card ───────────────────────────────────────────────
+// ─── Participation Card
 
+/**
+ * Renders the participation card component.
+ */
 const ParticipationCard = ({ participation, index, onViewDetails }) => {
   const [, setIsHovered] = useState(false);
   const isWinner = Boolean(participation.position || participation.rank);
   const position = participation.position || participation.rank;
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -206,20 +224,20 @@ const ParticipationCard = ({ participation, index, onViewDetails }) => {
       onHoverEnd={() => setIsHovered(false)}
       className="group relative overflow-hidden rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:border-purple-200 hover:shadow-lg"
     >
-      {/* Status bar */}
+      {/* Status bar*/}
       <div className={`absolute left-0 top-0 h-full w-1 transition-colors duration-300 ${
         isWinner ? 'bg-amber-400' : 'bg-purple-400'
       }`} />
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 pl-6">
-        {/* Entry number */}
+        {/* Entry number*/}
         <div className="flex items-center gap-3 shrink-0">
           <span className="font-mono text-sm font-medium text-gray-400">
             #{String(index + 1).padStart(2, "0")}
           </span>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
@@ -262,7 +280,7 @@ const ParticipationCard = ({ participation, index, onViewDetails }) => {
           </div>
         </div>
 
-        {/* Action */}
+        {/* Action*/}
         <button
           onClick={() => onViewDetails(participation)}
           className="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium text-purple-600 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all shrink-0"
@@ -275,11 +293,17 @@ const ParticipationCard = ({ participation, index, onViewDetails }) => {
   );
 };
 
-// ─── Certificate Card ─────────────────────────────────────────────────
+// ─── Certificate Card
 
+/**
+ * Renders the certificate card component.
+ */
 const CertificateCard = ({ certificate, onViewDetails }) => {
   const [, setIsHovered] = useState(false);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -316,10 +340,10 @@ const CertificateCard = ({ certificate, onViewDetails }) => {
       onHoverEnd={() => setIsHovered(false)}
       className="group relative overflow-hidden rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:border-purple-200 hover:shadow-lg"
     >
-      {/* Decorative gradient overlay */}
+      {/* Decorative gradient overlay*/}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-50/0 via-purple-50/0 to-purple-50/0 group-hover:from-purple-50/30 group-hover:to-purple-50/10 transition-all duration-500" />
 
-      {/* Decorative corner */}
+      {/* Decorative corner*/}
       <div className="absolute -top-8 -right-8 h-16 w-16 rounded-full bg-gradient-to-br from-purple-100 to-purple-200 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
       <div className="relative p-5">
@@ -370,8 +394,11 @@ const CertificateCard = ({ certificate, onViewDetails }) => {
   );
 };
 
-// ─── Empty State ───────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the empty state component.
+ */
 const EmptyState = ({ icon: Icon, title, description, action }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -396,10 +423,16 @@ const EmptyState = ({ icon: Icon, title, description, action }) => (
   </motion.div>
 );
 
-// ─── Detail Modal ─────────────────────────────────────────────────────
+// ─── Detail Modal
 
+/**
+ * Renders the detail modal component.
+ */
 const DetailModal = ({ item, onClose }) => {
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -421,6 +454,9 @@ const DetailModal = ({ item, onClose }) => {
   const eventLocation = item.event?.location || item.location;
   const position = item.position || item.rank;
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -450,7 +486,7 @@ const DetailModal = ({ item, onClose }) => {
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="flex-shrink-0 bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-5 text-white">
           <div className="flex items-start justify-between">
             <div className="min-w-0 pr-3">
@@ -478,7 +514,7 @@ const DetailModal = ({ item, onClose }) => {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {isCertificate ? (
             <>
@@ -549,7 +585,7 @@ const DetailModal = ({ item, onClose }) => {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex-shrink-0 flex justify-end gap-3 border-t border-gray-100 px-6 py-4 bg-gray-50/50">
           <button
             onClick={onClose}
@@ -563,8 +599,12 @@ const DetailModal = ({ item, onClose }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the events component.
+ * Dispatches: fetchParticipations, fetchCertificates, fetchEvents.
+ */
 function Events() {
   const dispatch = useDispatch();
   const participations = useSelector(selectStudentParticipations);
@@ -580,11 +620,15 @@ function Events() {
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [toast, setToast] = useState(null);
 
-  // ─── Load Data ──────────────────────────────────────────────────────
+  // ─── Load Data
   useEffect(() => {
     loadData();
   }, [dispatch]);
 
+  /**
+   * Helper that handles load data.
+   * Dispatches: fetchParticipations, fetchCertificates, fetchEvents.
+   */
   const loadData = async () => {
     try {
       await Promise.all([
@@ -598,6 +642,9 @@ function Events() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -605,7 +652,7 @@ function Events() {
     setToast({ message: "Events refreshed", type: "info" });
   };
 
-  // ─── Stats ──────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = participations?.length || 0;
     const certified = certificates?.length || 0;
@@ -614,7 +661,7 @@ function Events() {
     return { total, certified, winners, upcoming };
   }, [participations, certificates, events]);
 
-  // ─── Filters ────────────────────────────────────────────────────────
+  // ─── Filters
   const filteredParticipations = useMemo(() => {
     if (!participations) return [];
     let filtered = participations;
@@ -637,14 +684,14 @@ function Events() {
   }, [participations, filterType, debouncedSearchTerm]);
   const participationsPages = usePagination(filteredParticipations);
 
-  // ─── Loading ────────────────────────────────────────────────────────
+  // ─── Loading
   if (loading && !participations?.length) {
     return (
       <LoadingState label="Loading events..." />
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="min-h-screen bg-gray-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -652,7 +699,7 @@ function Events() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Events & Participations"
           subtitle="Every event you've taken part in, and every certificate you've earned along the way"
@@ -672,7 +719,7 @@ function Events() {
 
         <div className="mt-6" />
 
-        {/* ─── Stats ──────────────────────────────────────────────────── */}
+        {/* ─── Stats*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           <StatCard
             label="Events Joined"
@@ -708,10 +755,10 @@ function Events() {
           />
         </div>
 
-        {/* ─── Filters ────────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <div className="bg-white rounded-xl border border-gray-100 p-4 mb-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -731,7 +778,7 @@ function Events() {
               )}
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all ${
@@ -751,7 +798,7 @@ function Events() {
             </button>
           </div>
 
-          {/* Filter Chips */}
+          {/* Filter Chips*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -780,7 +827,7 @@ function Events() {
           </AnimatePresence>
         </div>
 
-        {/* ─── Results Count ──────────────────────────────────────────── */}
+        {/* ─── Results Count*/}
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-gray-500">
             {filteredParticipations.length} participation{filteredParticipations.length !== 1 ? 's' : ''}
@@ -788,7 +835,7 @@ function Events() {
           </p>
         </div>
 
-        {/* ─── Participation List ────────────────────────────────────── */}
+        {/* ─── Participation List*/}
         {filteredParticipations.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -819,7 +866,7 @@ function Events() {
 </>
         )}
 
-        {/* ─── Certificates Section ───────────────────────────────────── */}
+        {/* ─── Certificates Section*/}
         <div className="mt-8 pt-8 border-t border-gray-200">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -851,12 +898,12 @@ function Events() {
           )}
         </div>
 
-        {/* ─── Footer ────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Events Module</p>
         </div>
 
-        {/* ─── Detail Modal ───────────────────────────────────────────── */}
+        {/* ─── Detail Modal*/}
         <AnimatePresence>
           {selectedItem && (
             <DetailModal

@@ -1,3 +1,9 @@
+/**
+ * Announcements view.
+ *
+ * Data comes from: @/api/events.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -25,9 +31,9 @@ import Pagination from "@/components/admin/common/TablePagination";
 import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as eventsEndpoints from "@/api/events.api";
 
-// ─── API Endpoints from Documentation ──────────────────────────────────
+// ─── API Endpoints from Documentation
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -42,6 +48,9 @@ const formatDate = (dateString) => {
 };
 
 
+/**
+ * Loads priority badge.
+ */
 const getPriorityBadge = (priority) => {
   switch(priority?.toLowerCase()) {
     case 'high':
@@ -56,6 +65,9 @@ const getPriorityBadge = (priority) => {
   }
 };
 
+/**
+ * Loads priority icon.
+ */
 const getPriorityIcon = (priority) => {
   switch(priority?.toLowerCase()) {
     case 'high':
@@ -70,11 +82,17 @@ const getPriorityIcon = (priority) => {
   }
 };
 
+/**
+ * Loads priority label.
+ */
 const getPriorityLabel = (priority) => {
   if (!priority) return "Normal";
   return priority.charAt(0).toUpperCase() + priority.slice(1);
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   switch(status?.toLowerCase()) {
     case 'active':
@@ -90,7 +108,7 @@ const getStatusBadge = (status) => {
   }
 };
 
-// ─── Stats Cards Component ─────────────────────────────────────────────
+// ─── Stats Cards Component
 const AnnouncementStats = ({ stats }) => {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
@@ -118,7 +136,7 @@ const AnnouncementStats = ({ stats }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Announcements = () => {
   const [announcements, setAnnouncements] = useState([]);
   const [eventParticipation, setEventParticipation] = useState([]);
@@ -152,7 +170,7 @@ const Announcements = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Functions ──────────────────────────────────────────────────
+  // ─── Fetch Functions
   const fetchAnnouncements = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -209,7 +227,7 @@ const Announcements = () => {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Helper Functions ──────────────────────────────────────────────────
+  // ─── Helper Functions
   const getParticipantCount = useCallback((eventId) => {
     if (!eventId) return 0;
     return eventParticipation.filter(p => p.event === eventId).length;
@@ -226,7 +244,7 @@ const Announcements = () => {
     return "upcoming";
   }, []);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredAnnouncements = useMemo(() => {
     let filtered = announcements;
 
@@ -258,6 +276,9 @@ const Announcements = () => {
   const pageItems = filteredAnnouncements.slice(startIndex, startIndex + itemsPerPage);
   const hasActiveFilters = filterPriority !== "all" || filterStatus !== "all" || searchTerm;
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterPriority("all");
@@ -265,7 +286,7 @@ const Announcements = () => {
     setCurrentPage(1);
   };
 
-  // ─── Stats ─────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: announcements.length,
     active: announcements.filter(a => getStatus(a) === "active").length,
@@ -276,7 +297,7 @@ const Announcements = () => {
     ).length,
   }), [announcements, getStatus]);
 
-  // ─── CRUD Operations ──────────────────────────────────────────────────
+  // ─── CRUD Operations
   const handleAddAnnouncement = async () => {
     if (!formData.name.trim() || !formData.description.trim() || !formData.event_date) {
       showToast("Please fill in all required fields", "error");
@@ -315,6 +336,9 @@ const Announcements = () => {
     }
   };
 
+  /**
+   * Event handler for delete announcement.
+   */
   const handleDeleteAnnouncement = async () => {
     if (!deletingAnnouncement) return;
     setSaving(true);
@@ -331,11 +355,14 @@ const Announcements = () => {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     await fetchAllData();
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -354,7 +381,7 @@ const Announcements = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8">
@@ -394,7 +421,7 @@ const Announcements = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <AnnouncementStats stats={stats} />
 
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
@@ -481,7 +508,7 @@ const Announcements = () => {
             </div>
           </div>
 
-          {/* Mobile Card View */}
+          {/* Mobile Card View*/}
           <div className="block md:hidden">
             {pageItems.length === 0 ? (
               <EmptyState icon={Megaphone} title={searchTerm || hasActiveFilters ? "No announcements match" : "No announcements found"} description={searchTerm || hasActiveFilters 
@@ -559,7 +586,7 @@ const Announcements = () => {
             )}
           </div>
 
-          {/* Desktop Table View */}
+          {/* Desktop Table View*/}
           <div className="hidden md:block overflow-x-auto">
             {pageItems.length === 0 ? (
               <EmptyState icon={Megaphone} title={searchTerm || hasActiveFilters ? "No announcements match your filters" : "No announcements found"} description={searchTerm || hasActiveFilters 
@@ -670,7 +697,7 @@ const Announcements = () => {
         </Card>
       </div>
 
-      {/* Add Announcement Modal */}
+      {/* Add Announcement Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setModalOpen(false)} />
@@ -758,7 +785,7 @@ const Announcements = () => {
         </div>
       )}
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedAnnouncement && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setDetailModalOpen(false)} />
@@ -824,7 +851,7 @@ const Announcements = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingAnnouncement && (
         <ConfirmDialog
           open={true}
@@ -837,7 +864,7 @@ const Announcements = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : toast.type === "error" ? "bg-red-600" : "bg-blue-600"} text-white text-sm px-4 md:px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2 max-w-full md:max-w-md`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4 shrink-0" />}

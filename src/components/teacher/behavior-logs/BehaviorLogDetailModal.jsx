@@ -1,14 +1,21 @@
+/**
+ * Behavior log detail modal view.
+ */
+
 import { confirmDialog } from "@/utils/confirmDialog";
 import { motion } from "framer-motion";
 import { ShieldAlert, Edit, Trash2, X, CheckCircle, Loader2, Clock, User, Calendar, MessageSquare } from "lucide-react";
 import { formatDate, formatDateTime, getTypeBadge, getSeverityBadge } from "./utils";
 
-// ─── Behavior Log Detail Modal ─────────────────────────────────────────
+// ─── Behavior Log Detail Modal
 
+/**
+ * Renders the behavior log detail modal component.
+ */
 const BehaviorLogDetailModal = ({ isOpen, log, onClose, onEdit, onDelete, deleting }) => {
   if (!isOpen || !log) return null;
 
-  // ✅ Use new API fields: student_name, teacher_name
+  //  Use API fields: student_name, teacher_name
   const studentName = log.student_name || log.student?.name || "Unknown";
   const teacherName = log.teacher_name || log.teacher?.name || "Not specified";
 

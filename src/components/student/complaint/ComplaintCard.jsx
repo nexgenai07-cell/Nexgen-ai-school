@@ -1,15 +1,25 @@
+/**
+ * Complaint card view.
+ */
+
 import { confirmDialog } from "@/utils/confirmDialog";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, ChevronDown, Calendar, Clock, CheckCircle, XCircle, RefreshCw, Eye, Tag, Flag, Loader2, Mail, Trash2, UserCircle, MailOpen } from "lucide-react";
 import { getSenderName, getReceiverName } from "./utils";
 
-// ─── Complaint Card ────────────────────────────────────────────────────
+// ─── Complaint Card
 
+/**
+ * Renders the complaint card component.
+ */
 function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -32,6 +42,9 @@ function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
     }
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       pending: { color: "bg-amber-100 text-amber-700", icon: Clock, label: "Pending" },
@@ -45,6 +58,9 @@ function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
   const statusConfig = getStatusConfig(complaint.status);
   const StatusIcon = statusConfig.icon;
 
+  /**
+   * Loads priority color.
+   */
   const getPriorityColor = (priority) => {
     const map = {
       low: "bg-gray-100 text-gray-700",
@@ -58,6 +74,9 @@ function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
   const senderName = getSenderName(complaint);
   const receiverName = getReceiverName(complaint);
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async (e) => {
     e.stopPropagation();
     if (await confirmDialog("Are you sure you want to delete this complaint?")) {
@@ -76,7 +95,7 @@ function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
     >
       <div className="p-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-          {/* Left: Complaint Info */}
+          {/* Left: Complaint Info*/}
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100/30 flex items-center justify-center flex-shrink-0">
               <MessageSquare className="h-6 w-6 text-indigo-600" />
@@ -135,7 +154,7 @@ function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
             </div>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Actions*/}
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
@@ -166,7 +185,7 @@ function ComplaintCard({ complaint, onViewDetails, onDelete, onStatusUpdate }) {
           </div>
         </div>
 
-        {/* Expanded Details */}
+        {/* Expanded Details*/}
         <AnimatePresence>
           {isExpanded && (
             <motion.div

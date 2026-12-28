@@ -1,4 +1,9 @@
-// src/modules/admin/pages/SystemLogs.jsx
+/**
+ * System logs view.
+ *
+ * Data comes from: @/api/health.api, @/api/system.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { CheckCircle, RefreshCw, AlertCircle, Server, Activity, Shield, Download, Bug } from "lucide-react";
@@ -17,6 +22,10 @@ import LoginLogsTab from "@/components/admin/system-logs/LoginLogsTab";
 import ErrorLogsTab from "@/components/admin/system-logs/ErrorLogsTab";
 
 
+/**
+ * Renders the system logs component.
+ * Endpoint: GET url
+ */
 const SystemLogs = () => {
   const [activeTab, setActiveTab] = useState("activity");
   const [loading, setLoading] = useState(true);
@@ -369,7 +378,7 @@ const SystemLogs = () => {
           }
         />
 
-        {/* System Health Section */}
+        {/* System Health Section*/}
         <div>
           <h3 className="text-xs sm:text-sm font-semibold text-gray-700 mb-2 md:mb-3 flex items-center gap-2">
             <Server className="w-4 h-4 text-blue-600" />
@@ -382,7 +391,7 @@ const SystemLogs = () => {
           />
         </div>
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex gap-0.5 sm:gap-1 -mb-px min-w-max" aria-label="Tabs">
             {tabs.map((tab) => {
@@ -404,7 +413,7 @@ const SystemLogs = () => {
           </nav>
         </div>
 
-        {/* Tab Content */}
+        {/* Tab Content*/}
         {activeTab === "activity" && (
           <ActivityLogsTab
             logs={activityLogs}
@@ -468,7 +477,7 @@ const SystemLogs = () => {
         )}
       </div>
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

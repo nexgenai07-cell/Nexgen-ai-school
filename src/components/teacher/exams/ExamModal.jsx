@@ -1,3 +1,7 @@
+/**
+ * Exam modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { examSchema } from "@/schemas/teacher.schema";
@@ -5,8 +9,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { BookMarked, X, Loader2, Save } from "lucide-react";
 
-// ─── Create/Edit Exam Modal ─────────────────────────────────────────────
+// ─── Create/Edit Exam Modal
 
+/**
+ * Renders the exam modal component.
+ */
 const ExamModal = ({ isOpen, exam, onClose, onSave, loading, classes, subjects }) => {
   const [formData, setFormData] = useState({
     name: "",
@@ -49,11 +56,17 @@ const ExamModal = ({ isOpen, exam, onClose, onSave, loading, classes, subjects }
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;

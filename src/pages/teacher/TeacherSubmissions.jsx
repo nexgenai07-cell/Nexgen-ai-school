@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherSubmissions.jsx
 
 /**
- * ============================================
- * TEACHER SUBMISSIONS - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER SUBMISSIONS - COMPLETE
+ *
  * Purpose: Grade and manage student submissions
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View all submissions with real API data
  * - Filter by assignment, student, and status
@@ -23,23 +20,23 @@
  * - Full screen visibility
  * - Uses common PageHeader component
  * - NO MOCK DATA - All data from API
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/assignments/submissions/ - Get submissions
  * - PATCH /api/assignments/submissions/{id}/ - Grade submission
  * - GET /api/assignments/assignments/ - Get assignments
  * - GET /api/exams/grade-scale/ - Get grade scale
  * - GET /api/users/students/ - Get students
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name instead of student?.name
  * - assignment_title instead of assignment?.title
  * - student_name in student filter dropdown
- * 
+ *
  * Usage:
  * <Route path="/teacher/submissions" element={<TeacherSubmissions />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -53,7 +50,7 @@ import { FileCheck, Search, Eye, Filter, ChevronDown, ChevronLeft, ChevronRight,
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchSubmissions,
   gradeSubmission,
@@ -69,13 +66,13 @@ import GradeModal from "@/components/teacher/submissions/GradeModal";
 import SubmissionDetailModal from "@/components/teacher/submissions/SubmissionDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherSubmissions() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const submissions = useSelector(selectTeacherSubmissions);
   const assignments = useSelector(selectTeacherAssignments);
   const students = useSelector(selectTeacherStudents);
@@ -84,7 +81,7 @@ export default function TeacherSubmissions() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterAssignment, setFilterAssignment] = useState("");
@@ -102,7 +99,7 @@ export default function TeacherSubmissions() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -127,7 +124,7 @@ export default function TeacherSubmissions() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -150,12 +147,12 @@ export default function TeacherSubmissions() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [submissions, assignments, students]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -171,7 +168,7 @@ export default function TeacherSubmissions() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredSubmissions = useMemo(() => {
     let filtered = Array.isArray(submissions) ? [...submissions] : [];
@@ -180,9 +177,9 @@ export default function TeacherSubmissions() {
     if (debouncedSearchTerm) {
       const search = debouncedSearchTerm.toLowerCase();
       filtered = filtered.filter(s =>
-        // ✅ Use new API field: student_name
+        //  Use API fields: student_name
         (s.student_name || s.student?.name || "").toLowerCase().includes(search) ||
-        // ✅ Use new API field: assignment_title
+        //  Use API fields: assignment_title
         (s.assignment_title || s.assignment?.title || "").toLowerCase().includes(search) ||
         (s.feedback || "").toLowerCase().includes(search)
       );
@@ -209,13 +206,13 @@ export default function TeacherSubmissions() {
     return filtered;
   }, [submissions, debouncedSearchTerm, filterAssignment, filterStudent, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredSubmissions.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredSubmissions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const submissionsArray = Array.isArray(submissions) ? submissions : [];
@@ -244,18 +241,28 @@ export default function TeacherSubmissions() {
 
   const hasActiveFilters = searchTerm || filterAssignment || filterStudent || filterStatus !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (submission) => {
     setSelectedSubmission(submission);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for grade.
+   */
   const handleGrade = (submission) => {
     setSelectedSubmission(submission);
     setIsGradeOpen(true);
   };
 
+  /**
+   * Event handler for submit grade.
+   * Dispatches: gradeSubmission.
+   */
   const handleSubmitGrade = async (id, data) => {
     setGradingId(id);
     try {
@@ -271,6 +278,9 @@ export default function TeacherSubmissions() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -279,6 +289,9 @@ export default function TeacherSubmissions() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterAssignment("");
@@ -288,9 +301,12 @@ export default function TeacherSubmissions() {
     setShowFilters(false);
   };
 
+  /**
+   * Helper that handles is grading.
+   */
   const isGrading = (id) => gradingId === id;
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && submissions.length === 0) {
     return (
@@ -303,12 +319,12 @@ export default function TeacherSubmissions() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Submissions"
         subtitle="Grade and manage student submissions"
@@ -328,7 +344,7 @@ export default function TeacherSubmissions() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -351,7 +367,7 @@ export default function TeacherSubmissions() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Submissions"
@@ -383,7 +399,7 @@ export default function TeacherSubmissions() {
         />
       </div>
 
-      {/* ─── Average Stats ───────────────────────────────────────────── */}
+      {/* ─── Average Stats*/}
       {stats.graded > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div className="bg-white rounded-2xl shadow-sm p-4 sm:p-5 border border-gray-100">
@@ -397,11 +413,11 @@ export default function TeacherSubmissions() {
         </div>
       )}
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -421,7 +437,7 @@ export default function TeacherSubmissions() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -443,7 +459,7 @@ export default function TeacherSubmissions() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -463,7 +479,7 @@ export default function TeacherSubmissions() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -474,7 +490,7 @@ export default function TeacherSubmissions() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {/* Assignment Filter */}
+                  {/* Assignment Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Assignment</label>
                     <div className="mt-2 flex flex-wrap gap-2 max-h-24 overflow-y-auto">
@@ -504,7 +520,7 @@ export default function TeacherSubmissions() {
                     </div>
                   </div>
 
-                  {/* Student Filter */}
+                  {/* Student Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Student</label>
                     <div className="mt-2 flex flex-wrap gap-2 max-h-24 overflow-y-auto">
@@ -534,7 +550,7 @@ export default function TeacherSubmissions() {
                     </div>
                   </div>
 
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -555,7 +571,7 @@ export default function TeacherSubmissions() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -573,7 +589,7 @@ export default function TeacherSubmissions() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredSubmissions.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -604,7 +620,7 @@ export default function TeacherSubmissions() {
         </motion.div>
       )}
 
-      {/* ─── Submissions List ────────────────────────────────────────── */}
+      {/* ─── Submissions List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -614,7 +630,7 @@ export default function TeacherSubmissions() {
               ? "Try adjusting your search or filters to see more results."
               : "There are no submissions from students at the moment."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -622,7 +638,7 @@ export default function TeacherSubmissions() {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
         >
           {pageItems.map((submission) => {
-            // ✅ Use new API fields with fallbacks
+            //  Use API fields with fallbacks
             const studentName = submission.student_name || submission.student?.name || "Unknown";
             const assignmentTitle = submission.assignment_title || submission.assignment?.title || "No Assignment";
             const isGraded = submission.status === "graded" || (submission.marks_obtained !== undefined && submission.marks_obtained !== null);
@@ -709,7 +725,7 @@ export default function TeacherSubmissions() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px]">
@@ -725,7 +741,7 @@ export default function TeacherSubmissions() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {pageItems.map((submission) => {
-                  // ✅ Use new API fields with fallbacks
+                  //  Use API fields with fallbacks
                   const studentName = submission.student_name || submission.student?.name || "Unknown";
                   const assignmentTitle = submission.assignment_title || submission.assignment?.title || "—";
                   const isGraded = submission.status === "graded" || (submission.marks_obtained !== undefined && submission.marks_obtained !== null);
@@ -813,7 +829,7 @@ export default function TeacherSubmissions() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -864,12 +880,12 @@ export default function TeacherSubmissions() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Submissions Module</p>
       </div>
 
-      {/* ─── Grade Modal ────────────────────────────────────────────── */}
+      {/* ─── Grade Modal*/}
       <AnimatePresence>
         {isGradeOpen && selectedSubmission && (
           <GradeModal
@@ -886,7 +902,7 @@ export default function TeacherSubmissions() {
         )}
       </AnimatePresence>
 
-      {/* ─── Submission Detail Modal ────────────────────────────────── */}
+      {/* ─── Submission Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedSubmission && (
           <SubmissionDetailModal

@@ -1,18 +1,15 @@
-﻿// src/modules/auth/pages/Login.jsx
 
 /**
- * ============================================
  * LOGIN PAGE - CLEAN MODERN
- * ============================================
- * 
+ *
  * Clean, modern login page with role selection
  * Features:
  * - Clean typography
  * - Smooth animations
  * - Role-based styling
  * - Responsive design
- * ============================================
- */
+ *
+*/
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -92,6 +89,10 @@ const ROLE_STYLES = {
   },
 };
 
+/**
+ * Renders the login component.
+ * Dispatches: loginUser.
+ */
 function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -110,6 +111,10 @@ function Login() {
   const [selectedRole, setSelectedRole] = useState('student');
   const [focusedField, setFocusedField] = useState(null);
 
+  /**
+   * Event handler for submit.
+   * Dispatches: loginUser.
+   */
   const handleSubmit = async (form) => {
 
     try {
@@ -135,7 +140,7 @@ function Login() {
       transition={{ duration: 0.5 }}
       className="w-full max-w-md mx-auto space-y-6"
     >
-      {/* Header */}
+      {/* Header*/}
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-bold text-gray-900">
           Welcome back
@@ -145,7 +150,7 @@ function Login() {
         </p>
       </div>
 
-      {/* Role Selector */}
+      {/* Role Selector*/}
       <div className="space-y-2">
         <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">
           Sign in as
@@ -184,7 +189,7 @@ function Login() {
         </div>
       </div>
 
-      {/* Error Message */}
+      {/* Error Message*/}
       <AnimatePresence>
         {error && (
           <motion.div
@@ -199,7 +204,7 @@ function Login() {
         )}
       </AnimatePresence>
 
-      {/* Login Form */}
+      {/* Login Form*/}
       <form noValidate onSubmit={validateAndSubmit(handleSubmit)} className="space-y-4">
         <div className="space-y-1">
           <label className="text-sm font-medium text-gray-700">Email</label>
@@ -294,7 +299,7 @@ function Login() {
         </motion.button>
       </form>
 
-      {/* Sign up link */}
+      {/* Sign up link*/}
       <p className="text-center text-sm text-gray-400">
         Don't have an account?{' '}
         <Link

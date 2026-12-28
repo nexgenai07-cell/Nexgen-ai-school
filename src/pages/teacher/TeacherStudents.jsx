@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherStudents.jsx
 
 /**
- * ============================================
- * TEACHER STUDENTS - COMPLETE (UPDATED)
- * ============================================
- * 
+ * TEACHER STUDENTS - COMPLETE
+ *
  * Purpose: View and manage students
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View student list with real API data
  * - Filter by class and section
@@ -21,8 +18,8 @@
  * - Toast notifications
  * - Updated to use new API name fields (user_name, class_name, etc.)
  * - Proper email display from API
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -36,7 +33,7 @@ import { Users, Search, Eye, Mail, Phone, Filter, ChevronDown, ChevronLeft, Chev
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import { fetchStudents, fetchTeacherClasses } from "@/store/teacher/teacherThunks";
 
 import { selectTeacherStudents, selectTeacherClasses, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
@@ -45,20 +42,20 @@ import StatCard from "@/components/teacher/students/StatCard";
 import StudentDetailModal from "@/components/teacher/students/StudentDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherStudents() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const students = useSelector(selectTeacherStudents);
   const classes = useSelector(selectTeacherClasses);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterClass, setFilterClass] = useState("");
@@ -72,7 +69,7 @@ export default function TeacherStudents() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -97,7 +94,7 @@ export default function TeacherStudents() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -118,7 +115,7 @@ export default function TeacherStudents() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
     // Log first student to see structure
@@ -126,7 +123,7 @@ export default function TeacherStudents() {
     }
   }, [students, classes]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -142,7 +139,7 @@ export default function TeacherStudents() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredStudents = useMemo(() => {
     let filtered = Array.isArray(students) ? [...students] : [];
@@ -175,13 +172,13 @@ export default function TeacherStudents() {
     return filtered;
   }, [students, debouncedSearchTerm, filterClass]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredStudents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const studentsArray = Array.isArray(students) ? students : [];
@@ -207,13 +204,19 @@ export default function TeacherStudents() {
 
   const hasActiveFilters = searchTerm || filterClass;
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (student) => {
     setSelectedStudent(student);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -222,6 +225,9 @@ export default function TeacherStudents() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterClass("");
@@ -229,7 +235,7 @@ export default function TeacherStudents() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && students.length === 0) {
     return (
@@ -242,12 +248,12 @@ export default function TeacherStudents() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Students"
         subtitle="View and manage your students"
@@ -267,7 +273,7 @@ export default function TeacherStudents() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -290,7 +296,7 @@ export default function TeacherStudents() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Students"
@@ -323,7 +329,7 @@ export default function TeacherStudents() {
         />
       </div>
 
-      {/* ─── Class Distribution ──────────────────────────────────────── */}
+      {/* ─── Class Distribution*/}
       {Object.keys(stats.byClass).length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
           {Object.entries(stats.byClass).map(([className, count]) => (
@@ -338,11 +344,11 @@ export default function TeacherStudents() {
         </div>
       )}
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -362,7 +368,7 @@ export default function TeacherStudents() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -384,7 +390,7 @@ export default function TeacherStudents() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -404,7 +410,7 @@ export default function TeacherStudents() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -415,7 +421,7 @@ export default function TeacherStudents() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Class Filter */}
+                  {/* Class Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Class</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -445,7 +451,7 @@ export default function TeacherStudents() {
                     </div>
                   </div>
 
-                  {/* Quick Stats */}
+                  {/* Quick Stats*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Quick Stats</label>
                     <div className="mt-2 grid grid-cols-2 gap-2">
@@ -463,7 +469,7 @@ export default function TeacherStudents() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -481,7 +487,7 @@ export default function TeacherStudents() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredStudents.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -518,7 +524,7 @@ export default function TeacherStudents() {
         </motion.div>
       )}
 
-      {/* ─── Students List ────────────────────────────────────────────── */}
+      {/* ─── Students List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -528,7 +534,7 @@ export default function TeacherStudents() {
               ? "Try adjusting your search or filters to see more results."
               : "There are no students assigned to you at the moment."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -603,7 +609,7 @@ export default function TeacherStudents() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -683,7 +689,7 @@ export default function TeacherStudents() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -734,7 +740,7 @@ export default function TeacherStudents() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Students Module</p>
         <p className="mt-1">
@@ -744,7 +750,7 @@ export default function TeacherStudents() {
         </p>
       </div>
 
-      {/* ─── Student Detail Modal ────────────────────────────────────── */}
+      {/* ─── Student Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedStudent && (
           <StudentDetailModal

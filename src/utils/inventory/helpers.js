@@ -1,3 +1,6 @@
+/**
+ * Helper that handles format currency.
+ */
 export const formatCurrency = (amount) => {
   if (!amount && amount !== 0) return "$0.00";
   return new Intl.NumberFormat('en-US', {
@@ -8,6 +11,9 @@ export const formatCurrency = (amount) => {
   }).format(amount);
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (date) => {
   if (!date) return "N/A";
   const d = new Date(date);
@@ -18,6 +24,9 @@ export const formatDate = (date) => {
   });
 };
 
+/**
+ * Loads status color.
+ */
 export const getStatusColor = (status) => {
   const colors = {
     "in-stock": "success",
@@ -28,6 +37,9 @@ export const getStatusColor = (status) => {
   return colors[status] || "secondary";
 };
 
+/**
+ * Loads status label.
+ */
 export const getStatusLabel = (status) => {
   const labels = {
     "in-stock": "In Stock",
@@ -38,16 +50,22 @@ export const getStatusLabel = (status) => {
   return labels[status] || status;
 };
 
-// --- getStatus (Alias for getStatusLabel) ------------------------------
+// --- getStatus (Alias for getStatusLabel)
 export const getStatus = (status) => {
   return getStatusLabel(status);
 };
 
+/**
+ * Helper that handles calculate inventory value.
+ */
 export const calculateInventoryValue = (items) => {
   if (!items || !Array.isArray(items)) return 0;
   return items.reduce((total, item) => total + (item.quantity * item.price), 0);
 };
 
+/**
+ * Helper that handles filter inventory items.
+ */
 export const filterInventoryItems = (items, filters) => {
   if (!items || !Array.isArray(items)) return [];
   return items.filter(item => {
@@ -64,6 +82,9 @@ export const filterInventoryItems = (items, filters) => {
   });
 };
 
+/**
+ * Helper that handles sort inventory items.
+ */
 export const sortInventoryItems = (items, sortBy, sortOrder = "asc") => {
   if (!items || !Array.isArray(items)) return [];
   const sorted = [...items];
@@ -81,12 +102,18 @@ export const sortInventoryItems = (items, sortBy, sortOrder = "asc") => {
   return sorted;
 };
 
+/**
+ * Loads unique categories.
+ */
 export const getUniqueCategories = (items) => {
   if (!items || !Array.isArray(items)) return [];
   const categories = new Set(items.map(item => item.category).filter(Boolean));
   return Array.from(categories);
 };
 
+/**
+ * Helper that handles calculate inventory stats.
+ */
 export const calculateInventoryStats = (items) => {
   if (!items || !Array.isArray(items)) {
     return {
@@ -105,10 +132,16 @@ export const calculateInventoryStats = (items) => {
   };
 };
 
+/**
+ * Loads inventory stats.
+ */
 export const getInventoryStats = (items) => {
   return calculateInventoryStats(items);
 };
 
+/**
+ * Loads category style.
+ */
 export const getCategoryStyle = (category) => {
   const styles = {
     'Electronics': 'bg-blue-100 text-blue-700 border-blue-200',

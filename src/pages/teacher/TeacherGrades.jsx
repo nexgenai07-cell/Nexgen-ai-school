@@ -1,19 +1,16 @@
-// src/modules/teacher/pages/TeacherGrades.jsx
 
 /**
- * ============================================
- * TEACHER GRADES (Marks Entry) - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER GRADES (Marks Entry) - COMPLETE
+ *
  * Purpose: Enter and manage student grades
  * Uses REAL API DATA - No mock data
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name instead of student?.name
  * - class_name instead of class_obj?.name
  * - subject_name instead of subject?.name
  * - teacher_name instead of teacher?.name (nullable)
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/exams/results/ - Get results
  * - POST /api/exams/results/ - Create result
@@ -22,8 +19,8 @@
  * - GET /api/users/students/ - Get students
  * - GET /api/academics/classes/ - Get classes
  * - GET /api/academics/subjects/ - Get subjects
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -54,7 +51,7 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchExams,
   fetchResults,
@@ -71,13 +68,13 @@ import { getGradeInfo } from "@/components/teacher/grades/utils";
 import StatCard from "@/components/teacher/grades/StatCard";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherGrades() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const exams = useSelector(selectTeacherExams);
   const results = useSelector(selectTeacherResults);
   const gradeScale = useSelector(selectTeacherGradeScale);
@@ -88,7 +85,7 @@ export default function TeacherGrades() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ─────────────────────────────────────────────────────
+  // ─── Local State
   const [selectedExam, setSelectedExam] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
@@ -105,7 +102,7 @@ export default function TeacherGrades() {
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState("table");
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -130,7 +127,7 @@ export default function TeacherGrades() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -155,12 +152,12 @@ export default function TeacherGrades() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [results, students, classes, subjects, exams, gradeScale]);
 
-  // ─── GSAP Animations ─────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -176,13 +173,13 @@ export default function TeacherGrades() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredResults = useMemo(() => {
   let filtered = Array.isArray(results) ? [...results] : [];
   
 
-  // ─── Enrich results with exam details ──────────────────────────────
+  // ─── Enrich results with exam details
   // This maps each result to its exam to get class and subject names
   const enriched = filtered.map(result => {
     // Find the exam details
@@ -196,20 +193,20 @@ export default function TeacherGrades() {
     
     return {
       ...result,
-      // ✅ Get class name from exam
+      //  Get class name from exam
       class_name: examDetails?.class_name || 
                    examDetails?.class_obj?.name || 
                    '—',
-      // ✅ Get subject name from exam
+      //  Get subject name from exam
       subject_name: examDetails?.subject_name || 
                     examDetails?.subject?.name || 
                     '—',
-      // ✅ Keep exam details for reference
+      //  Keep exam details for reference
       _exam_details: examDetails,
     };
   });
 
-  // ─── Apply filters ──────────────────────────────────────────────────
+  // ─── Apply filters
   
   if (selectedExam) {
     const filteredByExam = enriched.filter(r => {
@@ -280,8 +277,11 @@ export default function TeacherGrades() {
 
   const hasActiveFilters = selectedExam || selectedClass || selectedSubject || searchTerm || filterGrade !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for edit.
+   */
   const handleEdit = (result) => {
     setEditingId(result.id);
     setEditValues({
@@ -290,11 +290,18 @@ export default function TeacherGrades() {
     });
   };
 
+  /**
+   * Event handler for cancel edit.
+   */
   const handleCancelEdit = () => {
     setEditingId(null);
     setEditValues({});
   };
 
+  /**
+   * Event handler for save edit.
+   * Dispatches: updateResult.
+   */
   const handleSaveEdit = async (result) => {
     if (editValues.marks_obtained === undefined || editValues.marks_obtained === null || editValues.marks_obtained === '') {
       toast.error("Please enter marks");
@@ -328,6 +335,9 @@ export default function TeacherGrades() {
     }
   };
 
+  /**
+   * Event handler for bulk change.
+   */
   const handleBulkChange = (studentId, value) => {
     setBulkGrades(prev => ({
       ...prev,
@@ -335,6 +345,10 @@ export default function TeacherGrades() {
     }));
   };
 
+  /**
+   * Event handler for save bulk.
+   * Dispatches: updateResult, createResult.
+   */
   const handleSaveBulk = async () => {
     const entries = Object.entries(bulkGrades).filter(([_, value]) => value !== undefined && value !== null && value !== "");
     
@@ -382,6 +396,9 @@ export default function TeacherGrades() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -390,6 +407,9 @@ export default function TeacherGrades() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Event handler for export.
+   */
   const handleExport = () => {
   if (filteredResults.length === 0) {
     toast.error("No data to export");
@@ -427,6 +447,9 @@ export default function TeacherGrades() {
   toast.success("Grades exported");
 };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSelectedExam("");
     setSelectedClass("");
@@ -436,7 +459,7 @@ export default function TeacherGrades() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ──────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && results.length === 0) {
     return (
@@ -449,12 +472,12 @@ export default function TeacherGrades() {
     );
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Marks Entry"
         subtitle="Enter and manage student grades"
@@ -489,7 +512,7 @@ export default function TeacherGrades() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -512,7 +535,7 @@ export default function TeacherGrades() {
         </motion.div>
       )}
 
-      {/* ─── Stats ──────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total"
@@ -548,11 +571,11 @@ export default function TeacherGrades() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -572,7 +595,7 @@ export default function TeacherGrades() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("table")}
@@ -594,7 +617,7 @@ export default function TeacherGrades() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -614,7 +637,7 @@ export default function TeacherGrades() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -625,7 +648,7 @@ export default function TeacherGrades() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {/* Exam Filter */}
+                  {/* Exam Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Exam</label>
                     <div className="mt-2">
@@ -642,7 +665,7 @@ export default function TeacherGrades() {
                     </div>
                   </div>
 
-                  {/* Class Filter */}
+                  {/* Class Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Class</label>
                     <div className="mt-2">
@@ -659,7 +682,7 @@ export default function TeacherGrades() {
                     </div>
                   </div>
 
-                  {/* Subject Filter */}
+                  {/* Subject Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</label>
                     <div className="mt-2">
@@ -676,7 +699,7 @@ export default function TeacherGrades() {
                     </div>
                   </div>
 
-                  {/* Grade Filter */}
+                  {/* Grade Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Grade</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -707,7 +730,7 @@ export default function TeacherGrades() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -725,7 +748,7 @@ export default function TeacherGrades() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredResults.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -761,7 +784,7 @@ export default function TeacherGrades() {
         </motion.div>
       )}
 
-      {/* ─── Bulk Entry ─────────────────────────────────────────────── */}
+      {/* ─── Bulk Entry*/}
       {showBulkEntry && students?.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -864,7 +887,7 @@ export default function TeacherGrades() {
         </motion.div>
       )}
 
-      {/* ─── Grades Table ───────────────────────────────────────────── */}
+      {/* ─── Grades Table*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -874,7 +897,7 @@ export default function TeacherGrades() {
               ? "Try adjusting your search or filters to see more results."
               : results?.length === 0 ? "No results data available from API. Make sure the results endpoint is returning data." : "No grade records found."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "table" ? (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -891,7 +914,7 @@ export default function TeacherGrades() {
               <tbody className="divide-y divide-gray-100">
                 {filteredResults.map((result) => {
                   const isEditing = editingId === result.id;
-                  // ✅ Use new API fields
+                  //  Use API fields
                   const studentName = result.student_name || result.student?.name || 'Unknown';
                   const className = result.class_name || result.class_obj?.name || '—';
                   const subjectName = result.subject_name || result.subject?.name || '—';
@@ -992,7 +1015,7 @@ export default function TeacherGrades() {
           </div>
         </div>
       ) : (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -1000,7 +1023,7 @@ export default function TeacherGrades() {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
         >
           {filteredResults.map((result) => {
-            // ✅ Use new API fields
+            //  Use API fields
             const studentName = result.student_name || result.student?.name || 'Unknown';
             const className = result.class_name || result.class_obj?.name || '—';
             const subjectName = result.subject_name || result.subject?.name || '—';
@@ -1061,7 +1084,7 @@ export default function TeacherGrades() {
         </motion.div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Marks Entry Module</p>
         <p className="mt-1">

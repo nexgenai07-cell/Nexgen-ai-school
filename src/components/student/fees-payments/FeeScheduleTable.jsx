@@ -1,11 +1,18 @@
+/**
+ * Fee schedule table view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Clock, CheckCircle, XCircle, AlertCircle, Eye, Search, Filter, ChevronDown, ChevronUp, FileText, User, X } from "lucide-react";
 import { getStudentName, getFeeTitle } from "./utils";
 
-// ─── Fee Schedule Table ───────────────────────────────────────────────
+// ─── Fee Schedule Table
 
+/**
+ * Renders the fee schedule table component.
+ */
 function FeeScheduleTable({ fees, onView, onPay }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -13,6 +20,9 @@ function FeeScheduleTable({ fees, onView, onPay }) {
   const [sortOrder, setSortOrder] = useState("asc");
   const [showFilters, setShowFilters] = useState(false);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -26,6 +36,9 @@ function FeeScheduleTable({ fees, onView, onPay }) {
     }
   };
 
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -35,6 +48,9 @@ function FeeScheduleTable({ fees, onView, onPay }) {
     }).format(amount || 0);
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       paid: { color: "bg-emerald-100 text-emerald-700 border-emerald-200", icon: CheckCircle, label: "Paid" },

@@ -1,8 +1,17 @@
+/**
+ * Custom hook: use behavior data.
+ *
+ * Data comes from: @/api/attendance.api
+ */
+
 import { useState, useEffect, useMemo, useCallback } from "react";
 import * as attendanceEndpoints from "@/api/attendance.api";
 
 const ITEMS_PER_PAGE = 10;
 
+/**
+ * Custom hook for behavior data.
+ */
 export function useBehaviorData() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,7 +20,7 @@ export function useBehaviorData() {
   const [filterSeverity, setFilterSeverity] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // --- Fetch Logs --------------------------------------------------
+  // --- Fetch Logs
   const fetchLogs = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -32,7 +41,7 @@ export function useBehaviorData() {
     fetchLogs();
   }, [fetchLogs]);
 
-  // --- Filtering --------------------------------------------------
+  // --- Filtering
   const filteredByDate = useMemo(() => {
     return logs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }, [logs]);
@@ -58,17 +67,20 @@ export function useBehaviorData() {
     return result;
   }, [logs, search, filterSeverity]);
 
-  // --- Pagination --------------------------------------------------
+  // --- Pagination
   const totalItems = filtered.length;
   const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedData = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
+  /**
+   * Helper that handles go to page.
+   */
   const goToPage = (page) => {
     setCurrentPage(Math.max(1, Math.min(page, totalPages)));
   };
 
-  // --- Stats ------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const total = logs.length;
     const positive = logs.filter((l) => l.type === "positive").length;
@@ -77,7 +89,7 @@ export function useBehaviorData() {
     return { total, positive, negative, neutral };
   }, [logs]);
 
-  // --- Recent Logs ------------------------------------------------
+  // --- Recent Logs
   const recentLogs = useMemo(() => {
     return [...logs]
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))

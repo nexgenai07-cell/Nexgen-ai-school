@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherPayroll.jsx
 
 /**
- * ============================================
  * TEACHER PAYROLL PAGE - FULLY FUNCTIONAL
- * ============================================
- * 
+ *
  * Purpose: View payroll and salary history
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View payroll records with real API data
  * - View salary history with changed_by_name
@@ -19,21 +16,21 @@
  * - Responsive design
  * - Toast notifications
  * - Loading states
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/hr/payroll/ - Get payroll records
  * - GET /api/hr/salary-history/ - Get salary history
  * - GET /api/hr/payroll/summary/ - Get payroll summary
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - employee_name instead of employee?.name
  * - changed_by_name instead of changed_by?.name (nullable)
  * - employee_name in salary history
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -47,7 +44,7 @@ import { Wallet, DollarSign, Clock, CheckCircle, AlertCircle, RefreshCw, Loader2
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchPayroll,
   fetchSalaryHistory,
@@ -61,14 +58,14 @@ import PayrollDetailModal from "@/components/teacher/payroll/PayrollDetailModal"
 import SalaryHistoryModal from "@/components/teacher/payroll/SalaryHistoryModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherPayroll() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
   const [downloading, setDownloading] = useState(false);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const payroll = useSelector(selectTeacherPayroll);
   const salaryHistory = useSelector(selectTeacherSalaryHistory);
   const payrollSummary = useSelector(selectTeacherPayrollSummary);
@@ -77,7 +74,7 @@ export default function TeacherPayroll() {
   const successMessage = useSelector(selectTeacherSuccessMessage);
   const profile = useSelector(selectTeacherProfile);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -92,7 +89,7 @@ export default function TeacherPayroll() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -114,7 +111,7 @@ export default function TeacherPayroll() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -130,7 +127,7 @@ export default function TeacherPayroll() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredPayroll = useMemo(() => {
     let filtered = Array.isArray(payroll) ? [...payroll] : [];
@@ -150,13 +147,13 @@ export default function TeacherPayroll() {
     return filtered;
   }, [payroll, debouncedSearchTerm, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredPayroll.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredPayroll.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const payrollArray = Array.isArray(payroll) ? payroll : [];
@@ -206,8 +203,11 @@ export default function TeacherPayroll() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view payroll.
+   */
   const handleViewPayroll = (payrollItem) => {
     setSelectedPayroll(payrollItem);
     setIsDetailOpen(true);
@@ -258,10 +258,16 @@ export default function TeacherPayroll() {
     }
   }, [profile]);
 
+  /**
+   * Event handler for view history.
+   */
   const handleViewHistory = () => {
     setIsHistoryOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -270,6 +276,9 @@ export default function TeacherPayroll() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -277,7 +286,7 @@ export default function TeacherPayroll() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && payroll.length === 0) {
     return (
@@ -290,12 +299,12 @@ export default function TeacherPayroll() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Payroll"
         subtitle="View your salary and payment history"
@@ -323,7 +332,7 @@ export default function TeacherPayroll() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -346,7 +355,7 @@ export default function TeacherPayroll() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Total Records"
@@ -385,11 +394,11 @@ export default function TeacherPayroll() {
         />
       </div>
 
-      {/* ─── Filter Bar ──────────────────────────────────────────────── */}
+      {/* ─── Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -409,7 +418,7 @@ export default function TeacherPayroll() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -431,7 +440,7 @@ export default function TeacherPayroll() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -451,7 +460,7 @@ export default function TeacherPayroll() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -513,7 +522,7 @@ export default function TeacherPayroll() {
         </div>
       </div>
 
-      {/* ─── Results Summary ─────────────────────────────────────────── */}
+      {/* ─── Results Summary*/}
       {filteredPayroll.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -549,7 +558,7 @@ export default function TeacherPayroll() {
         </motion.div>
       )}
 
-      {/* ─── Payroll List ────────────────────────────────────────────── */}
+      {/* ─── Payroll List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -559,7 +568,7 @@ export default function TeacherPayroll() {
               ? "Try adjusting your search or filters to see more results."
               : "You don't have any payroll records yet."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -637,7 +646,7 @@ export default function TeacherPayroll() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px]">
@@ -735,7 +744,7 @@ export default function TeacherPayroll() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -786,7 +795,7 @@ export default function TeacherPayroll() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Payroll Module</p>
         <p className="mt-1">
@@ -796,7 +805,7 @@ export default function TeacherPayroll() {
         </p>
       </div>
 
-      {/* ─── Payroll Detail Modal ────────────────────────────────────── */}
+      {/* ─── Payroll Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedPayroll && (
           <PayrollDetailModal
@@ -811,7 +820,7 @@ export default function TeacherPayroll() {
         )}
       </AnimatePresence>
 
-      {/* ─── Salary History Modal ────────────────────────────────────── */}
+      {/* ─── Salary History Modal*/}
       <AnimatePresence>
         {isHistoryOpen && (
           <SalaryHistoryModal

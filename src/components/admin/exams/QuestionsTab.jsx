@@ -1,3 +1,7 @@
+/**
+ * Questions tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Plus, Edit, Trash2, Eye, AlertCircle, Loader2, FileQuestion } from "lucide-react";
@@ -49,7 +53,7 @@ const QuestionsTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4 border-l-4 border-l-blue-500">
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Questions</p>

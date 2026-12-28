@@ -1,7 +1,14 @@
+/**
+ * Premium empty state view.
+ */
+
 import { motion } from "framer-motion";
 
-// ─── Empty State ───────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the premium empty state component.
+ */
 function PremiumEmptyState({ icon: Icon, title, description, action }) {
   return (
     <motion.div

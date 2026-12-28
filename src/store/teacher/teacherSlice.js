@@ -1,13 +1,10 @@
-// src/modules/teacher/store/teacherSlice.js
 
 /**
- * ============================================
- * TEACHER SLICE - COMPLETE (UPDATED WITH USER MAPPING)
- * ============================================
- * 
+ * TEACHER SLICE - COMPLETE
+ *
  * Purpose: Redux slice for teacher module state management
  * Used by: All teacher components and pages
- * 
+ *
  * FIXES:
  * - Proper handling of Django REST Framework API responses ({ results: [...] })
  * - Safe array extraction for all data types
@@ -17,14 +14,16 @@
  * - Fixed updateBehaviorLog and deleteBehaviorLog references
  * - Added userMap for mapping user IDs to names (for messages, etc.)
  * - Added fetchAllTeachers and fetchAllParents thunks
- * ============================================
- */
+*/
 
 import { createSlice } from '@reduxjs/toolkit';
 import * as teacherThunks from './teacherThunks';
 
-// ─── Helper: Extract array from API response ──────────────────────────
+// Helper: Extract array from API response
 
+/**
+ * Helper that handles extract array.
+ */
 const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -33,7 +32,7 @@ const extractArray = (payload) => {
   return [];
 };
 
-// ─── Initial State ──────────────────────────────────────────────────────
+// Initial State
 
 const initialState = {
   // Profile
@@ -68,7 +67,7 @@ const initialState = {
   students: [],
   studentDetails: {},
   
-  // ─── NEW: For user mapping ─────────────────────────────────────────────
+  // NEW: For user mapping
   teachers: [],
   parents: [],
   userMap: {}, // Maps user ID to display name (for messages, etc.)
@@ -167,7 +166,7 @@ const initialState = {
   successMessage: null,
 };
 
-// ─── Slice ──────────────────────────────────────────────────────────────
+// Slice
 
 const teacherSlice = createSlice({
   name: 'teacher',
@@ -177,6 +176,12 @@ const teacherSlice = createSlice({
     setProfile: (state, action) => {
       state.profile = action.payload;
     },
+    /**
+     * Updates profile local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateProfileLocal: (state, action) => {
       if (state.profile) {
         state.profile = { ...state.profile, ...action.payload };
@@ -208,12 +213,24 @@ const teacherSlice = createSlice({
     addAssignmentLocal: (state, action) => {
       state.assignments.unshift(action.payload);
     },
+    /**
+     * Updates assignment local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateAssignmentLocal: (state, action) => {
       const index = state.assignments.findIndex(a => a.id === action.payload.id);
       if (index !== -1) {
         state.assignments[index] = { ...state.assignments[index], ...action.payload };
       }
     },
+    /**
+     * Deletes assignment local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteAssignmentLocal: (state, action) => {
       state.assignments = state.assignments.filter(a => a.id !== action.payload);
     },
@@ -230,12 +247,24 @@ const teacherSlice = createSlice({
     addExamLocal: (state, action) => {
       state.exams.unshift(action.payload);
     },
+    /**
+     * Updates exam local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateExamLocal: (state, action) => {
       const index = state.exams.findIndex(e => e.id === action.payload.id);
       if (index !== -1) {
         state.exams[index] = { ...state.exams[index], ...action.payload };
       }
     },
+    /**
+     * Deletes exam local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteExamLocal: (state, action) => {
       state.exams = state.exams.filter(e => e.id !== action.payload);
     },
@@ -244,6 +273,12 @@ const teacherSlice = createSlice({
     addResultLocal: (state, action) => {
       state.results.push(action.payload);
     },
+    /**
+     * Updates result local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateResultLocal: (state, action) => {
       const index = state.results.findIndex(r => r.id === action.payload.id);
       if (index !== -1) {
@@ -255,12 +290,24 @@ const teacherSlice = createSlice({
     addQuestionLocal: (state, action) => {
       state.questions.push(action.payload);
     },
+    /**
+     * Updates question local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateQuestionLocal: (state, action) => {
       const index = state.questions.findIndex(q => q.id === action.payload.id);
       if (index !== -1) {
         state.questions[index] = { ...state.questions[index], ...action.payload };
       }
     },
+    /**
+     * Deletes question local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteQuestionLocal: (state, action) => {
       state.questions = state.questions.filter(q => q.id !== action.payload);
     },
@@ -269,12 +316,24 @@ const teacherSlice = createSlice({
     addStudentAnswerLocal: (state, action) => {
       state.studentAnswers.push(action.payload);
     },
+    /**
+     * Updates student answer local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateStudentAnswerLocal: (state, action) => {
       const index = state.studentAnswers.findIndex(a => a.id === action.payload.id);
       if (index !== -1) {
         state.studentAnswers[index] = { ...state.studentAnswers[index], ...action.payload };
       }
     },
+    /**
+     * Deletes student answer local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteStudentAnswerLocal: (state, action) => {
       state.studentAnswers = state.studentAnswers.filter(a => a.id !== action.payload);
     },
@@ -283,12 +342,24 @@ const teacherSlice = createSlice({
     addAIAutoCheckingLocal: (state, action) => {
       state.aiAutoChecking.push(action.payload);
     },
+    /**
+     * Updates aiauto checking local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateAIAutoCheckingLocal: (state, action) => {
       const index = state.aiAutoChecking.findIndex(a => a.id === action.payload.id);
       if (index !== -1) {
         state.aiAutoChecking[index] = { ...state.aiAutoChecking[index], ...action.payload };
       }
     },
+    /**
+     * Deletes aiauto checking local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteAIAutoCheckingLocal: (state, action) => {
       state.aiAutoChecking = state.aiAutoChecking.filter(a => a.id !== action.payload);
     },
@@ -297,15 +368,33 @@ const teacherSlice = createSlice({
     addMessageLocal: (state, action) => {
       state.messages.unshift(action.payload);
     },
+    /**
+     * Updates message local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateMessageLocal: (state, action) => {
       const index = state.messages.findIndex(m => m.id === action.payload.id);
       if (index !== -1) {
         state.messages[index] = { ...state.messages[index], ...action.payload };
       }
     },
+    /**
+     * Deletes message local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteMessageLocal: (state, action) => {
       state.messages = state.messages.filter(m => m.id !== action.payload);
     },
+    /**
+     * Marks message read local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     markMessageReadLocal: (state, action) => {
       const message = state.messages.find(m => m.id === action.payload);
       if (message) {
@@ -321,6 +410,11 @@ const teacherSlice = createSlice({
         state.unreadCount = Math.max(0, state.unreadCount - 1);
       }
     },
+    /**
+     * Marks all notifications read local.
+     *
+     * @param state The state value used by this request.
+     */
     markAllNotificationsReadLocal: (state) => {
       state.notifications = state.notifications.map(n => ({ ...n, is_read: true }));
       state.unreadCount = 0;
@@ -330,6 +424,12 @@ const teacherSlice = createSlice({
     addComplaintLocal: (state, action) => {
       state.complaints.unshift(action.payload);
     },
+    /**
+     * Updates complaint local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateComplaintLocal: (state, action) => {
       const index = state.complaints.findIndex(c => c.id === action.payload.id);
       if (index !== -1) {
@@ -354,6 +454,12 @@ const teacherSlice = createSlice({
     addLeaveLocal: (state, action) => {
       state.leaves.unshift(action.payload);
     },
+    /**
+     * Updates leave local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateLeaveLocal: (state, action) => {
       const index = state.leaves.findIndex(l => l.id === action.payload.id);
       if (index !== -1) {
@@ -361,13 +467,19 @@ const teacherSlice = createSlice({
       }
     },
 
-    // ─── User Map Helpers ────────────────────────────────────────────────
+    // User Map Helpers
     addToUserMap: (state, action) => {
       const { id, name } = action.payload;
       if (id && name) {
         state.userMap[id] = name;
       }
     },
+    /**
+     * Updates user map.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateUserMap: (state, action) => {
       state.userMap = { ...state.userMap, ...action.payload };
     },
@@ -376,17 +488,28 @@ const teacherSlice = createSlice({
     clearTeacherError: (state) => {
       state.error = null;
     },
+    /**
+     * Clears teacher success.
+     *
+     * @param state The state value used by this request.
+     */
     clearTeacherSuccess: (state) => {
       state.successMessage = null;
     },
+    /**
+     * Clears teacher state.
+     */
     clearTeacherState: () => initialState,
   },
 
-  // ─── Extra Reducers ──────────────────────────────────────────────────
+  // Extra Reducers
   
+  /**
+   * Helper that handles extra reducers.
+   */
   extraReducers: (builder) => {
     builder
-      // ─── Profile ──────────────────────────────────────────────────────
+      // Profile
       .addCase(teacherThunks.fetchProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -427,9 +550,9 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to change password';
       })
 
-      // ─── Dashboard ──────────────────────────────────────────────────
+      // Dashboard
 
-      // ─── Classes ──────────────────────────────────────────────────────
+      // Classes
       .addCase(teacherThunks.fetchTeacherClasses.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -448,7 +571,7 @@ const teacherSlice = createSlice({
         state.classes = [];
       })
 
-      // ─── Sections ──────────────────────────────────────────────────────
+      // Sections
       .addCase(teacherThunks.fetchSections.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -463,7 +586,7 @@ const teacherSlice = createSlice({
         state.sections = [];
       })
 
-      // ─── Subjects ──────────────────────────────────────────────────────
+      // Subjects
       .addCase(teacherThunks.fetchSubjects.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -478,7 +601,7 @@ const teacherSlice = createSlice({
         state.subjects = [];
       })
 
-      // ─── Rooms ──────────────────────────────────────────────────────
+      // Rooms
       .addCase(teacherThunks.fetchRooms.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -493,7 +616,7 @@ const teacherSlice = createSlice({
         state.rooms = [];
       })
 
-      // ─── Class Subjects ──────────────────────────────────────────────
+      // Class Subjects
       .addCase(teacherThunks.fetchClassSubjects.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -508,7 +631,7 @@ const teacherSlice = createSlice({
         state.classSubjects = [];
       })
 
-      // ─── Students ─────────────────────────────────────────────────────
+      // Students
       .addCase(teacherThunks.fetchStudents.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -525,7 +648,7 @@ const teacherSlice = createSlice({
           section: s.section?.name || s.section_name,
           ...s
         }));
-        // ─── Add students to userMap ───────────────────────────────────
+        // Add students to userMap
         state.students.forEach(student => {
           if (student.id && student.name) {
             state.userMap[student.id] = student.name;
@@ -546,7 +669,7 @@ const teacherSlice = createSlice({
         state.loading = false;
         const { studentId, details } = action.payload;
         state.studentDetails[studentId] = details;
-        // ─── Add student to userMap ───────────────────────────────────
+        // Add student to userMap
         if (details.id && (details.name || details.user?.name)) {
           state.userMap[details.id] = details.name || details.user?.name || `Student ${details.id}`;
         }
@@ -556,7 +679,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to fetch student details';
       })
 
-      // ─── Teachers (for user mapping) ────────────────────────────────────
+      // Teachers (for user mapping)
       .addCase(teacherThunks.fetchAllTeachers.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -564,7 +687,7 @@ const teacherSlice = createSlice({
       .addCase(teacherThunks.fetchAllTeachers.fulfilled, (state, action) => {
         state.loading = false;
         state.teachers = extractArray(action.payload);
-        // ─── Add teachers to userMap ───────────────────────────────────
+        // Add teachers to userMap
         state.teachers.forEach(teacher => {
           const name = teacher.name || teacher.user?.name || null;
           if (teacher.id && name) {
@@ -578,7 +701,7 @@ const teacherSlice = createSlice({
         state.teachers = [];
       })
 
-      // ─── Parents (for user mapping) ────────────────────────────────────
+      // Parents (for user mapping)
       .addCase(teacherThunks.fetchAllParents.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -586,7 +709,7 @@ const teacherSlice = createSlice({
       .addCase(teacherThunks.fetchAllParents.fulfilled, (state, action) => {
         state.loading = false;
         state.parents = extractArray(action.payload);
-        // ─── Add parents to userMap ───────────────────────────────────
+        // Add parents to userMap
         state.parents.forEach(parent => {
           const name = parent.name || parent.user?.name || null;
           if (parent.id && name) {
@@ -600,7 +723,7 @@ const teacherSlice = createSlice({
         state.parents = [];
       })
 
-      // ─── Timetable ─────────────────────────────────────────────────────
+      // Timetable
       .addCase(teacherThunks.fetchTimetable.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -622,7 +745,7 @@ const teacherSlice = createSlice({
         state.timetable = [];
       })
 
-      // ─── Attendance ──────────────────────────────────────────────────
+      // Attendance
       .addCase(teacherThunks.fetchAttendance.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -642,7 +765,7 @@ const teacherSlice = createSlice({
         state.attendance = [];
       })
       
-      // ─── Attendance Stats ────────────────────────────────────────────
+      // Attendance Stats
       .addCase(teacherThunks.fetchAttendanceStats.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -724,7 +847,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to update attendance';
       })
 
-      // ─── Behavior Logs ──────────────────────────────────────────────
+      // Behavior Logs
       .addCase(teacherThunks.fetchBehaviorLogs.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -774,7 +897,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to create behavior log';
       })
 
-      // ─── Update Behavior Log ─────────────────────────────────────────
+      // Update Behavior Log
       .addCase(teacherThunks.updateBehaviorLog.pending, (state) => {
         state.submitting = true;
         state.error = null;
@@ -792,7 +915,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to update behavior log';
       })
 
-      // ─── Delete Behavior Log ─────────────────────────────────────────
+      // Delete Behavior Log
       .addCase(teacherThunks.deleteBehaviorLog.pending, (state) => {
         state.submitting = true;
         state.error = null;
@@ -807,7 +930,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete behavior log';
       })
 
-      // ─── Assignments ─────────────────────────────────────────────────
+      // Assignments
       .addCase(teacherThunks.fetchAssignments.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -871,7 +994,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete assignment';
       })
 
-      // ─── Submissions ──────────────────────────────────────────────────
+      // Submissions
       .addCase(teacherThunks.fetchSubmissions.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -903,7 +1026,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to grade submission';
       })
 
-      // ─── Grades ──────────────────────────────────────────────────────
+      // Grades
       .addCase(teacherThunks.fetchTeacherGrades.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -931,7 +1054,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to save grades';
       })
 
-      // ─── Exams ───────────────────────────────────────────────────────
+      // Exams
       .addCase(teacherThunks.fetchExams.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -991,7 +1114,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete exam';
       })
 
-      // ─── Results ──────────────────────────────────────────────────────
+      // Results
       .addCase(teacherThunks.fetchResults.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1037,7 +1160,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to update result';
       })
 
-      // ─── Grade Scale ──────────────────────────────────────────────────
+      // Grade Scale
       .addCase(teacherThunks.fetchGradeScale.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1052,7 +1175,7 @@ const teacherSlice = createSlice({
         state.gradeScale = [];
       })
 
-      // ─── Questions ──────────────────────────────────────────────────────
+      // Questions
       .addCase(teacherThunks.fetchQuestions.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1112,7 +1235,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete question';
       })
 
-      // ─── Student Answers ──────────────────────────────────────────────
+      // Student Answers
       .addCase(teacherThunks.fetchStudentAnswers.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1172,7 +1295,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete student answer';
       })
 
-      // ─── AI Auto Checking ─────────────────────────────────────────────
+      // AI Auto Checking
       .addCase(teacherThunks.fetchAIAutoChecking.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1232,7 +1355,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete AI auto checking';
       })
 
-      // ─── PTM ──────────────────────────────────────────────────────────
+      // PTM
       .addCase(teacherThunks.fetchPTM.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1292,7 +1415,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to update PTM meeting';
       })
 
-      // ─── Messages ─────────────────────────────────────────────────────
+      // Messages
       .addCase(teacherThunks.fetchMessages.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1363,7 +1486,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to delete message';
       })
 
-      // ─── Notifications ─────────────────────────────────────────────────
+      // Notifications
       .addCase(teacherThunks.fetchNotifications.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1417,7 +1540,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to mark all notifications as read';
       })
 
-      // ─── Events ──────────────────────────────────────────────────────────
+      // Events
       .addCase(teacherThunks.fetchEvents.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1460,7 +1583,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to register for event';
       })
 
-      // ─── Complaints ──────────────────────────────────────────────────────
+      // Complaints
       .addCase(teacherThunks.fetchComplaints.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1506,7 +1629,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to update complaint';
       })
 
-      // ─── HR: Leaves ──────────────────────────────────────────────────────
+      // HR: Leaves
       .addCase(teacherThunks.fetchLeaves.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1535,7 +1658,7 @@ const teacherSlice = createSlice({
         state.error = action.payload || 'Failed to submit leave request';
       })
 
-      // ─── HR: Payroll ──────────────────────────────────────────────────────
+      // HR: Payroll
       .addCase(teacherThunks.fetchPayroll.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1578,7 +1701,7 @@ const teacherSlice = createSlice({
   // Keep existing summary data
 })
 
-      // ─── Analytics: Predictions ──────────────────────────────────────────
+      // Analytics: Predictions
       .addCase(teacherThunks.fetchPredictions.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1593,7 +1716,7 @@ const teacherSlice = createSlice({
         state.predictions = [];
       })
 
-      // ─── Analytics: Recommendations ──────────────────────────────────────
+      // Analytics: Recommendations
       .addCase(teacherThunks.fetchRecommendations.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1608,7 +1731,7 @@ const teacherSlice = createSlice({
         state.recommendations = [];
       })
 
-      // ─── Analytics: Student Goals ──────────────────────────────────────────
+      // Analytics: Student Goals
       .addCase(teacherThunks.fetchStudentGoals.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1623,7 +1746,7 @@ const teacherSlice = createSlice({
         state.studentGoals = [];
       })
 
-      // ─── Analytics: Student Skills ──────────────────────────────────────────
+      // Analytics: Student Skills
       .addCase(teacherThunks.fetchStudentSkills.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -1640,7 +1763,7 @@ const teacherSlice = createSlice({
   },
 });
 
-// ─── Export Actions ──────────────────────────────────────────────────────
+// Export Actions
 
 export const {
   // Profile
@@ -1725,55 +1848,121 @@ export const {
   clearTeacherState,
 } = teacherSlice.actions;
 
-// ─── Export Selectors ──────────────────────────────────────────────────────
+// Export Selectors
 
 // Profile Selectors
 export const selectTeacherProfile = (state) => state.teacher?.profile || null;
+/**
+ * Selects teacher loading.
+ */
 export const selectTeacherLoading = (state) => state.teacher?.loading || false;
+/**
+ * Selects teacher submitting.
+ */
 export const selectTeacherSubmitting = (state) => state.teacher?.submitting || false;
+/**
+ * Selects teacher error.
+ */
 export const selectTeacherError = (state) => state.teacher?.error || null;
+/**
+ * Selects teacher success message.
+ */
 export const selectTeacherSuccessMessage = (state) => state.teacher?.successMessage || null;
 
 // Dashboard Selectors
 export const selectTeacherDashboard = (state) => state.teacher?.dashboard || {};
+/**
+ * Selects teacher dashboard summary.
+ */
 export const selectTeacherDashboardSummary = (state) => state.teacher?.dashboard?.summary || {};
 
 // Academics Selectors
 export const selectTeacherClasses = (state) => state.teacher?.classes || [];
+/**
+ * Selects teacher sections.
+ */
 export const selectTeacherSections = (state) => state.teacher?.sections || [];
+/**
+ * Selects teacher subjects.
+ */
 export const selectTeacherSubjects = (state) => state.teacher?.subjects || [];
+/**
+ * Selects teacher rooms.
+ */
 export const selectTeacherRooms = (state) => state.teacher?.rooms || [];
+/**
+ * Selects teacher class subjects.
+ */
 export const selectTeacherClassSubjects = (state) => state.teacher?.classSubjects || [];
+/**
+ * Selects teacher timetable.
+ */
 export const selectTeacherTimetable = (state) => state.teacher?.timetable || [];
 
 // Students Selectors
 export const selectTeacherStudents = (state) => state.teacher?.students || [];
+/**
+ * Selects teacher student details.
+ */
 export const selectTeacherStudentDetails = (state) => state.teacher?.studentDetails || {};
+/**
+ * Selects teacher student by id.
+ */
 export const selectTeacherStudentById = (state, studentId) => state.teacher?.studentDetails?.[studentId] || null;
 
-// ─── NEW: User Mapping Selectors ──────────────────────────────────────────
+// NEW: User Mapping Selectors
 export const selectAllTeachers = (state) => state.teacher?.teachers || [];
+/**
+ * Selects all parents.
+ */
 export const selectAllParents = (state) => state.teacher?.parents || [];
+/**
+ * Selects user map.
+ */
 export const selectUserMap = (state) => state.teacher?.userMap || {};
 
 // Attendance Selectors
 export const selectTeacherAttendance = (state) => state.teacher?.attendance || [];
+/**
+ * Selects teacher attendance stats.
+ */
 export const selectTeacherAttendanceStats = (state) => state.teacher?.attendanceStats || {};
 
 // Behavior Logs Selectors
 export const selectTeacherBehaviorLogs = (state) => state.teacher?.behaviorLogs || [];
+/**
+ * Selects teacher behavior stats.
+ */
 export const selectTeacherBehaviorStats = (state) => state.teacher?.behaviorStats || {};
 
 // Assignments Selectors
 export const selectTeacherAssignments = (state) => state.teacher?.assignments || [];
+/**
+ * Selects teacher submissions.
+ */
 export const selectTeacherSubmissions = (state) => state.teacher?.submissions || [];
 
 // Exams Selectors
 export const selectTeacherExams = (state) => state.teacher?.exams || [];
+/**
+ * Selects teacher results.
+ */
 export const selectTeacherResults = (state) => state.teacher?.results || [];
+/**
+ * Selects teacher grade scale.
+ */
 export const selectTeacherGradeScale = (state) => state.teacher?.gradeScale || [];
+/**
+ * Selects teacher questions.
+ */
 export const selectTeacherQuestions = (state) => state.teacher?.questions || [];
+/**
+ * Selects teacher student answers.
+ */
 export const selectTeacherStudentAnswers = (state) => state.teacher?.studentAnswers || [];
+/**
+ * Selects teacher aiauto checking.
+ */
 export const selectTeacherAIAutoChecking = (state) => state.teacher?.aiAutoChecking || [];
 
 // Grades Selectors
@@ -1781,16 +1970,31 @@ export const selectTeacherGrades = (state) => state.teacher?.grades || [];
 
 // PTM Selectors
 export const selectTeacherPTM = (state) => state.teacher?.ptm || [];
+/**
+ * Selects teacher ptmmeetings.
+ */
 export const selectTeacherPTMMeetings = (state) => state.teacher?.ptmMeetings || [];
+/**
+ * Selects teacher ptmattendees.
+ */
 export const selectTeacherPTMAttendees = (state) => state.teacher?.ptmAttendees || [];
 
 // Communication Selectors
 export const selectTeacherMessages = (state) => state.teacher?.messages || [];
+/**
+ * Selects teacher notifications.
+ */
 export const selectTeacherNotifications = (state) => state.teacher?.notifications || [];
+/**
+ * Selects teacher unread count.
+ */
 export const selectTeacherUnreadCount = (state) => state.teacher?.unreadCount || 0;
 
 // Events Selectors
 export const selectTeacherEvents = (state) => state.teacher?.events || [];
+/**
+ * Selects teacher event participations.
+ */
 export const selectTeacherEventParticipations = (state) => state.teacher?.eventParticipations || [];
 
 // Complaints Selectors
@@ -1801,17 +2005,35 @@ export const selectTeacherSettings = (state) => state.teacher?.settings || {};
 
 // HR Selectors
 export const selectTeacherLeaves = (state) => state.teacher?.leaves || [];
+/**
+ * Selects teacher payroll.
+ */
 export const selectTeacherPayroll = (state) => state.teacher?.payroll || [];
+/**
+ * Selects teacher salary history.
+ */
 export const selectTeacherSalaryHistory = (state) => state.teacher?.salaryHistory || [];
+/**
+ * Selects teacher payroll summary.
+ */
 export const selectTeacherPayrollSummary = (state) => state.teacher?.payrollSummary || {};
 
 
 // Analytics Selectors
 export const selectTeacherPredictions = (state) => state.teacher?.predictions || [];
+/**
+ * Selects teacher recommendations.
+ */
 export const selectTeacherRecommendations = (state) => state.teacher?.recommendations || [];
+/**
+ * Selects teacher student goals.
+ */
 export const selectTeacherStudentGoals = (state) => state.teacher?.studentGoals || [];
+/**
+ * Selects teacher student skills.
+ */
 export const selectTeacherStudentSkills = (state) => state.teacher?.studentSkills || [];
 
-// ─── Export Reducer ──────────────────────────────────────────────────────
+// Export Reducer
 
 export default teacherSlice.reducer;

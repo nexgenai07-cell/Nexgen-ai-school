@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT NOTIFICATION COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Parent notification page for viewing and managing notifications
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title, subtitle, and breadcrumbs
  * - Notification statistics overview
@@ -20,23 +18,23 @@
  * - Real-time unread count badge
  * - Responsive design for all screen sizes
  * - GSAP animations
- * 
+ *
  * Dependencies:
  * - react-redux for state management
  * - @/components/layout/PageHeader
  * - @/components/ui/* for UI components
  * - @/modules/parent/store/parentThunks
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/communication/notifications/ - Fetch notifications
  * - PATCH /api/communication/notifications/{id}/ - Mark as read/unread
  * - POST /api/communication/notifications/mark-all-read/ - Mark all as read
  * - DELETE /api/communication/notifications/{id}/ - Delete notification
- * 
+ *
  * Usage:
  * <Route path="/parent/notifications" element={<ParentNotification />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -79,7 +77,7 @@ import {
   selectParentError,
 } from "@/store/parent/parentSlice";
 
-// ─── Constants ──────────────────────────────────────────────────────────────
+// ─── Constants
 
 const NOTIFICATION_TYPES = {
   info: { label: "Info", color: "bg-blue-50 text-blue-700 border-blue-200", icon: Info },
@@ -94,8 +92,11 @@ const FILTER_TABS = ["All", "Unread", "Read", "Sent"];
 
 const ITEMS_PER_PAGE = 10;
 
-// ─── Helper Functions ──────────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -109,6 +110,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -124,6 +128,9 @@ const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads time ago.
+ */
 const getTimeAgo = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -143,6 +150,9 @@ const getTimeAgo = (dateString) => {
   }
 };
 
+/**
+ * Loads notification type badge.
+ */
 const getNotificationTypeBadge = (type) => {
   const config = NOTIFICATION_TYPES[type] || NOTIFICATION_TYPES.info;
   const Icon = config.icon;
@@ -154,11 +164,17 @@ const getNotificationTypeBadge = (type) => {
   );
 };
 
-// ─── Notification Detail Drawer ──────────────────────────────────────────────
+// ─── Notification Detail Drawer
 
+/**
+ * Renders the notification detail drawer component.
+ */
 const NotificationDetailDrawer = ({ isOpen, onClose, notification, onMarkRead }) => {
   if (!isOpen || !notification) return null;
 
+  /**
+   * Event handler for mark read.
+   */
   const handleMarkRead = () => {
     if (!notification.is_read) {
       onMarkRead(notification.id);
@@ -194,13 +210,13 @@ const NotificationDetailDrawer = ({ isOpen, onClose, notification, onMarkRead })
         </div>
 
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
-          {/* Title */}
+          {/* Title*/}
           <div>
             <label className="block text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Title</label>
             <p className="text-sm sm:text-base font-medium text-gray-800">{notification.title || "Notification"}</p>
           </div>
 
-          {/* Type & Status */}
+          {/* Type & Status*/}
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Type</label>
@@ -214,7 +230,7 @@ const NotificationDetailDrawer = ({ isOpen, onClose, notification, onMarkRead })
             </div>
           </div>
 
-          {/* Message */}
+          {/* Message*/}
           <div>
             <label className="block text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Message</label>
             <div className="bg-gray-50 p-3 sm:p-4 rounded-lg border border-gray-200 text-sm leading-relaxed whitespace-pre-wrap">
@@ -222,7 +238,7 @@ const NotificationDetailDrawer = ({ isOpen, onClose, notification, onMarkRead })
             </div>
           </div>
 
-          {/* Sender */}
+          {/* Sender*/}
           {notification.sender && (
             <div>
               <label className="block text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">From</label>
@@ -230,7 +246,7 @@ const NotificationDetailDrawer = ({ isOpen, onClose, notification, onMarkRead })
             </div>
           )}
 
-          {/* Timestamps */}
+          {/* Timestamps*/}
           <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-2 border-t border-gray-100">
             <div>
               <label className="block text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Received</label>
@@ -255,18 +271,22 @@ const NotificationDetailDrawer = ({ isOpen, onClose, notification, onMarkRead })
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent notification component.
+ * Dispatches: fetchNotifications, markNotificationAsRead, markAllNotificationsAsRead.
+ */
 const ParentNotification = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const notifications = useSelector(selectNotifications);
   const unreadCount = useSelector(selectUnreadCount);
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [activeTab, setActiveTab] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
@@ -277,15 +297,15 @@ const ParentNotification = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchNotifications());
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredNotifications = useMemo(() => {
     let filtered = notifications;
 
@@ -314,12 +334,12 @@ const ParentNotification = () => {
     return filtered;
   }, [notifications, activeTab, debouncedSearchTerm]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredNotifications.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredNotifications.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleViewDetails = (notification) => {
     setSelectedNotification(notification);
     setIsDetailDrawerOpen(true);
@@ -330,11 +350,19 @@ const ParentNotification = () => {
     }
   };
 
+  /**
+   * Event handler for mark as read.
+   * Dispatches: markNotificationAsRead.
+   */
   const handleMarkAsRead = (id) => {
     dispatch(markNotificationAsRead(id));
     showToast("Notification marked as read", "success");
   };
 
+  /**
+   * Event handler for mark all as read.
+   * Dispatches: markAllNotificationsAsRead.
+   */
   const handleMarkAllAsRead = () => {
     if (unreadCount === 0) {
       showToast("No unread notifications", "info");
@@ -344,11 +372,17 @@ const ParentNotification = () => {
     showToast("All notifications marked as read", "success");
   };
 
+  /**
+   * Event handler for delete click.
+   */
   const handleDeleteClick = (notification) => {
     setDeleteTarget(notification);
     setIsDeleteDialogOpen(true);
   };
 
+  /**
+   * Event handler for delete confirm.
+   */
   const handleDeleteConfirm = () => {
     // In a real implementation, this would dispatch a delete action
     // For now, we'll just close the dialog and show a toast
@@ -357,16 +391,26 @@ const ParentNotification = () => {
     showToast("Notification deleted successfully", "success");
   };
 
+  /**
+   * Event handler for refresh.
+   * Dispatches: fetchNotifications.
+   */
   const handleRefresh = () => {
     dispatch(fetchNotifications());
     showToast("Notifications refreshed", "info");
   };
 
+  /**
+   * Clears search.
+   */
   const clearSearch = () => {
     setSearchTerm("");
     setCurrentPage(1);
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
@@ -377,7 +421,7 @@ const ParentNotification = () => {
     setCurrentPage(1);
   }, [activeTab, searchTerm]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: notifications.length,
     unread: unreadCount,
@@ -385,7 +429,7 @@ const ParentNotification = () => {
     sent: notifications.filter(n => n.is_sent || false).length,
   }), [notifications, unreadCount]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && notifications.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -402,10 +446,10 @@ const ParentNotification = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* ─── Toast ──────────────────────────────────────────────────────── */}
+      {/* ─── Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : 
@@ -425,7 +469,7 @@ const ParentNotification = () => {
         </div>
       )}
 
-      {/* ─── Page Header ────────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Notifications"
@@ -459,7 +503,7 @@ const ParentNotification = () => {
         />
       </FadeIn>
 
-      {/* ─── Error Message ────────────────────────────────────────────── */}
+      {/* ─── Error Message*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -472,7 +516,7 @@ const ParentNotification = () => {
         </div>
       )}
 
-      {/* ─── Statistics Cards ───────────────────────────────────────────── */}
+      {/* ─── Statistics Cards*/}
       <StaggerGroup className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -504,10 +548,10 @@ const ParentNotification = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* ─── Filters ───────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col gap-3 sm:gap-4">
-          {/* Search */}
+          {/* Search*/}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />
             <input
@@ -527,7 +571,7 @@ const ParentNotification = () => {
             )}
           </div>
 
-          {/* Tabs */}
+          {/* Tabs*/}
           <nav className="flex gap-0.5 sm:gap-1 overflow-x-auto scrollbar-hide py-1 min-w-max">
             {FILTER_TABS.map((tab) => {
               const count = tab === "Unread" ? stats.unread : 
@@ -562,14 +606,14 @@ const ParentNotification = () => {
         </div>
       </Card>
 
-      {/* ─── Notification List ──────────────────────────────────────────── */}
+      {/* ─── Notification List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
           {pageItems.length === 0 ? (
             <EmptyState icon={Bell} title="No notifications found" description={searchTerm || activeTab !== "All" ? 'Try adjusting your filters' : 'You\'re all caught up!'} />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((notification) => (
                   <div
@@ -624,7 +668,7 @@ const ParentNotification = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full min-w-[700px]">
                   <thead>
@@ -722,7 +766,7 @@ const ParentNotification = () => {
         )}
       </Card>
 
-      {/* ─── Notification Detail Drawer ────────────────────────────────── */}
+      {/* ─── Notification Detail Drawer*/}
       <NotificationDetailDrawer
         isOpen={isDetailDrawerOpen}
         onClose={() => setIsDetailDrawerOpen(false)}
@@ -730,7 +774,7 @@ const ParentNotification = () => {
         onMarkRead={handleMarkAsRead}
       />
 
-      {/* ─── Delete Confirmation Dialog ────────────────────────────────── */}
+      {/* ─── Delete Confirmation Dialog*/}
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}
         onClose={() => setIsDeleteDialogOpen(false)}

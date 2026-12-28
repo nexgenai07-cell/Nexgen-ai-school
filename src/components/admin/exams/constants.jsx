@@ -1,6 +1,10 @@
+/**
+ * Constants view.
+ */
+
 import { AlertCircle, CheckCircle, Clock, Award } from "lucide-react";
 
-// ============= CONSTANTS =============
+//  CONSTANTS
 export const STATUS_STYLES = {
   active: "bg-green-100 text-green-700 border-green-200",
   upcoming: "bg-blue-100 text-blue-700 border-blue-200",

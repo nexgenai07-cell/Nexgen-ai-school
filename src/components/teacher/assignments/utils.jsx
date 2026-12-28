@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { ASSIGNMENT_STATUS, SUBMISSION_STATUS } from "./constants";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const config = ASSIGNMENT_STATUS[status] || ASSIGNMENT_STATUS.draft;
   return (
@@ -32,6 +45,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads submission status badge.
+ */
 export const getSubmissionStatusBadge = (status) => {
   const config = SUBMISSION_STATUS[status] || SUBMISSION_STATUS.pending;
   const Icon = config.icon;

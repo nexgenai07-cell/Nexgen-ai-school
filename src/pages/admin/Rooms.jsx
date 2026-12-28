@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Rooms.jsx
+/**
+ * Rooms view.
+ *
+ * Data comes from: @/api/academics.api
+ */
+
 import { useListQuery } from "@/hooks/useListQuery";
 import { useDebounce } from "@/hooks/useDebounce";
 import SchemaForm from "@/components/shared/forms/SchemaForm";
@@ -32,6 +37,9 @@ const FIELDS = [
   { name: "capacity", label: "Capacity", type: "number", placeholder: "e.g., 40" },
 ];
 
+/**
+ * Renders the rooms component.
+ */
 const Rooms = () => {
   const { items: rooms, setItems: setRooms, loading, errored, refetch: fetchRooms } = useListQuery(
     "admin-rooms",
@@ -61,12 +69,18 @@ const Rooms = () => {
   }, []);
 
 
+  /**
+   * Helper that handles open add.
+   */
   const openAdd = () => {
     setEditingRoom(null);
     setFormData({ name: "", location: "", capacity: "" });
     setModalOpen(true);
   };
 
+  /**
+   * Helper that handles open edit.
+   */
   const openEdit = (room) => {
     setEditingRoom(room);
     setFormData({
@@ -77,21 +91,33 @@ const Rooms = () => {
     setModalOpen(true);
   };
 
+  /**
+   * Helper that handles open detail.
+   */
   const openDetail = (room) => {
     setSelectedRoom(room);
     setDetailModalOpen(true);
   };
 
+  /**
+   * Helper that handles close modal.
+   */
   const closeModal = () => {
     setModalOpen(false);
     setEditingRoom(null);
   };
 
+  /**
+   * Helper that handles close detail modal.
+   */
   const closeDetailModal = () => {
     setDetailModalOpen(false);
     setSelectedRoom(null);
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = async (values) => {
     setSaving(true);
     try {
@@ -121,6 +147,9 @@ const Rooms = () => {
     }
   };
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async () => {
     setSaving(true);
     try {
@@ -160,7 +189,7 @@ const Rooms = () => {
   return (
     <FadeIn>
       <div className="space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-6">
-        {/* Page Header */}
+        {/* Page Header*/}
         <PageHeader 
           title="Rooms"
           subtitle="Manage all rooms and facilities"
@@ -190,7 +219,7 @@ const Rooms = () => {
         />
 
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
           <Card className="p-3 sm:p-4 md:p-5 border-l-4 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Rooms</p>
@@ -204,9 +233,9 @@ const Rooms = () => {
           </Card>
         </div>
 
-        {/* Main Card with Table */}
+        {/* Main Card with Table*/}
         <Card className="overflow-hidden shadow-sm border border-gray-100">
-          {/* Search Bar */}
+          {/* Search Bar*/}
           <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400" />
@@ -220,7 +249,7 @@ const Rooms = () => {
             </div>
           </div>
 
-          {/* Table */}
+          {/* Table*/}
           <div className="overflow-x-auto">
             {pageItems.length === 0 ? (
               errored ? (
@@ -256,7 +285,7 @@ const Rooms = () => {
                             {room.name || "—"}
                           </span>
                         </div>
-                        {/* Location shown below on small screens */}
+                        {/* Location shown below on small screens*/}
                         <div className="sm:hidden mt-1 flex items-center gap-1 text-xs text-gray-500">
                           <MapPin className="w-3 h-3" />
                           <span className="truncate">{room.location || "—"}</span>
@@ -316,7 +345,7 @@ const Rooms = () => {
         </Card>
       </div>
 
-      {/* Add/Edit Modal */}
+      {/* Add/Edit Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -342,7 +371,7 @@ const Rooms = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingRoom && (
         <ConfirmDialog
           open={true}
@@ -355,7 +384,7 @@ const Rooms = () => {
         />
       )}
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedRoom && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailModal} />
@@ -423,7 +452,7 @@ const Rooms = () => {
         </div>
       )}
 
-      {/* Toast Notification */}
+      {/* Toast Notification*/}
       {toast && (
         <div className={`fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : "bg-red-600"

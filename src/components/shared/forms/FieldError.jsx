@@ -1,3 +1,6 @@
+/**
+ * Renders the field error component.
+ */
 function FieldError({ message }) {
   if (!message) return null;
 

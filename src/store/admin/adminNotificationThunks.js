@@ -1,4 +1,7 @@
-// src/modules/admin/store/adminNotificationThunks.js
+/**
+ * Asynchronous Redux actions for the admin notification feature.
+ */
+
 
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import * as adminEndpoints from "@/api/admin.api";

@@ -1,10 +1,14 @@
+/**
+ * Asynchronous Redux actions for the notification feature.
+ */
+
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/lib/axiosInstance';
 import * as adminEndpoints from "@/api/admin.api";
 
 /**
  * Fetch unread notification count for admin
- */
+*/
 export const fetchUnreadCount = createAsyncThunk(
   'adminNotification/fetchUnreadCount',
   async (_, { rejectWithValue }) => {
@@ -20,7 +24,7 @@ export const fetchUnreadCount = createAsyncThunk(
 
 /**
  * Fetch all notifications for a specific role
- */
+*/
 export const fetchAllNotifications = createAsyncThunk(
   'notifications/fetchAllNotifications',
   async ({ role, page = 1, limit = 10 }, { rejectWithValue }) => {
@@ -42,12 +46,12 @@ export const fetchAllNotifications = createAsyncThunk(
 
 /**
  * Fetch notifications (alias for fetchAllNotifications)
- */
+*/
 export const fetchNotifications = fetchAllNotifications;
 
 /**
  * Fetch unread notifications for a specific role
- */
+*/
 export const fetchUnreadNotifications = createAsyncThunk(
   'notifications/fetchUnreadNotifications',
   async (role, { rejectWithValue }) => {
@@ -67,7 +71,7 @@ export const fetchUnreadNotifications = createAsyncThunk(
 
 /**
  * Mark notification as read
- */
+*/
 export const markNotificationAsRead = createAsyncThunk(
   'notifications/markAsRead',
   async ({ role, notificationId }, { rejectWithValue }) => {
@@ -87,7 +91,7 @@ export const markNotificationAsRead = createAsyncThunk(
 
 /**
  * Mark all notifications as read
- */
+*/
 export const markAllNotificationsAsRead = createAsyncThunk(
   'notifications/markAllAsRead',
   async (role, { rejectWithValue }) => {
@@ -107,7 +111,7 @@ export const markAllNotificationsAsRead = createAsyncThunk(
 
 /**
  * Delete notification
- */
+*/
 export const deleteNotification = createAsyncThunk(
   'notifications/deleteNotification',
   async ({ role, notificationId }, { rejectWithValue }) => {

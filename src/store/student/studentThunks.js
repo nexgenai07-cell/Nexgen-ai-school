@@ -1,19 +1,29 @@
-// src/modules/student/store/studentThunks.js
+/**
+ * Asynchronous Redux actions for the student feature.
+ */
+
 
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import studentService from "@/api/roles/student.api";
 import paymentService from "@/api/finance.api";
 
-// ─── Helper: Extract data safely ─────────────────────────────────────
+// Helper: Extract data safely
 
+/**
+ * Helper that handles extract single.
+ */
 const extractSingle = (response) => response.data || response;
 
-// ─── API Endpoint Constants ──────────────────────────────────────────────
+// API Endpoint Constants
 
 
 
-// ─── Profile ──────────────────────────────────────────────────────────────
+// Profile
 
+/**
+ * Loads profile.
+ * Uses studentService.getProfile.
+ */
 export const fetchProfile = createAsyncThunk(
   "student/fetchProfile",
   async (_, { rejectWithValue }) => {
@@ -31,7 +41,7 @@ export const fetchProfile = createAsyncThunk(
   }
 );
 
-// ✅ UPDATED: Students cannot update profile - only password
+//  Students cannot update profile - only password
 export const updateProfile = createAsyncThunk(
   "student/updateProfile",
   async (data, { rejectWithValue }) => {
@@ -48,7 +58,7 @@ export const updateProfile = createAsyncThunk(
   }
 );
 
-// ✅ NEW: Change password
+//  Change password
 export const changePassword = createAsyncThunk(
   "student/changePassword",
   async (passwordData, { rejectWithValue }) => {
@@ -64,8 +74,12 @@ export const changePassword = createAsyncThunk(
   }
 );
 
-// ─── Assignments ──────────────────────────────────────────────────────────
+// Assignments
 
+/**
+ * Loads assignments.
+ * Uses studentService.getAssignments.
+ */
 export const fetchAssignments = createAsyncThunk(
   "student/fetchAssignments",
   async (params = {}, { rejectWithValue }) => {
@@ -87,6 +101,10 @@ export const fetchAssignments = createAsyncThunk(
   }
 );
 
+/**
+ * Loads submissions.
+ * Uses studentService.getSubmissions.
+ */
 export const fetchSubmissions = createAsyncThunk(
   "student/fetchSubmissions",
   async (params = {}, { rejectWithValue }) => {
@@ -108,6 +126,10 @@ export const fetchSubmissions = createAsyncThunk(
   }
 );
 
+/**
+ * Submits assignment.
+ * Uses studentService.submitAssignment.
+ */
 export const submitAssignment = createAsyncThunk(
   "student/submitAssignment",
   async (submissionData, { rejectWithValue, dispatch }) => {
@@ -132,6 +154,10 @@ export const submitAssignment = createAsyncThunk(
   }
 );
 
+/**
+ * Updates submission.
+ * Uses studentService.updateSubmission.
+ */
 export const updateSubmission = createAsyncThunk(
   "student/updateSubmission",
   async ({ id, submissionData }, { rejectWithValue, dispatch }) => {
@@ -148,6 +174,10 @@ export const updateSubmission = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes submission.
+ * Uses studentService.deleteSubmission.
+ */
 export const deleteSubmission = createAsyncThunk(
   "student/deleteSubmission",
   async (id, { rejectWithValue, dispatch }) => {
@@ -164,8 +194,12 @@ export const deleteSubmission = createAsyncThunk(
   }
 );
 
-// ─── Attendance ──────────────────────────────────────────────────────────
+// Attendance
 
+/**
+ * Loads attendance.
+ * Uses studentService.getAttendance.
+ */
 export const fetchAttendance = createAsyncThunk(
   "student/fetchAttendance",
   async (params = {}, { rejectWithValue }) => {
@@ -180,6 +214,10 @@ export const fetchAttendance = createAsyncThunk(
   }
 );
 
+/**
+ * Loads behavior logs.
+ * Uses studentService.getBehaviorLogs.
+ */
 export const fetchBehaviorLogs = createAsyncThunk(
   "student/fetchBehaviorLogs",
   async (params = {}, { rejectWithValue }) => {
@@ -194,8 +232,12 @@ export const fetchBehaviorLogs = createAsyncThunk(
   }
 );
 
-// ─── Report Card ─────────────────────────────────────────────────────────
+// Report Card
 
+/**
+ * Loads report card.
+ * Uses studentService.getReportCard.
+ */
 export const fetchReportCard = createAsyncThunk(
   "student/fetchReportCard",
   async (params = {}, { rejectWithValue }) => {
@@ -210,8 +252,12 @@ export const fetchReportCard = createAsyncThunk(
   }
 );
 
-// ─── Results ──────────────────────────────────────────────────────────────
+// Results
 
+/**
+ * Loads results.
+ * Uses studentService.getResults.
+ */
 export const fetchResults = createAsyncThunk(
   "student/fetchResults",
   async (params = {}, { rejectWithValue }) => {
@@ -228,8 +274,12 @@ export const fetchResults = createAsyncThunk(
   }
 );
 
-// ─── Grade Scale ─────────────────────────────────────────────────────────
+// Grade Scale
 
+/**
+ * Loads grade scale.
+ * Uses studentService.getGradeScale.
+ */
 export const fetchGradeScale = createAsyncThunk(
   "student/fetchGradeScale",
   async (params = {}, { rejectWithValue }) => {
@@ -246,8 +296,12 @@ export const fetchGradeScale = createAsyncThunk(
   }
 );
 
-// ─── Exams ───────────────────────────────────────────────────────────────
+// Exams
 
+/**
+ * Loads exams.
+ * Uses studentService.getExams.
+ */
 export const fetchExams = createAsyncThunk(
   "student/fetchExams",
   async (params = {}, { rejectWithValue }) => {
@@ -264,8 +318,12 @@ export const fetchExams = createAsyncThunk(
   }
 );
 
-// ─── Timetable ──────────────────────────────────────────────────────────
+// Timetable
 
+/**
+ * Loads timetable.
+ * Uses studentService.getTimetable.
+ */
 export const fetchTimetable = createAsyncThunk(
   "student/fetchTimetable",
   async (params = {}, { rejectWithValue }) => {
@@ -282,8 +340,12 @@ export const fetchTimetable = createAsyncThunk(
   }
 );
 
-// ─── Finance ──────────────────────────────────────────────────────────────
+// Finance
 
+/**
+ * Loads fees.
+ * Uses studentService.getFees.
+ */
 export const fetchFees = createAsyncThunk(
   "student/fetchFees",
   async (params = {}, { rejectWithValue }) => {
@@ -298,6 +360,10 @@ export const fetchFees = createAsyncThunk(
   }
 );
 
+/**
+ * Loads payments.
+ * Uses studentService.getPayments.
+ */
 export const fetchPayments = createAsyncThunk(
   "student/fetchPayments",
   async (params = {}, { rejectWithValue }) => {
@@ -312,6 +378,10 @@ export const fetchPayments = createAsyncThunk(
   }
 );
 
+/**
+ * Loads fee history.
+ * Uses studentService.getFeeHistory.
+ */
 export const fetchFeeHistory = createAsyncThunk(
   "student/fetchFeeHistory",
   async (params = {}, { rejectWithValue }) => {
@@ -326,6 +396,10 @@ export const fetchFeeHistory = createAsyncThunk(
   }
 );
 
+/**
+ * Creates payment intent.
+ * Uses paymentService.createPaymentIntent.
+ */
 export const createPaymentIntent = createAsyncThunk(
   "student/createPaymentIntent",
   async (paymentData, { rejectWithValue }) => {
@@ -340,6 +414,10 @@ export const createPaymentIntent = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the confirm payment operation.
+ * Uses paymentService.confirmPayment.
+ */
 export const confirmPayment = createAsyncThunk(
   "student/confirmPayment",
   async (data, { rejectWithValue, dispatch }) => {
@@ -356,8 +434,12 @@ export const confirmPayment = createAsyncThunk(
   }
 );
 
-// ─── Events ──────────────────────────────────────────────────────────────
+// Events
 
+/**
+ * Loads events.
+ * Uses studentService.getEvents.
+ */
 export const fetchEvents = createAsyncThunk(
   "student/fetchEvents",
   async (params = {}, { rejectWithValue }) => {
@@ -372,6 +454,10 @@ export const fetchEvents = createAsyncThunk(
   }
 );
 
+/**
+ * Loads participations.
+ * Uses studentService.getParticipations.
+ */
 export const fetchParticipations = createAsyncThunk(
   "student/fetchParticipations",
   async (params = {}, { rejectWithValue }) => {
@@ -386,6 +472,10 @@ export const fetchParticipations = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the register for event operation.
+ * Uses studentService.registerForEvent.
+ */
 export const registerForEvent = createAsyncThunk(
   "student/registerForEvent",
   async (data, { rejectWithValue, dispatch }) => {
@@ -402,6 +492,10 @@ export const registerForEvent = createAsyncThunk(
   }
 );
 
+/**
+ * Loads certificates.
+ * Uses studentService.getCertificates.
+ */
 export const fetchCertificates = createAsyncThunk(
   "student/fetchCertificates",
   async (params = {}, { rejectWithValue }) => {
@@ -416,8 +510,12 @@ export const fetchCertificates = createAsyncThunk(
   }
 );
 
-// ─── Transport ──────────────────────────────────────────────────────────
+// Transport
 
+/**
+ * Loads bus students.
+ * Uses studentService.getBusStudents.
+ */
 export const fetchBusStudents = createAsyncThunk(
   "student/fetchBusStudents",
   async (params = {}, { rejectWithValue }) => {
@@ -432,6 +530,10 @@ export const fetchBusStudents = createAsyncThunk(
   }
 );
 
+/**
+ * Loads transport attendance.
+ * Uses studentService.getTransportAttendance.
+ */
 export const fetchTransportAttendance = createAsyncThunk(
   "student/fetchTransportAttendance",
   async (params = {}, { rejectWithValue }) => {
@@ -446,6 +548,10 @@ export const fetchTransportAttendance = createAsyncThunk(
   }
 );
 
+/**
+ * Loads routes.
+ * Uses studentService.getRoutes.
+ */
 export const fetchRoutes = createAsyncThunk(
   "student/fetchRoutes",
   async (params = {}, { rejectWithValue }) => {
@@ -460,8 +566,12 @@ export const fetchRoutes = createAsyncThunk(
   }
 );
 
-// ─── Library ──────────────────────────────────────────────────────────
+// Library
 
+/**
+ * Loads book issues.
+ * Uses studentService.getBookIssues.
+ */
 export const fetchBookIssues = createAsyncThunk(
   "student/fetchBookIssues",
   async (params = {}, { rejectWithValue }) => {
@@ -476,6 +586,10 @@ export const fetchBookIssues = createAsyncThunk(
   }
 );
 
+/**
+ * Loads book issue history.
+ * Uses studentService.getBookIssueHistory.
+ */
 export const fetchBookIssueHistory = createAsyncThunk(
   "student/fetchBookIssueHistory",
   async (params = {}, { rejectWithValue }) => {
@@ -490,8 +604,12 @@ export const fetchBookIssueHistory = createAsyncThunk(
   }
 );
 
-// ─── Canteen ──────────────────────────────────────────────────────────
+// Canteen
 
+/**
+ * Loads menu items.
+ * Uses studentService.getMenuItems.
+ */
 export const fetchMenuItems = createAsyncThunk(
   "student/fetchMenuItems",
   async (params = {}, { rejectWithValue }) => {
@@ -506,6 +624,10 @@ export const fetchMenuItems = createAsyncThunk(
   }
 );
 
+/**
+ * Loads categories.
+ * Uses studentService.getCategories.
+ */
 export const fetchCategories = createAsyncThunk(
   "student/fetchCategories",
   async (params = {}, { rejectWithValue }) => {
@@ -520,6 +642,10 @@ export const fetchCategories = createAsyncThunk(
   }
 );
 
+/**
+ * Creates order.
+ * Uses studentService.createOrder.
+ */
 export const createOrder = createAsyncThunk(
   "student/createOrder",
   async (orderData, { rejectWithValue, dispatch }) => {
@@ -535,6 +661,10 @@ export const createOrder = createAsyncThunk(
   }
 );
 
+/**
+ * Loads orders.
+ * Uses studentService.getOrders.
+ */
 export const fetchOrders = createAsyncThunk(
   "student/fetchOrders",
   async (params = {}, { rejectWithValue }) => {
@@ -549,8 +679,12 @@ export const fetchOrders = createAsyncThunk(
   }
 );
 
-// ─── Security ──────────────────────────────────────────────────────────
+// Security
 
+/**
+ * Loads entry exit logs.
+ * Uses studentService.getEntryExitLogs.
+ */
 export const fetchEntryExitLogs = createAsyncThunk(
   "student/fetchEntryExitLogs",
   async (params = {}, { rejectWithValue }) => {
@@ -565,8 +699,12 @@ export const fetchEntryExitLogs = createAsyncThunk(
   }
 );
 
-// ─── Documents ──────────────────────────────────────────────────────────
+// Documents
 
+/**
+ * Loads documents.
+ * Uses studentService.getDocuments.
+ */
 export const fetchDocuments = createAsyncThunk(
   "student/fetchDocuments",
   async (params = {}, { rejectWithValue }) => {
@@ -581,6 +719,10 @@ export const fetchDocuments = createAsyncThunk(
   }
 );
 
+/**
+ * Loads document types.
+ * Uses studentService.getDocumentTypes.
+ */
 export const fetchDocumentTypes = createAsyncThunk(
   "student/fetchDocumentTypes",
   async (params = {}, { rejectWithValue }) => {
@@ -595,8 +737,12 @@ export const fetchDocumentTypes = createAsyncThunk(
   }
 );
 
-// ─── Analytics ──────────────────────────────────────────────────────────
+// Analytics
 
+/**
+ * Loads predictions.
+ * Uses studentService.getPredictions.
+ */
 export const fetchPredictions = createAsyncThunk(
   "student/fetchPredictions",
   async (params = {}, { rejectWithValue }) => {
@@ -611,6 +757,10 @@ export const fetchPredictions = createAsyncThunk(
   }
 );
 
+/**
+ * Loads recommendations.
+ * Uses studentService.getRecommendations.
+ */
 export const fetchRecommendations = createAsyncThunk(
   "student/fetchRecommendations",
   async (params = {}, { rejectWithValue }) => {
@@ -625,6 +775,10 @@ export const fetchRecommendations = createAsyncThunk(
   }
 );
 
+/**
+ * Loads student goals.
+ * Uses studentService.getStudentGoals.
+ */
 export const fetchStudentGoals = createAsyncThunk(
   "student/fetchStudentGoals",
   async (params = {}, { rejectWithValue }) => {
@@ -639,6 +793,10 @@ export const fetchStudentGoals = createAsyncThunk(
   }
 );
 
+/**
+ * Loads student skills.
+ * Uses studentService.getStudentSkills.
+ */
 export const fetchStudentSkills = createAsyncThunk(
   "student/fetchStudentSkills",
   async (params = {}, { rejectWithValue }) => {
@@ -653,6 +811,10 @@ export const fetchStudentSkills = createAsyncThunk(
   }
 );
 
+/**
+ * Loads skill mapping.
+ * Uses studentService.getSkillMapping.
+ */
 export const fetchSkillMapping = createAsyncThunk(
   "student/fetchSkillMapping",
   async (params = {}, { rejectWithValue }) => {
@@ -667,8 +829,12 @@ export const fetchSkillMapping = createAsyncThunk(
   }
 );
 
-// ─── Complaints ──────────────────────────────────────────────────────────
+// Complaints
 
+/**
+ * Loads complaints.
+ * Uses studentService.getComplaints.
+ */
 export const fetchComplaints = createAsyncThunk(
   "student/fetchComplaints",
   async (params = {}, { rejectWithValue }) => {
@@ -683,6 +849,10 @@ export const fetchComplaints = createAsyncThunk(
   }
 );
 
+/**
+ * Creates complaint.
+ * Uses studentService.createComplaint.
+ */
 export const createComplaint = createAsyncThunk(
   "student/createComplaint",
   async (complaintData, { rejectWithValue, dispatch }) => {
@@ -698,6 +868,10 @@ export const createComplaint = createAsyncThunk(
   }
 );
 
+/**
+ * Updates complaint.
+ * Uses studentService.updateComplaint.
+ */
 export const updateComplaint = createAsyncThunk(
   "student/updateComplaint",
   async ({ id, complaintData }, { rejectWithValue, dispatch }) => {
@@ -713,8 +887,12 @@ export const updateComplaint = createAsyncThunk(
   }
 );
 
-// ─── Notifications ──────────────────────────────────────────────────────────
+// Notifications
 
+/**
+ * Loads notifications.
+ * Uses studentService.getNotifications.
+ */
 export const fetchNotifications = createAsyncThunk(
   "student/fetchNotifications",
   async (params = {}, { rejectWithValue }) => {
@@ -729,6 +907,10 @@ export const fetchNotifications = createAsyncThunk(
   }
 );
 
+/**
+ * Loads unread notifications.
+ * Uses studentService.getUnreadNotifications.
+ */
 export const fetchUnreadNotifications = createAsyncThunk(
   "student/fetchUnreadNotifications",
   async (_, { rejectWithValue }) => {
@@ -743,6 +925,10 @@ export const fetchUnreadNotifications = createAsyncThunk(
   }
 );
 
+/**
+ * Marks notification read.
+ * Uses studentService.markNotificationRead.
+ */
 export const markNotificationRead = createAsyncThunk(
   "student/markNotificationRead",
   async (notificationId, { rejectWithValue, dispatch }) => {
@@ -759,6 +945,10 @@ export const markNotificationRead = createAsyncThunk(
   }
 );
 
+/**
+ * Marks all notifications read.
+ * Uses studentService.markAllNotificationsRead.
+ */
 export const markAllNotificationsRead = createAsyncThunk(
   "student/markAllNotificationsRead",
   async (_, { rejectWithValue, dispatch }) => {
@@ -774,8 +964,12 @@ export const markAllNotificationsRead = createAsyncThunk(
   }
 );
 
-// ─── AI Chat ──────────────────────────────────────────────────────────────
+// AI Chat
 
+/**
+ * Loads chat sessions.
+ * Uses studentService.getChatSessions.
+ */
 export const fetchChatSessions = createAsyncThunk(
   "student/fetchChatSessions",
   async (params = {}, { rejectWithValue }) => {
@@ -790,6 +984,10 @@ export const fetchChatSessions = createAsyncThunk(
   }
 );
 
+/**
+ * Loads chat messages.
+ * Uses studentService.getChatMessages.
+ */
 export const fetchChatMessages = createAsyncThunk(
   "student/fetchChatMessages",
   async (params, { rejectWithValue }) => {
@@ -804,6 +1002,10 @@ export const fetchChatMessages = createAsyncThunk(
   }
 );
 
+/**
+ * Creates chat session.
+ * Uses studentService.createChatSession.
+ */
 export const createChatSession = createAsyncThunk(
   "student/createChatSession",
   async (sessionData, { rejectWithValue, dispatch }) => {
@@ -819,6 +1021,10 @@ export const createChatSession = createAsyncThunk(
   }
 );
 
+/**
+ * Sends chat message.
+ * Uses studentService.sendChatMessage.
+ */
 export const sendChatMessage = createAsyncThunk(
   "student/sendChatMessage",
   async (messageData, { rejectWithValue, dispatch }) => {
@@ -834,6 +1040,10 @@ export const sendChatMessage = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes chat session.
+ * Uses studentService.deleteChatSession.
+ */
 export const deleteChatSession = createAsyncThunk(
   "student/deleteChatSession",
   async (sessionId, { rejectWithValue, dispatch, getState }) => {

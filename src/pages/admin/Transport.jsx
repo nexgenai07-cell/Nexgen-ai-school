@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Transport.jsx
+/**
+ * Transport view.
+ *
+ * Data comes from: @/api/transport.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -37,6 +42,9 @@ import AttendanceModal from "@/components/admin/transport/AttendanceModal";
 import DetailsModal from "@/components/admin/transport/DetailsModal";
 
 
+/**
+ * Renders the transport component.
+ */
 const Transport = () => {
   const [activeTab, setActiveTab] = useState("buses");
   
@@ -210,6 +218,9 @@ const Transport = () => {
     });
   }, [attendance, debouncedSearchTerm, filterDate, busStudents, getStudentName]);
 
+  /**
+   * Loads page items.
+   */
   const getPageItems = (items) => {
     const totalPages = Math.max(1, Math.ceil(items.length / itemsPerPage));
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -237,6 +248,9 @@ const Transport = () => {
   }, [buses, routes, busStops, busStudents, attendance]);
 
   
+  /**
+   * Event handler for save bus.
+   */
   const handleSaveBus = async () => {
     if (!formData.bus_no || !formData.capacity) {
       showToast("Please fill in all required fields", "error");
@@ -271,6 +285,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for delete bus.
+   */
   const handleDeleteBus = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -287,6 +304,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for save route.
+   */
   const handleSaveRoute = async () => {
     if (!formData.name) {
       showToast("Please fill in all required fields", "error");
@@ -322,6 +342,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for delete route.
+   */
   const handleDeleteRoute = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -338,6 +361,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for save bus stop.
+   */
   const handleSaveBusStop = async () => {
     if (!formData.route || !formData.name || !formData.stop_order) {
       showToast("Please fill in all required fields", "error");
@@ -372,6 +398,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for delete bus stop.
+   */
   const handleDeleteBusStop = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -388,6 +417,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for save bus student.
+   */
   const handleSaveBusStudent = async () => {
     if (!formData.bus || !formData.student) {
       showToast("Please fill in all required fields", "error");
@@ -423,6 +455,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for delete bus student.
+   */
   const handleDeleteBusStudent = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -439,6 +474,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for save attendance.
+   */
   const handleSaveAttendance = async () => {
     if (!formData.bus_student || !formData.date) {
       showToast("Please fill in all required fields", "error");
@@ -475,6 +513,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Event handler for delete attendance.
+   */
   const handleDeleteAttendance = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -491,6 +532,9 @@ const Transport = () => {
     }
   };
 
+  /**
+   * Helper that handles open modal.
+   */
   const openModal = (type, mode, item = null) => {
     setModalType(type);
     setModalMode(mode);
@@ -519,6 +563,9 @@ const Transport = () => {
     setModalOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchTransportData();
@@ -594,7 +641,7 @@ const Transport = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Buses</p>
@@ -623,7 +670,7 @@ const Transport = () => {
           </Card>
         </div>
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex gap-0.5 sm:gap-1 -mb-px min-w-max" aria-label="Tabs">
             {TABS.map((tab) => {
@@ -662,9 +709,9 @@ const Transport = () => {
           </nav>
         </div>
 
-        {/* ─── Tab Content ────────────────────────────────────────────────── */}
+        {/* ─── Tab Content*/}
         <Card className="overflow-hidden shadow-sm border border-gray-100">
-          {/* ─── Search & Filters ────────────────────────────────────────── */}
+          {/* ─── Search & Filters*/}
           <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <div className="flex-1 relative">
@@ -722,7 +769,7 @@ const Transport = () => {
             </div>
           </div>
 
-          {/* ─── Buses Tab ──────────────────────────────────────────────── */}
+          {/* ─── Buses Tab*/}
           {activeTab === "buses" && (
             <div className="overflow-x-auto">
               {buses.length === 0 ? (
@@ -769,7 +816,7 @@ const Transport = () => {
             </div>
           )}
 
-          {/* ─── Routes Tab ──────────────────────────────────────────────── */}
+          {/* ─── Routes Tab*/}
           {activeTab === "routes" && (
             <div className="overflow-x-auto">
               {routes.length === 0 ? (
@@ -816,7 +863,7 @@ const Transport = () => {
             </div>
           )}
 
-          {/* ─── Bus Stops Tab ───────────────────────────────────────────── */}
+          {/* ─── Bus Stops Tab*/}
           {activeTab === "bus-stops" && (
             <div className="overflow-x-auto">
               {busStops.length === 0 ? (
@@ -863,7 +910,7 @@ const Transport = () => {
             </div>
           )}
 
-          {/* ─── Bus Students Tab ───────────────────────────────────────── */}
+          {/* ─── Bus Students Tab*/}
           {activeTab === "bus-students" && (
             <div className="overflow-x-auto">
               {busStudents.length === 0 ? (
@@ -912,7 +959,7 @@ const Transport = () => {
             </div>
           )}
 
-          {/* ─── Attendance Tab ────────────────────────────────────────── */}
+          {/* ─── Attendance Tab*/}
           {activeTab === "attendance" && (
             <div className="overflow-x-auto">
               {attendance.length === 0 ? (
@@ -978,9 +1025,9 @@ const Transport = () => {
           )}
         </Card>
 
-        {/* ─── Modals ──────────────────────────────────────────────────────── */}
+        {/* ─── Modals*/}
         
-        {/* Bus Modal */}
+        {/* Bus Modal*/}
         {modalOpen && modalType === "bus" && (
           <BusModal
             isOpen={modalOpen}
@@ -993,7 +1040,7 @@ const Transport = () => {
           />
         )}
 
-        {/* Route Modal */}
+        {/* Route Modal*/}
         {modalOpen && modalType === "route" && (
           <RouteModal
             isOpen={modalOpen}
@@ -1006,7 +1053,7 @@ const Transport = () => {
           />
         )}
 
-        {/* Bus Stop Modal */}
+        {/* Bus Stop Modal*/}
         {modalOpen && modalType === "bus-stop" && (
           <BusStopModal
             isOpen={modalOpen}
@@ -1020,7 +1067,7 @@ const Transport = () => {
           />
         )}
 
-        {/* Bus Student Modal */}
+        {/* Bus Student Modal*/}
         {modalOpen && modalType === "bus-student" && (
           <BusStudentModal
             isOpen={modalOpen}
@@ -1036,7 +1083,7 @@ const Transport = () => {
           />
         )}
 
-        {/* Attendance Modal */}
+        {/* Attendance Modal*/}
         {modalOpen && modalType === "attendance" && (
           <AttendanceModal
             isOpen={modalOpen}
@@ -1050,7 +1097,7 @@ const Transport = () => {
           />
         )}
 
-        {/* Details Modal */}
+        {/* Details Modal*/}
         <DetailsModal
           isOpen={detailsModalOpen}
           onClose={() => { setDetailsModalOpen(false); setSelectedItem(null); }}
@@ -1058,7 +1105,7 @@ const Transport = () => {
           type={selectedType}
         />
 
-        {/* ─── Confirm Dialogs ─────────────────────────────────────────────── */}
+        {/* ─── Confirm Dialogs*/}
         {deletingItem && deleteType === "bus" && (
           <ConfirmDialog open={true} title="Delete Bus" message={`Are you sure you want to delete "${deletingItem.bus_no}"? This action cannot be undone.`} confirmLabel="Delete" onConfirm={handleDeleteBus} onCancel={() => setDeletingItem(null)} loading={saving} />
         )}
@@ -1079,7 +1126,7 @@ const Transport = () => {
           <ConfirmDialog open={true} title="Delete Attendance Record" message={`Are you sure you want to delete this attendance record? This action cannot be undone.`} confirmLabel="Delete" onConfirm={handleDeleteAttendance} onCancel={() => setDeletingItem(null)} loading={saving} />
         )}
 
-        {/* ─── Toast ────────────────────────────────────────────────────────── */}
+        {/* ─── Toast*/}
         {toast && (
           <div className={`fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 ${
             toast.type === "success" ? "bg-emerald-600" : "bg-red-600"

@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Library.jsx
+/**
+ * Library view.
+ *
+ * Data comes from: @/api/library.api
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useDebounce } from "@/hooks/useDebounce";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -33,9 +38,9 @@ import Pagination from "@/components/admin/common/TablePagination";
 import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as libraryEndpoints from "@/api/library.api";
 
-// --- API Endpoints ------------------------------------------------------
+// --- API Endpoints
 
-// --- Helper Functions --------------------------------------------------
+// --- Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -45,6 +50,9 @@ const formatDate = (dateString) => {
   });
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleString("en-PK", {
@@ -79,7 +87,7 @@ const STATUS_LABELS = {
   overdue: "Overdue",
 };
 
-// --- Book Modal ---------------------------------------------------------
+// --- Book Modal
 const BookModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(bookSchema, formData, isOpen);
 
@@ -149,7 +157,7 @@ const BookModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loadi
   );
 };
 
-// --- Issue Book Modal --------------------------------------------------
+// --- Issue Book Modal
 const IssueBookModal = ({ isOpen, onClose, book, formData, setFormData, onIssue, loading }) => {
   const { errors, validate } = useZodValidation(bookIssueSchema, formData, isOpen);
 
@@ -186,9 +194,9 @@ const IssueBookModal = ({ isOpen, onClose, book, formData, setFormData, onIssue,
   );
 };
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const Library = () => {
-  // --- State --------------------------------------------------------------
+  // --- State
   const [activeTab, setActiveTab] = useState("books");
   const [books, setBooks] = useState([]);
   const [bookIssues, setBookIssues] = useState([]);
@@ -223,7 +231,7 @@ const Library = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch Data ------------------------------------------------------
+  // --- Fetch Data
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -258,13 +266,16 @@ const Library = () => {
     fetchData();
   }, [fetchData]);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchData();
     showToast("Library data refreshed", "success");
   };
 
-  // --- Helper Functions -------------------------------------------------
+  // --- Helper Functions
   const getBookIssueCount = useCallback((bookId) => {
     if (!bookId) return 0;
     return bookIssues.filter(issue => issue.book === bookId && issue.status === "issued").length;
@@ -277,24 +288,36 @@ const Library = () => {
     return Math.max(0, total - issuedCount);
   }, [getBookIssueCount]);
 
+  /**
+   * Loads category name.
+   */
   const getCategoryName = (category) => {
     if (!category) return "—";
     if (typeof category === 'string') return category;
     return category.name || category.title || "—";
   };
 
+  /**
+   * Loads book title.
+   */
   const getBookTitle = (bookId) => {
     if (!bookId) return "—";
     const book = books.find(b => b.id === bookId);
     return book?.title || "—";
   };
 
+  /**
+   * Helper that handles is overdue.
+   */
   const isOverdue = (issue) => {
     if (issue.status === "returned") return false;
     const dueDate = new Date(issue.due_date);
     return dueDate < new Date();
   };
 
+  /**
+   * Loads issue status.
+   */
   const getIssueStatus = (issue) => {
     if (issue.status === "returned") return ISSUE_STATUS.returned;
     if (isOverdue(issue)) return ISSUE_STATUS.overdue;
@@ -302,7 +325,7 @@ const Library = () => {
     return ISSUE_STATUS.issued;
   };
 
-  // --- Filter Logic -----------------------------------------------------
+  // --- Filter Logic
   const filteredBooks = useMemo(() => {
     return books.filter(book => {
       if (!debouncedSearchTerm) return true;
@@ -339,6 +362,9 @@ const Library = () => {
     });
   }, [bookHistory, debouncedSearchTerm]);
 
+  /**
+   * Loads current items.
+   */
   const getCurrentItems = () => {
     if (activeTab === "books") return filteredBooks;
     if (activeTab === "issues") return filteredIssues;
@@ -350,7 +376,7 @@ const Library = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = currentItems.slice(startIndex, startIndex + itemsPerPage);
 
-  // --- Stats -------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const totalBooks = books.length;
     const totalIssues = bookIssues.filter(i => i.status === "issued").length;
@@ -365,7 +391,7 @@ const Library = () => {
     return { totalBooks, totalIssues, totalCopies, availableCopies, overdueIssues, totalHistory };
   }, [books, bookIssues, bookHistory, getAvailableCopies]);
 
-  // --- CRUD Operations ----------------------------------------------------
+  // --- CRUD Operations
   const handleSaveBook = async () => {
     if (!bookFormData.title || !bookFormData.author || !bookFormData.total_copies) {
       showToast("Please fill in all required fields", "error");
@@ -398,6 +424,9 @@ const Library = () => {
     finally { setSaving(false); }
   };
 
+  /**
+   * Event handler for issue book.
+   */
   const handleIssueBook = async () => {
     if (!issueFormData.student || !issueFormData.due_date) {
       showToast("Please fill in all required fields", "error");
@@ -421,6 +450,9 @@ const Library = () => {
     finally { setSaving(false); }
   };
 
+  /**
+   * Event handler for return book.
+   */
   const handleReturnBook = async (issueId) => {
     setSaving(true);
     try {
@@ -432,6 +464,9 @@ const Library = () => {
     finally { setSaving(false); }
   };
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -449,6 +484,9 @@ const Library = () => {
     finally { setSaving(false); }
   };
 
+  /**
+   * Event handler for export books.
+   */
   const handleExportBooks = () => {
     if (filteredBooks.length === 0) { showToast("No books to export", "error"); return; }
     const headers = ["Title", "Author", "Category", "ISBN", "Total Copies", "Available", "Issued"];
@@ -469,13 +507,16 @@ const Library = () => {
     showToast(`${filteredBooks.length} books exported`, "success");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
     setFilterBook("all");
   };
 
-  // --- Tabs -------------------------------------------------------------
+  // --- Tabs
   const tabs = [
     { id: "books", label: "Books", icon: <Book className="w-4 h-4" />, count: books.length },
     { id: "issues", label: "Book Issues", icon: <BookMarked className="w-4 h-4" />, count: bookIssues.length },
@@ -540,7 +581,7 @@ const Library = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           <Card className="p-4 border-l-4 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Books</p>
@@ -569,7 +610,7 @@ const Library = () => {
           </Card>
         </div>
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="-mb-px flex gap-1 min-w-max" aria-label="Tabs">
             {tabs.map((tab) => {
@@ -590,7 +631,7 @@ const Library = () => {
           </nav>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col lg:flex-row gap-4">
@@ -769,13 +810,13 @@ const Library = () => {
         </Card>
       </div>
 
-      {/* Book Modal */}
+      {/* Book Modal*/}
       <BookModal isOpen={bookModalOpen} onClose={() => { setBookModalOpen(false); setSelectedBook(null); }} mode={bookModalMode} formData={bookFormData} setFormData={setBookFormData} onSave={handleSaveBook} loading={saving} />
 
-      {/* Issue Book Modal */}
+      {/* Issue Book Modal*/}
       <IssueBookModal isOpen={issueModalOpen} onClose={() => { setIssueModalOpen(false); setSelectedBook(null); setIssueFormData({ student: "", due_date: "" }); }} book={selectedBook} formData={issueFormData} setFormData={setIssueFormData} onIssue={handleIssueBook} loading={saving} />
 
-      {/* Details Modal */}
+      {/* Details Modal*/}
       {detailsModalOpen && (selectedBook || selectedIssue) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => { setDetailsModalOpen(false); setSelectedBook(null); setSelectedIssue(null); }} />
@@ -815,7 +856,7 @@ const Library = () => {
         </div>
       )}
 
-      {/* History Details Modal */}
+      {/* History Details Modal*/}
       {historyModalOpen && selectedHistory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => { setHistoryModalOpen(false); setSelectedHistory(null); }} />

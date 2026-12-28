@@ -1,11 +1,18 @@
+/**
+ * Enhanced attendance chart view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Clock, CheckCircle, XCircle, BarChart3, List } from "lucide-react";
 
-// ─── Enhanced Attendance Chart ──────────────────────────────────────
+// ─── Enhanced Attendance Chart
 
+/**
+ * Renders the enhanced attendance chart component.
+ */
 function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lateDays }) {
   const [filter, setFilter] = useState("all");
   const [hoveredIndex, setHoveredIndex] = useState(null);
@@ -43,6 +50,9 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
     late: "linear-gradient(180deg, #f59e0b, #d97706)",
   };
 
+  /**
+   * Loads status label.
+   */
   const getStatusLabel = (status) => {
     const map = {
       present: "Present",
@@ -60,7 +70,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
 
   return (
     <div>
-      {/* Filter Bar */}
+      {/* Filter Bar*/}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
@@ -86,7 +96,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
         </div>
 
         <div className="flex items-center gap-2">
-          {/* View toggle */}
+          {/* View toggle*/}
           <div className="flex bg-gray-100 rounded-xl p-1">
             <button
               onClick={() => setViewMode("chart")}
@@ -106,7 +116,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
             </button>
           </div>
 
-          {/* Stats summary */}
+          {/* Stats summary*/}
           <div className="flex items-center gap-3 px-3 py-1.5 bg-gray-50 rounded-xl">
             <span className="flex items-center gap-1 text-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
@@ -129,7 +139,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
         </div>
       </div>
 
-      {/* Chart View */}
+      {/* Chart View*/}
       {viewMode === "chart" && (
         <div className="relative">
           <div className="h-56 flex items-end gap-2">
@@ -147,7 +157,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
                   onMouseLeave={() => setHoveredIndex(null)}
                 >
                   <div className="relative w-full group">
-                    {/* Tooltip */}
+                    {/* Tooltip*/}
                     <div className={`absolute -top-12 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all duration-200 ${
                       isHovered ? "opacity-100 scale-100" : "opacity-0 scale-95"
                     }`}>
@@ -167,7 +177,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
                       <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-800 rotate-45" />
                     </div>
 
-                    {/* Bar */}
+                    {/* Bar*/}
                     <motion.div
                       initial={{ height: 0 }}
                       animate={{ height: `${height}px` }}
@@ -186,7 +196,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
             })}
           </div>
 
-          {/* Legend */}
+          {/* Legend*/}
           <div className="flex flex-wrap items-center justify-center gap-4 mt-6 pt-4 border-t border-gray-100">
             {filter === "all" ? (
               <>
@@ -217,7 +227,7 @@ function EnhancedAttendanceChart({ data, totalDays, presentDays, absentDays, lat
         </div>
       )}
 
-      {/* List View */}
+      {/* List View*/}
       {viewMode === "list" && (
         <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
           {filteredData.map((item, index) => {

@@ -1,29 +1,26 @@
-// src/modules/student/pages/Transport.jsx
 
 /**
- * ============================================
  * STUDENT TRANSPORT - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: View bus route, stops, and transport attendance
- * 
+ *
  * API Endpoints:
  * - GET /api/transport/bus-students/ - List bus students
  * - GET /api/transport/transport-attendance/ - List transport attendance
  * - GET /api/transport/routes/ - List routes
  * - GET /api/transport/bus-stops/ - List bus stops
  * - GET /api/transport/buses/ - List buses
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - bus_number from bus-students (read-only)
  * - student_name from bus-students (read-only)
  * - pickup_stop_name from bus-students (read-only)
  * - drop_stop_name from bus-students (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { LoadingState } from "@/components/shared/ListState";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
@@ -56,8 +53,12 @@ import PremiumEmptyState from "@/components/student/transport/PremiumEmptyState"
 import TransportModal from "@/components/student/transport/TransportModal";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the transport component.
+ * Dispatches: fetchBusStudents, fetchTransportAttendance, fetchRoutes.
+ */
 function Transport() {
   const dispatch = useDispatch();
   const busStudents = useSelector(selectStudentBusStudents);
@@ -75,7 +76,7 @@ function Transport() {
   const [showFilters, setShowFilters] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Load Data ──────────────────────────────────────────────────
+  // ─── Load Data
   const loadData = useCallback(async () => {
     try {
       await Promise.all([
@@ -93,7 +94,7 @@ function Transport() {
     loadData();
   }, [loadData]);
 
-  // ─── Debug new API fields ──────────────────────────────────────
+  // ─── Debug API fields
   useEffect(() => {
     if (busStudents && busStudents.length > 0) {
     }
@@ -101,7 +102,7 @@ function Transport() {
     }
   }, [busStudents, transportAttendance]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading) return;
 
@@ -120,7 +121,7 @@ function Transport() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const totalBuses = busStudents?.length || 0;
     const activeBuses = busStudents?.filter((b) => {
@@ -134,7 +135,7 @@ function Transport() {
     return { totalBuses, activeBuses, attendanceCount, presentCount, attendanceRate };
   }, [busStudents, transportAttendance]);
 
-  // ─── Filter bus students ──────────────────────────────────────
+  // ─── Filter bus students
   const filteredBusStudents = useMemo(() => {
     if (!busStudents) return [];
     if (filterStatus === "all") return busStudents;
@@ -153,7 +154,7 @@ function Transport() {
     return busStudents;
   }, [busStudents, filterStatus]);
 
-  // ─── Handlers ──────────────────────────────────────────────────
+  // ─── Handlers
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -161,11 +162,17 @@ function Transport() {
     setToast({ message: "Transport data refreshed", type: "info" });
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (busStudent) => {
     setSelectedBus(busStudent);
     setShowDetailsModal(true);
   };
 
+  /**
+   * Event handler for close details.
+   */
   const handleCloseDetails = () => {
     setShowDetailsModal(false);
     setSelectedBus(null);
@@ -185,7 +192,7 @@ function Transport() {
         {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Transport"
         subtitle="View your bus route, stops, and transport attendance"
@@ -213,7 +220,7 @@ function Transport() {
 
       <div className="mt-6" />
 
-      {/* ─── Stats ────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="stat-card-animate">
           <PremiumStatCard
@@ -257,7 +264,7 @@ function Transport() {
         </div>
       </div>
 
-      {/* ─── Error State ──────────────────────────────────────────────── */}
+      {/* ─── Error State*/}
       {error && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -275,7 +282,7 @@ function Transport() {
         </motion.div>
       )}
 
-      {/* ─── Bus List ────────────────────────────────────────────────── */}
+      {/* ─── Bus List*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -313,7 +320,7 @@ function Transport() {
           </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Filter Chips*/}
         <AnimatePresence>
           {showFilters && (
             <motion.div
@@ -379,7 +386,7 @@ function Transport() {
         )}
       </motion.div>
 
-      {/* ─── Transport Attendance ────────────────────────────────────── */}
+      {/* ─── Transport Attendance*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -410,7 +417,7 @@ function Transport() {
         )}
       </motion.div>
 
-      {/* ─── Route Map ────────────────────────────────────────────────── */}
+      {/* ─── Route Map*/}
       {routes && routes.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -432,7 +439,7 @@ function Transport() {
         </motion.div>
       )}
 
-      {/* ─── Details Modal ────────────────────────────────────────────── */}
+      {/* ─── Details Modal*/}
       <AnimatePresence>
         {showDetailsModal && selectedBus && (
           <TransportModal
@@ -443,7 +450,7 @@ function Transport() {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Transport Module</p>
       </div>

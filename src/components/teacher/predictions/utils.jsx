@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { AlertCircle, CheckCircle, AlertTriangle, TrendingUp, Shield } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,7 +33,7 @@ export const formatDate = (dateString) => {
   }
 };
 
-// ✅ Get risk level from prediction type and value
+//  Get risk level from prediction type and value
 export const getRiskLevel = (prediction) => {
   // If it's a risk prediction, use the value
   if (prediction.prediction_type === 'risk') {
@@ -48,7 +58,7 @@ export const getRiskLevel = (prediction) => {
   return 'high';
 };
 
-// ✅ Get performance percentage from prediction
+//  Get performance percentage from prediction
 export const getPerformancePercentage = (prediction) => {
   // Try to extract from value
   const value = prediction.value?.toLowerCase() || '';
@@ -70,7 +80,7 @@ export const getPerformancePercentage = (prediction) => {
   return 50;
 };
 
-// ✅ Get the display value for prediction
+//  Get the display value for prediction
 export const getPredictionDisplay = (prediction) => {
   if (prediction.prediction_type === 'performance') {
     return prediction.value || 'Average';
@@ -81,6 +91,9 @@ export const getPredictionDisplay = (prediction) => {
   return prediction.value || 'N/A';
 };
 
+/**
+ * Loads risk badge.
+ */
 export const getRiskBadge = (riskLevel) => {
   const config = {
     low: {
@@ -109,12 +122,18 @@ export const getRiskBadge = (riskLevel) => {
   );
 };
 
+/**
+ * Loads performance color.
+ */
 export const getPerformanceColor = (percentage) => {
   if (percentage >= 80) return "text-emerald-600 bg-emerald-50";
   if (percentage >= 60) return "text-amber-600 bg-amber-50";
   return "text-red-600 bg-red-50";
 };
 
+/**
+ * Loads prediction type badge.
+ */
 export const getPredictionTypeBadge = (type) => {
   const config = {
     performance: {
@@ -138,6 +157,9 @@ export const getPredictionTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name || name === "Unknown") return "U";
   const parts = name.split(" ");
@@ -145,6 +167,9 @@ export const getInitials = (name) => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -159,7 +184,7 @@ export const getRandomColor = (id) => {
   return colors[(id || 0) % colors.length] || colors[0];
 };
 
-// ─── Animation Variants ──────────────────────────────────────────────
+// ─── Animation Variants
 
 export const containerVariants = {
   hidden: { opacity: 0 },

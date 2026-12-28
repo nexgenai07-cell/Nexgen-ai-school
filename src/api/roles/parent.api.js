@@ -1,28 +1,24 @@
-// src/modules/parent/services/parentService.js
 
 /**
- * ============================================
  * PARENT SERVICE - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Handles all parent-related API calls
  * Used by: parentThunks and parent components
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from parent profile (read-only)
  * - student_name from parent links (read-only)
  * - class_name from student data (read-only)
  * - teacher_name from behavior logs (read-only)
  * - sender_name from notifications (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+*/
 
 import api from "@/lib/axiosInstance";
 
-// ─── API Endpoint Constants ──────────────────────────────────────────────────────────
+// API Endpoint Constants
 const ENDPOINTS = {
   // Auth & Profile
   PROFILE: `/users/parents/me/`,
@@ -120,8 +116,11 @@ const ENDPOINTS = {
   DASHBOARD: `/parent/dashboard/`,
 };
 
-// ─── Helper: Extract name from response ─────────────────────────────────────────────
+// Helper: Extract name from response
 
+/**
+ * Loads name from response.
+ */
 export const getNameFromResponse = (data) => {
   if (!data) return null;
   // Priority: Use user_name from API (new field!)
@@ -136,6 +135,9 @@ export const getNameFromResponse = (data) => {
   return null;
 };
 
+/**
+ * Loads student name from response.
+ */
 export const getStudentNameFromResponse = (data) => {
   if (!data) return null;
   if (data.student_name && data.student_name !== 'null') return data.student_name;
@@ -147,6 +149,9 @@ export const getStudentNameFromResponse = (data) => {
   return null;
 };
 
+/**
+ * Loads class name from response.
+ */
 export const getClassNameFromResponse = (data) => {
   if (!data) return null;
   if (data.class_name && data.class_name !== 'null') return data.class_name;
@@ -158,6 +163,9 @@ export const getClassNameFromResponse = (data) => {
   return null;
 };
 
+/**
+ * Loads teacher name from response.
+ */
 export const getTeacherNameFromResponse = (data) => {
   if (!data) return null;
   if (data.teacher_name && data.teacher_name !== 'null') return data.teacher_name;
@@ -169,457 +177,457 @@ export const getTeacherNameFromResponse = (data) => {
   return null;
 };
 
-// ─── Parent Service ──────────────────────────────────────────────────────────────────
+// Parent Service
 
 const parentService = {
-  // ─── Profile ──────────────────────────────────────────────────────────────────────
+  // Profile
   
   /**
    * GET /api/users/parents/me/
    * Returns parent profile with user_name, email, phone, address
-   */
+*/
   getProfile: () => api.get(ENDPOINTS.PROFILE),
   
   /**
    * PATCH /api/users/parents/me/
    * Update parent profile (DO NOT send user_name)
-   */
+*/
   updateProfile: (data) => api.patch(ENDPOINTS.PROFILE, data),
   
   /**
    * POST /api/auth/change-password/
    * Change parent password
-   */
+*/
   changePassword: (data) => api.post(ENDPOINTS.CHANGE_PASSWORD, data),
   
   /**
    * POST /api/auth/logout-all/
    * Logout from all devices
-   */
+*/
   logoutAll: () => api.post(ENDPOINTS.LOGOUT_ALL),
 
-  // ─── Parent Links ──────────────────────────────────────────────────────────────────
+  // Parent Links
   
   /**
    * GET /api/users/parents/
    * Returns parent-student links with student_name field
-   */
+*/
   getParentLinks: () => api.get(ENDPOINTS.PARENT_LINKS),
   
   /**
    * GET /api/users/students/{id}/
    * Returns student details with user_name, class_name, parent_name
-   */
+*/
   getStudentById: (id) => api.get(`${ENDPOINTS.STUDENTS}${id}/`),
 
-  // ─── Academics ──────────────────────────────────────────────────────────────────────
+  // Academics
   
   /**
    * GET /api/academics/classes/
    * Returns classes with name, description, academic_year
-   */
+*/
   getClasses: (params) => api.get(ENDPOINTS.CLASSES, { params }),
   
   /**
    * GET /api/academics/sections/
    * Returns sections with class_name field
-   */
+*/
   getSections: (params) => api.get(ENDPOINTS.SECTIONS, { params }),
   
   /**
    * GET /api/academics/subjects/
    * Returns subjects with name, code, description
-   */
+*/
   getSubjects: (params) => api.get(ENDPOINTS.SUBJECTS, { params }),
   
   /**
    * GET /api/academics/class-subjects/
    * Returns class subjects with class_name, subject_name, teacher_name
-   */
+*/
   getClassSubjects: (params) => api.get(ENDPOINTS.CLASS_SUBJECTS, { params }),
   
   /**
    * GET /api/academics/timetable/
    * Returns timetable with class_name, section_name, subject_name, teacher_name, room_name
-   */
+*/
   getTimetable: (params) => api.get(ENDPOINTS.TIMETABLE, { params }),
   
   /**
    * GET /api/academics/rooms/
    * Returns rooms with name, location, capacity
-   */
+*/
   getRooms: (params) => api.get(ENDPOINTS.ROOMS, { params }),
 
-  // ─── Attendance ────────────────────────────────────────────────────────────────────
+  // Attendance
   
   /**
    * GET /api/attendance/attendance/
    * Returns attendance with student_name, teacher_name, marked_by_name
-   */
+*/
   getAttendance: (params) => api.get(ENDPOINTS.ATTENDANCE, { params }),
   
   /**
    * GET /api/attendance/behavior-logs/
    * Returns behavior logs with student_name, teacher_name
-   */
+*/
   getBehaviorLogs: (params) => api.get(ENDPOINTS.BEHAVIOR_LOGS, { params }),
 
-  // ─── Exams ─────────────────────────────────────────────────────────────────────────
+  // Exams
   
   /**
    * GET /api/exams/exams/
    * Returns exams with class_name, subject_name, teacher_name
-   */
+*/
   getExams: (params) => api.get(ENDPOINTS.EXAMS, { params }),
   
   /**
    * GET /api/exams/results/
    * Returns results with student_name, exam_name
-   */
+*/
   getResults: (params) => api.get(ENDPOINTS.RESULTS, { params }),
   
   /**
    * GET /api/exams/grade-scale/
    * Returns grade scale with grade, min_percentage, max_percentage, gpa
-   */
+*/
   getGradeScale: (params) => api.get(ENDPOINTS.GRADE_SCALE, { params }),
   
   /**
    * GET /api/exams/questions/
    * Returns questions with exam_name
-   */
+*/
   getQuestions: (params) => api.get(ENDPOINTS.QUESTIONS, { params }),
   
   /**
    * GET /api/exams/student-answers/
    * Returns student answers with student_name, exam_name
-   */
+*/
   getStudentAnswers: (params) => api.get(ENDPOINTS.STUDENT_ANSWERS, { params }),
   
   /**
    * GET /api/exams/ai-auto-checking/
    * Returns AI auto checking with student_name, exam_name, reviewed_by_teacher_name
-   */
+*/
   getAIAutoChecking: (params) => api.get(ENDPOINTS.AI_AUTO_CHECKING, { params }),
 
-  // ─── Assignments ──────────────────────────────────────────────────────────────────
+  // Assignments
   
   /**
    * GET /api/assignments/assignments/
    * Returns assignments with class_name, subject_name, teacher_name
-   */
+*/
   getAssignments: (params) => api.get(ENDPOINTS.ASSIGNMENTS, { params }),
   
   /**
    * GET /api/assignments/submissions/
    * Returns submissions with student_name, assignment_title
-   */
+*/
   getSubmissions: (params) => api.get(ENDPOINTS.SUBMISSIONS, { params }),
 
-  // ─── Finance ─────────────────────────────────────────────────────────────────────────
+  // Finance
   
   /**
    * GET /api/finance/fee-structures/
    * Returns fee structures with class_name
-   */
+*/
   getFeeStructures: (params) => api.get(ENDPOINTS.FEE_STRUCTURES, { params }),
   
   /**
    * GET /api/finance/fees/
    * Returns fees with student_name, fee_structure_title
-   */
+*/
   getFees: (params) => api.get(ENDPOINTS.FEES, { params }),
   
   /**
    * GET /api/finance/payments/
    * Returns payments with student_name, fee_title
-   */
+*/
   getPayments: (params) => api.get(ENDPOINTS.PAYMENTS, { params }),
   
   /**
    * GET /api/finance/fee-history/
    * Returns fee history with student_name, changed_by_name
-   */
+*/
   getFeeHistory: (params) => api.get(ENDPOINTS.FEE_HISTORY, { params }),
   
   /**
    * GET /api/finance/expenses/
    * Returns expenses with paid_by_name
-   */
+*/
   getExpenses: (params) => api.get(ENDPOINTS.EXPENSES, { params }),
 
-  // ─── Communication ──────────────────────────────────────────────────────────────────
+  // Communication
   
   /**
    * GET /api/communication/messages/
    * Returns messages with sender_name, receiver_name
-   */
+*/
   getMessages: (params) => api.get(ENDPOINTS.MESSAGES, { params }),
   
   /**
    * POST /api/communication/messages/
    * Send a message (DO NOT send sender_name or receiver_name)
-   */
+*/
   sendMessage: (data) => api.post(ENDPOINTS.MESSAGES, data),
   
   /**
    * GET /api/communication/notifications/
    * Returns notifications with user_name
-   */
+*/
   getNotifications: (params) => api.get(ENDPOINTS.NOTIFICATIONS, { params }),
   
   /**
    * PATCH /api/communication/notifications/{id}/
    * Mark notification as read (DO NOT send user_name)
-   */
+*/
   markNotificationAsRead: (id) => api.patch(`${ENDPOINTS.NOTIFICATIONS}${id}/`, { is_read: true }),
   
   /**
    * POST /api/communication/notifications/mark-all-read/
    * Mark all notifications as read
-   */
+*/
   markAllNotificationsAsRead: () => api.post(`${ENDPOINTS.NOTIFICATIONS}mark-all-read/`),
   
   /**
    * GET /api/communication/notification-log/
    * Returns notification log with notification_title
-   */
+*/
   getNotificationLog: (params) => api.get(ENDPOINTS.NOTIFICATION_LOG, { params }),
 
-  // ─── PTM ────────────────────────────────────────────────────────────────────────────
+  // PTM
   
   /**
    * GET /api/ptm/ptm/
    * Returns PTM with class_name
-   */
+*/
   getPTM: (params) => api.get(ENDPOINTS.PTM, { params }),
   
   /**
    * GET /api/ptm/ptm-meetings/
    * Returns PTM meetings with ptm_name, student_name, teacher_name
-   */
+*/
   getPTMMeetings: (params) => api.get(ENDPOINTS.PTM_MEETINGS, { params }),
   
   /**
    * GET /api/ptm/ptm-attendees/
    * Returns PTM attendees with parent_name, meeting_label
-   */
+*/
   getPTMAttendees: (params) => api.get(ENDPOINTS.PTM_ATTENDEES, { params }),
   
   /**
    * PATCH /api/ptm/ptm-attendees/{id}/
    * Update PTM attendee (DO NOT send parent_name)
-   */
+*/
   updatePTMAttendee: (id, data) => api.patch(`${ENDPOINTS.PTM_ATTENDEES}${id}/`, data),
 
-  // ─── Transport ──────────────────────────────────────────────────────────────────────
+  // Transport
   
   /**
    * GET /api/transport/buses/
    * Returns buses with bus_number, status
-   */
+*/
   getBuses: (params) => api.get(ENDPOINTS.BUSES, { params }),
   
   /**
    * GET /api/transport/routes/
    * Returns routes with name, description, start_point, end_point
-   */
+*/
   getRoutes: (params) => api.get(ENDPOINTS.ROUTES, { params }),
   
   /**
    * GET /api/transport/bus-stops/
    * Returns bus stops with route_name
-   */
+*/
   getBusStops: (params) => api.get(ENDPOINTS.BUS_STOPS, { params }),
   
   /**
    * GET /api/transport/bus-students/
    * Returns bus students with bus_number, student_name, pickup_stop_name, drop_stop_name
-   */
+*/
   getBusStudents: (params) => api.get(ENDPOINTS.BUS_STUDENTS, { params }),
   
   /**
    * GET /api/transport/transport-attendance/
    * Returns transport attendance with student_name, bus_number
-   */
+*/
   getTransportAttendance: (params) => api.get(ENDPOINTS.TRANSPORT_ATTENDANCE, { params }),
 
-  // ─── Library ────────────────────────────────────────────────────────────────────────
+  // Library
   
   /**
    * GET /api/library/books/
    * Returns books with category_name
-   */
+*/
   getBooks: (params) => api.get(ENDPOINTS.BOOKS, { params }),
   
   /**
    * GET /api/library/book-issues/
    * Returns book issues with book_title, student_name
-   */
+*/
   getBookIssues: (params) => api.get(ENDPOINTS.BOOK_ISSUES, { params }),
   
   /**
    * GET /api/library/book-issue-history/
    * Returns book issue history with book_title, student_name, changed_by_name
-   */
+*/
   getBookIssueHistory: (params) => api.get(ENDPOINTS.BOOK_ISSUE_HISTORY, { params }),
 
-  // ─── Canteen ────────────────────────────────────────────────────────────────────────
+  // Canteen
   
   /**
    * GET /api/canteen/categories/
    * Returns canteen categories with name, description
-   */
+*/
   getCategories: (params) => api.get(ENDPOINTS.CANTEEN_CATEGORIES, { params }),
   
   /**
    * GET /api/canteen/menu-items/
    * Returns menu items with category_name
-   */
+*/
   getMenuItems: (params) => api.get(ENDPOINTS.MENU_ITEMS, { params }),
   
   /**
    * GET /api/canteen/order-items/
    * Returns order items with student_name, item_name
-   */
+*/
   getOrders: (params) => api.get(ENDPOINTS.ORDER_ITEMS, { params }),
 
-  // ─── Security ───────────────────────────────────────────────────────────────────────
+  // Security
   
   /**
    * GET /api/security/visitors/
    * Returns visitors with approved_by_name
-   */
+*/
   getVisitors: (params) => api.get(ENDPOINTS.VISITORS, { params }),
   
   /**
    * GET /api/security/access-logs/
    * Returns access logs with user_name
-   */
+*/
   getAccessLogs: (params) => api.get(ENDPOINTS.ACCESS_LOGS, { params }),
   
   /**
    * GET /api/security/entry-exit-logs/
    * Returns entry/exit logs with student_name
-   */
+*/
   getEntryExitLogs: (params) => api.get(ENDPOINTS.ENTRY_EXIT_LOGS, { params }),
 
-  // ─── Events ─────────────────────────────────────────────────────────────────────────
+  // Events
   
   /**
    * GET /api/events/events/
    * Returns events with organizer_name
-   */
+*/
   getEvents: (params) => api.get(ENDPOINTS.EVENTS, { params }),
   
   /**
    * GET /api/events/event-participation/
    * Returns event participation with event_name, student_name
-   */
+*/
   getEventParticipations: (params) => api.get(ENDPOINTS.EVENT_PARTICIPATION, { params }),
   
   /**
    * POST /api/events/event-participation/
    * Create event participation (DO NOT send event_name or student_name)
-   */
+*/
   createEventParticipation: (data) => api.post(ENDPOINTS.EVENT_PARTICIPATION, data),
 
-  // ─── Documents ──────────────────────────────────────────────────────────────────────
+  // Documents
   
   /**
    * GET /api/documents/documents/
    * Returns documents with user_name, doc_type_name, uploaded_by_name
-   */
+*/
   getDocuments: (params) => api.get(ENDPOINTS.DOCUMENTS, { params }),
   
   /**
    * GET /api/documents/document-types/
    * Returns document types with name, description
-   */
+*/
   getDocumentTypes: (params) => api.get(ENDPOINTS.DOCUMENT_TYPES, { params }),
 
-  // ─── Analytics ───────────────────────────────────────────────────────────────────────
+  // Analytics
   
   /**
    * GET /api/analytics/predictions/
    * Returns predictions with student_name
-   */
+*/
   getPredictions: (params) => api.get(ENDPOINTS.PREDICTIONS, { params }),
   
   /**
    * GET /api/analytics/recommendations/
    * Returns recommendations with student_name
-   */
+*/
   getRecommendations: (params) => api.get(ENDPOINTS.RECOMMENDATIONS, { params }),
   
   /**
    * GET /api/analytics/student-goals/
    * Returns student goals with student_name
-   */
+*/
   getStudentGoals: (params) => api.get(ENDPOINTS.STUDENT_GOALS, { params }),
   
   /**
    * GET /api/analytics/student-skills/
    * Returns student skills with student_name, skill_name
-   */
+*/
   getStudentSkills: (params) => api.get(ENDPOINTS.STUDENT_SKILLS, { params }),
   
   /**
    * GET /api/analytics/skill-mapping/
    * Returns skill mapping with name, category
-   */
+*/
   getSkillMapping: (params) => api.get(ENDPOINTS.SKILL_MAPPING, { params }),
   
   /**
    * GET /api/analytics/parent-engagement/
    * Returns parent engagement with parent_name
-   */
+*/
   getParentEngagement: (params) => api.get(ENDPOINTS.PARENT_ENGAGEMENT, { params }),
 
-  // ─── Chat ───────────────────────────────────────────────────────────────────────────
+  // Chat
   
   /**
    * GET /api/chat/sessions/
    * Returns chat sessions
-   */
+*/
   getChatSessions: (params) => api.get(ENDPOINTS.CHAT_SESSIONS, { params }),
   
   /**
    * POST /api/chat/sessions/
    * Create chat session
-   */
+*/
   createChatSession: (data) => api.post(ENDPOINTS.CHAT_SESSIONS, data),
   
   /**
    * PATCH /api/chat/sessions/{id}/
    * Update chat session
-   */
+*/
   updateChatSession: (id, data) => api.patch(`${ENDPOINTS.CHAT_SESSIONS}${id}/`, data),
   
   /**
    * DELETE /api/chat/sessions/{id}/
    * Delete chat session
-   */
+*/
   deleteChatSession: (id) => api.delete(`${ENDPOINTS.CHAT_SESSIONS}${id}/`),
   
   /**
    * GET /api/chat/messages/
    * Returns chat messages
-   */
+*/
   getChatMessages: (params) => api.get(ENDPOINTS.CHAT_MESSAGES, { params }),
   
   /**
    * POST /api/chat/messages/
    * Create chat message
-   */
+*/
   createChatMessage: (data) => api.post(ENDPOINTS.CHAT_MESSAGES, data),
 
-  // ─── Dashboard ──────────────────────────────────────────────────────────────────────
+  // Dashboard
   
   /**
    * GET /api/parent/dashboard/
    * Returns parent dashboard data
-   */
+*/
   getDashboard: () => api.get(ENDPOINTS.DASHBOARD),
 };
 

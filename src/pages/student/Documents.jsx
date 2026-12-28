@@ -1,18 +1,15 @@
-// src/modules/student/pages/Documents.jsx
 
 /**
- * ============================================
  * STUDENT DOCUMENTS - CLEAN & PROFESSIONAL
- * ============================================
- * 
+ *
  * Design Philosophy:
  * - Minimalist, clean, professional
  * - Clear visual hierarchy
  * - Subtle interactions
  * - Focus on content
  * - Accessible and responsive
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
@@ -56,8 +53,11 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import studentService from "@/api/roles/student.api";
 
-// ─── Utility Functions ──────────────────────────────────────────────────
+// ─── Utility Functions
 
+/**
+ * Loads doc type name.
+ */
 const getDocTypeName = (doc) => {
   if (doc.doc_type_name && doc.doc_type_name !== 'null') return doc.doc_type_name;
   if (doc.doc_type) {
@@ -68,6 +68,9 @@ const getDocTypeName = (doc) => {
   return "Document";
 };
 
+/**
+ * Loads uploaded by name.
+ */
 const getUploadedByName = (doc) => {
   if (doc.uploaded_by_name && doc.uploaded_by_name !== 'null') return doc.uploaded_by_name;
   if (doc.uploaded_by) {
@@ -78,6 +81,9 @@ const getUploadedByName = (doc) => {
   return "Unknown";
 };
 
+/**
+ * Loads file icon.
+ */
 const getFileIcon = (typeName) => {
   const type = typeName.toLowerCase();
   if (type.includes("image") || type.includes("photo")) return { icon: File, color: "text-purple-500" };
@@ -87,6 +93,9 @@ const getFileIcon = (typeName) => {
   return { icon: File, color: "text-gray-500" };
 };
 
+/**
+ * Loads status config.
+ */
 const getStatusConfig = (status) => {
   const map = {
     uploaded: { color: "bg-emerald-50 text-emerald-700", icon: CheckCircle, label: "Uploaded" },
@@ -97,6 +106,9 @@ const getStatusConfig = (status) => {
   return map[status?.toLowerCase()] || map.uploaded;
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "N/A";
   try {
@@ -111,8 +123,11 @@ const formatDate = (dateString) => {
   } catch { return "N/A"; }
 };
 
-// ─── Toast ──────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 const Toast = ({ message, type, onClose }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -140,8 +155,11 @@ const Toast = ({ message, type, onClose }) => {
   );
 };
 
-// ─── Stat Card ──────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ label, value, icon: Icon }) => (
   <div className="bg-white rounded-lg border border-gray-200 p-4">
     <div className="flex items-center justify-between">
@@ -156,8 +174,11 @@ const StatCard = ({ label, value, icon: Icon }) => (
   </div>
 );
 
-// ─── Upload Modal ──────────────────────────────────────────────────────
+// ─── Upload Modal
 
+/**
+ * Renders the upload modal component.
+ */
 const UploadModal = ({ isOpen, onClose, onUpload, loading, documentTypes }) => {
   const [formData, setFormData] = useState({ doc_type: "", description: "", file: null });
   const [preview, setPreview] = useState(null);
@@ -170,6 +191,9 @@ const UploadModal = ({ isOpen, onClose, onUpload, loading, documentTypes }) => {
     }
   }, [isOpen]);
 
+  /**
+   * Event handler for file change.
+   */
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -180,6 +204,9 @@ const UploadModal = ({ isOpen, onClose, onUpload, loading, documentTypes }) => {
     }
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!formData.file || !formData.doc_type) return;
@@ -291,8 +318,11 @@ const UploadModal = ({ isOpen, onClose, onUpload, loading, documentTypes }) => {
   );
 };
 
-// ─── Document Card ─────────────────────────────────────────────────────
+// ─── Document Card
 
+/**
+ * Renders the document card component.
+ */
 const DocumentCard = ({ document, onEdit, onDelete, onView }) => {
   const docTypeName = getDocTypeName(document);
   const uploadedByName = getUploadedByName(document);
@@ -347,8 +377,12 @@ const DocumentCard = ({ document, onEdit, onDelete, onView }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the documents component.
+ * Uses studentService.getDocuments, studentService.getDocumentTypes, studentService.uploadDocument, studentService.updateDocument, studentService.deleteDocument.
+ */
 const Documents = () => {
   const [documents, setDocuments] = useState([]);
   const [documentTypes, setDocumentTypes] = useState([]);
@@ -371,7 +405,7 @@ const Documents = () => {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -394,7 +428,7 @@ const Documents = () => {
     fetchData();
   }, [fetchData]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const total = documents?.length || 0;
@@ -404,7 +438,7 @@ const Documents = () => {
     return { total, approved, pending, rejected };
   }, [documents]);
 
-  // ─── Filter & Sort ──────────────────────────────────────────────────
+  // ─── Filter & Sort
 
   const filteredDocs = useMemo(() => {
     if (!documents) return [];
@@ -426,7 +460,7 @@ const Documents = () => {
     return filtered;
   }, [documents, filterStatus, filterType, debouncedSearchTerm]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.ceil(filteredDocs.length / ITEMS_PER_PAGE);
   const paginatedDocs = filteredDocs.slice(
@@ -434,7 +468,7 @@ const Documents = () => {
     currentPage * ITEMS_PER_PAGE
   );
 
-  // ─── Type Options ────────────────────────────────────────────────────
+  // ─── Type Options
 
   const typeOptions = useMemo(() => {
     const options = new Set();
@@ -445,8 +479,12 @@ const Documents = () => {
     return Array.from(options);
   }, [documents]);
 
-  // ─── CRUD Operations ────────────────────────────────────────────────
+  // ─── CRUD Operations
 
+  /**
+   * Event handler for upload.
+   * Uses studentService.uploadDocument.
+   */
   const handleUpload = async (formData) => {
     setSubmitting(true);
     try {
@@ -461,6 +499,10 @@ const Documents = () => {
     }
   };
 
+  /**
+   * Event handler for update.
+   * Uses studentService.updateDocument.
+   */
   const handleUpdate = async (id, data) => {
     setSubmitting(true);
     try {
@@ -476,6 +518,10 @@ const Documents = () => {
     }
   };
 
+  /**
+   * Event handler for delete.
+   * Uses studentService.deleteDocument.
+   */
   const handleDelete = async (id) => {
     if (!await confirmDialog('Delete this document?')) return;
     setSubmitting(true);
@@ -490,11 +536,17 @@ const Documents = () => {
     }
   };
 
+  /**
+   * Event handler for view.
+   */
   const handleView = async (doc) => {
     setSelectedDocument(doc);
     setShowDetailModal(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await fetchData();
@@ -502,6 +554,9 @@ const Documents = () => {
     setToast({ message: "Documents refreshed", type: "info" });
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -509,7 +564,7 @@ const Documents = () => {
     setCurrentPage(1);
   };
 
-  // ─── Loading ─────────────────────────────────────────────────────────
+  // ─── Loading
 
   if (loading && !documents.length) {
     return (
@@ -517,7 +572,7 @@ const Documents = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div className="min-h-screen bg-gray-50/50">
@@ -526,7 +581,7 @@ const Documents = () => {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Documents"
           subtitle="Upload, view, and manage your documents"
@@ -554,10 +609,10 @@ const Documents = () => {
           }
         />
 
-        {/* ─── Spacing between PageHeader and Stats ──────────────────── */}
+        {/* ─── Spacing between PageHeader and Stats*/}
         <div className="mt-6" />
 
-        {/* ─── Stats ────────────────────────────────────────────────────── */}
+        {/* ─── Stats*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           <StatCard label="Total" value={stats.total} icon={FileText} />
           <StatCard label="Approved" value={stats.approved} icon={ShieldCheck} />
@@ -565,7 +620,7 @@ const Documents = () => {
           <StatCard label="Rejected" value={stats.rejected} icon={FileX} />
         </div>
 
-        {/* ─── Filters ──────────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 relative">
@@ -671,7 +726,7 @@ const Documents = () => {
           </AnimatePresence>
         </div>
 
-        {/* ─── Results ──────────────────────────────────────────────────── */}
+        {/* ─── Results*/}
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-gray-500">
             {filteredDocs.length} document{filteredDocs.length !== 1 ? 's' : ''}
@@ -697,7 +752,7 @@ const Documents = () => {
           </div>
         )}
 
-        {/* ─── Pagination ───────────────────────────────────────────────── */}
+        {/* ─── Pagination*/}
         {totalPages > 1 && (
           <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-100">
             <p className="text-sm text-gray-500">
@@ -742,13 +797,13 @@ const Documents = () => {
           </div>
         )}
 
-        {/* ─── Footer ──────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Documents Module</p>
         </div>
       </div>
 
-      {/* ─── Modals ────────────────────────────────────────────────────── */}
+      {/* ─── Modals*/}
       <AnimatePresence>
         {showUploadModal && (
           <UploadModal
@@ -787,8 +842,11 @@ const Documents = () => {
   );
 };
 
-// ─── Edit Modal ────────────────────────────────────────────────────────
+// ─── Edit Modal
 
+/**
+ * Renders the edit modal component.
+ */
 const EditModal = ({ isOpen, document, onClose, onUpdate, loading, documentTypes }) => {
   const [formData, setFormData] = useState({ doc_type: "", description: "" });
 
@@ -862,8 +920,11 @@ const EditModal = ({ isOpen, document, onClose, onUpdate, loading, documentTypes
   );
 };
 
-// ─── Detail Modal ──────────────────────────────────────────────────────
+// ─── Detail Modal
 
+/**
+ * Renders the detail modal component.
+ */
 const DetailModal = ({ isOpen, document, onClose }) => {
   if (!isOpen || !document) return null;
 

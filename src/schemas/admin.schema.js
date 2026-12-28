@@ -1,5 +1,12 @@
+/**
+ * Definitions and helpers for admin.schema.
+ */
+
 import { z } from "zod";
 
+/**
+ * Helper that handles required.
+ */
 const required = (label, max = 100) =>
   z.string().trim().min(1, `${label} is required`).max(max, `${label} must be ${max} characters or fewer`);
 

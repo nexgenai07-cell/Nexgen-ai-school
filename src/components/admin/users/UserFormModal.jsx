@@ -1,4 +1,9 @@
-// src/components/admin/UserFormModal.jsx
+/**
+ * User form modal view.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { getFieldErrors } from "@/hooks/useZodValidation";
 import { userModalCreateSchema, userModalEditSchema } from "@/schemas/user.schema";
@@ -41,6 +46,9 @@ const FIELD_ICONS = {
   date_of_birth: Calendar,
 };
 
+/**
+ * Renders the user form modal component.
+ */
 const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
   const config = ROLE_CONFIG[role];
   const RoleIcon = ROLE_ICONS[role] || User;
@@ -71,6 +79,9 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
     }
   }, [initialData, config]);
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -79,12 +90,18 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
     }
   };
 
+  /**
+   * Helper that handles validate form.
+   */
   const validateForm = () => {
     const newErrors = getFieldErrors(isEdit ? userModalEditSchema : userModalCreateSchema, formData);
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -100,6 +117,9 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
     }
   };
 
+  /**
+   * Loads status color.
+   */
   const getStatusColor = (status) => {
     const option = STATUS_OPTIONS.find(opt => opt.value === status);
     return option?.color || "gray";
@@ -115,9 +135,9 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
         className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header with gradient */}
+        {/* Header with gradient*/}
         <div className={`bg-gradient-to-r ${gradientColor} px-6 py-5 relative`}>
-          {/* Decorative pattern */}
+          {/* Decorative pattern*/}
           <div className="absolute top-0 right-0 opacity-10">
             <svg width="150" height="150" viewBox="0 0 150 150" fill="none">
               <circle cx="100" cy="30" r="60" fill="white" />
@@ -153,7 +173,7 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto max-h-[calc(90vh-120px)]">
-          {/* Basic Information Section */}
+          {/* Basic Information Section*/}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <div className="w-1 h-5 rounded-full bg-blue-500"></div>
@@ -272,7 +292,7 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
             </div>
           </div>
 
-          {/* Contact Information */}
+          {/* Contact Information*/}
           <div className="space-y-4 pt-2 border-t border-gray-100">
             <div className="flex items-center gap-2">
               <div className="w-1 h-5 rounded-full bg-emerald-500"></div>
@@ -319,7 +339,7 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
             </div>
           </div>
 
-          {/* Role-specific fields */}
+          {/* Role-specific fields*/}
           {config.fields && config.fields.length > 0 && (
             <div className="space-y-4 pt-2 border-t border-gray-100">
               <div className="flex items-center gap-2">
@@ -383,7 +403,7 @@ const UserFormModal = ({ role, initialData, onSubmit, onClose }) => {
             </div>
           )}
 
-          {/* Action Buttons */}
+          {/* Action Buttons*/}
           <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
             <button
               type="button"

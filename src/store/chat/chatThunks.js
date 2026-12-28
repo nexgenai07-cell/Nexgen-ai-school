@@ -1,3 +1,7 @@
+/**
+ * Asynchronous Redux actions for the chat feature.
+ */
+
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
   createSession,
@@ -9,11 +13,18 @@ import {
   deleteSession,
 } from '@/api/chatMock.api';
 
+/**
+ * Loads token.
+ * Uses thunkAPI.getState.
+ */
 const getToken = (thunkAPI) => {
   const state = thunkAPI.getState();
   return state.auth.token; // or wherever your token lives
 };
 
+/**
+ * Handles the init chat operation.
+ */
 export const initChat = createAsyncThunk(
   'chat/initChat',
   // resetMessages: true when the user explicitly starts a new chat (clears
@@ -44,6 +55,9 @@ export const sendMessage = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the load history operation.
+ */
 export const loadHistory = createAsyncThunk(
   'chat/loadHistory',
   async (_, thunkAPI) => {
@@ -52,6 +66,10 @@ export const loadHistory = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the open session operation.
+ * Uses thunkAPI.getState.
+ */
 export const openSession = createAsyncThunk(
   'chat/openSession',
   async (sessionId, thunkAPI) => {
@@ -61,6 +79,9 @@ export const openSession = createAsyncThunk(
   }
 );
 
+/**
+ * Removes session.
+ */
 export const removeSession = createAsyncThunk(
   'chat/removeSession',
   async (sessionId, thunkAPI) => {
@@ -83,6 +104,9 @@ export const clearAllHistory = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the disconnect chat operation.
+ */
 export const disconnectChat = createAsyncThunk('chat/disconnect', async () => {
   closeChatSocket();
 });

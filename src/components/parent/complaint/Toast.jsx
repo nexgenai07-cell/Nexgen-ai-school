@@ -1,9 +1,16 @@
+/**
+ * Toast view.
+ */
+
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, CheckCircle, Sparkles } from "lucide-react";
 
-// ─── Toast ─────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);

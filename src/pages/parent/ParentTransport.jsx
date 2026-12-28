@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT TRANSPORT COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View bus routes and transport attendance
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering by child
@@ -15,18 +13,18 @@
  * - Filter by date
  * - View bus details
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/transport/buses/ - Get buses
  * - GET /api/transport/routes/ - Get routes
  * - GET /api/transport/bus-stops/ - Get bus stops
  * - GET /api/transport/bus-students/ - Get student bus assignments
  * - GET /api/transport/transport-attendance/ - Get transport attendance
- * 
+ *
  * Usage:
  * <Route path="/parent/transport" element={<ParentTransport />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -68,6 +66,9 @@ import {
 
 const ITEMS_PER_PAGE = 10;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -81,6 +82,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   const config = {
     active: { color: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle },
@@ -97,6 +101,9 @@ const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads attendance badge.
+ */
 const getAttendanceBadge = (status) => {
   if (status) {
     return (
@@ -114,8 +121,11 @@ const getAttendanceBadge = (status) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -138,8 +148,11 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Bus Detail Drawer ──────────────────────────────────────────────────
+// ─── Bus Detail Drawer
 
+/**
+ * Renders the bus detail drawer component.
+ */
 const BusDetailDrawer = ({ isOpen, onClose, bus }) => {
   if (!isOpen || !bus) return null;
 
@@ -203,12 +216,16 @@ const BusDetailDrawer = ({ isOpen, onClose, bus }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent transport component.
+ * Dispatches: fetchParentLinks, fetchBuses, fetchTransportAttendance.
+ */
 const ParentTransport = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectBuses doesn't exist
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
@@ -217,7 +234,7 @@ const ParentTransport = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -227,17 +244,17 @@ const ParentTransport = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchBuses());
     dispatch(fetchTransportAttendance());
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredAttendance = useMemo(() => {
     let filtered = attendance;
 
@@ -266,12 +283,12 @@ const ParentTransport = () => {
     return filtered;
   }, [attendance, selectedChild, debouncedSearchTerm, filterDate, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredAttendance.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredAttendance.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     totalBuses: buses.length,
     activeBuses: buses.filter(b => b.status === "active").length,
@@ -282,18 +299,24 @@ const ParentTransport = () => {
     }).length,
   }), [buses, attendance]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     // This would dispatch setSelectedChild
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for view bus.
+   */
   const handleViewBus = (bus) => {
     setSelectedBus(bus);
     setIsDrawerOpen(true);
   };
 
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -303,7 +326,7 @@ const ParentTransport = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterDate;
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && buses.length === 0 && attendance.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -316,10 +339,10 @@ const ParentTransport = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -338,7 +361,7 @@ const ParentTransport = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Transport"
@@ -361,7 +384,7 @@ const ParentTransport = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -374,7 +397,7 @@ const ParentTransport = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -406,7 +429,7 @@ const ParentTransport = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -439,7 +462,7 @@ const ParentTransport = () => {
         </div>
       </Card>
 
-      {/* Buses List */}
+      {/* Buses List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
           <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
@@ -488,7 +511,7 @@ const ParentTransport = () => {
         </div>
       </Card>
 
-      {/* Attendance List */}
+      {/* Attendance List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
           <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
@@ -501,7 +524,7 @@ const ParentTransport = () => {
             <EmptyState icon={Calendar} title="No attendance records found" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((record) => (
                   <div key={record.id} className="p-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
@@ -517,7 +540,7 @@ const ParentTransport = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full">
                   <thead>
@@ -564,7 +587,7 @@ const ParentTransport = () => {
         )}
       </Card>
 
-      {/* Bus Detail Drawer */}
+      {/* Bus Detail Drawer*/}
       <BusDetailDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

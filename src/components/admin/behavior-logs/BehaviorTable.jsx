@@ -1,8 +1,6 @@
 /**
- * ============================================
  * BEHAVIOR TABLE COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Displays behavior logs in a responsive table format
  * Features:
  * - Responsive design with mobile-first approach
@@ -15,14 +13,14 @@
  * - Avatar with student initials
  * - Empty state with helpful message
  * - Role-based theming (admin primary color)
- * 
+ *
  * Dependencies:
  * - lucide-react for icons (Eye, User, Calendar, AlertCircle, CheckCircle)
  * - @/components/ui/Badge for severity indicators
  * - @/components/ui/Card for container
  * - @/components/admin/Pagination for page controls
  * - @/utils/behaviorHelpers for formatting utilities
- * 
+ *
  * Usage:
  * <BehaviorTable
  *   data={paginatedData}
@@ -33,8 +31,8 @@
  *   onPageChange={goToPage}
  *   onView={handleView}
  * />
- * ============================================
- */
+ *
+*/
 
 import { EmptyState } from "@/components/shared/ListState";
 import { Eye, User, Calendar, AlertCircle, CheckCircle } from "lucide-react";
@@ -44,12 +42,10 @@ import Pagination from "@/components/admin/common/TablePagination";
 import { formatDate } from "@/utils/behaviorHelpers";
 
 /**
- * ============================================
  * BEHAVIOR TABLE COMPONENT
- * ============================================
- * 
+ *
  * Renders a responsive table of behavior logs with pagination
- * 
+ *
  * @param {Object} props - Component props
  * @param {Array} props.data - Array of behavior log objects to display
  * @param {number} props.currentPage - Current page number (1-indexed)
@@ -59,10 +55,10 @@ import { formatDate } from "@/utils/behaviorHelpers";
  * @param {Function} props.onPageChange - Callback function when page changes
  * @param {Function} props.onView - Callback function when view button is clicked
  * @returns {JSX.Element} Behavior table with pagination
- * 
+ *
  * @example
  * const [page, setPage] = useState(1);
- * 
+ *
  * <BehaviorTable
  *   data={logs.slice((page-1)*10, page*10)}
  *   currentPage={page}
@@ -72,8 +68,8 @@ import { formatDate } from "@/utils/behaviorHelpers";
  *   onPageChange={setPage}
  *   onView={(log) => openDrawer(log)}
  * />
- * ============================================
- */
+ *
+*/
 const BehaviorTable = ({ 
   data, 
   currentPage, 
@@ -83,18 +79,16 @@ const BehaviorTable = ({
   onPageChange,
   onView 
 }) => {
-  // ─── Helper Functions ──────────────────────────────────────────────
+  // ─── Helper Functions
 
   /**
-   * ============================================
    * GET STUDENT INITIALS
-   * ============================================
-   * 
+   *
    * Extracts initials from student name for avatar
-   * 
+   *
    * @param {string} name - Student's full name
    * @returns {string} Uppercase initials (max 2 characters)
-   */
+*/
   const getInitials = (name) => {
     if (!name) return "?";
     const parts = name.trim().split(" ");
@@ -103,15 +97,13 @@ const BehaviorTable = ({
   };
 
   /**
-   * ============================================
    * GET TYPE BADGE
-   * ============================================
-   * 
+   *
    * Returns the appropriate badge configuration for behavior type
-   * 
+   *
    * @param {string} type - Behavior type (positive, negative, neutral)
    * @returns {Object} { className: string, icon: Component, label: string }
-   */
+*/
   const getTypeBadge = (type) => {
     const types = {
       positive: {
@@ -135,15 +127,13 @@ const BehaviorTable = ({
   };
 
   /**
-   * ============================================
    * GET SEVERITY BADGE
-   * ============================================
-   * 
+   *
    * Returns the appropriate badge styling for severity level
-   * 
+   *
    * @param {string} severity - Severity level (low, medium, high)
    * @returns {string} CSS class names
-   */
+*/
   const getSeverityBadge = (severity) => {
     const classes = {
       low: "bg-green-100 text-green-700 border-green-200",
@@ -153,7 +143,7 @@ const BehaviorTable = ({
     return classes[severity] || classes.low;
   };
 
-  // ─── Empty State ────────────────────────────────────────────────────
+  // ─── Empty State
 
   if (data.length === 0) {
     return (
@@ -163,11 +153,11 @@ const BehaviorTable = ({
     );
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <Card className="overflow-hidden border border-gray-100 shadow-sm">
-      {/* ─── Desktop Table ────────────────────────────────────────────── */}
+      {/* ─── Desktop Table*/}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full min-w-full">
           <thead>
@@ -207,7 +197,7 @@ const BehaviorTable = ({
                   className="hover:bg-blue-50/30 transition-colors group cursor-pointer"
                   onClick={() => onView(log)}
                 >
-                  {/* Student Column */}
+                  {/* Student Column*/}
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-semibold shadow-sm">
@@ -217,7 +207,7 @@ const BehaviorTable = ({
                     </div>
                   </td>
 
-                  {/* Type Column */}
+                  {/* Type Column*/}
                   <td className="px-4 py-3.5">
                     <Badge className={`text-xs flex items-center gap-1.5 px-2.5 py-1 ${typeInfo.className}`}>
                       <TypeIcon className="w-3 h-3" />
@@ -225,21 +215,21 @@ const BehaviorTable = ({
                     </Badge>
                   </td>
 
-                  {/* Description Column */}
+                  {/* Description Column*/}
                   <td className="px-4 py-3.5">
                     <p className="text-sm text-gray-600 truncate max-w-xs">
                       {log.description || "N/A"}
                     </p>
                   </td>
 
-                  {/* Severity Column */}
+                  {/* Severity Column*/}
                   <td className="px-4 py-3.5">
                     <Badge className={`text-xs px-2.5 py-1 capitalize ${severityClass}`}>
                       {log.severity || "low"}
                     </Badge>
                   </td>
 
-                  {/* Date Column */}
+                  {/* Date Column*/}
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-gray-400" />
@@ -247,7 +237,7 @@ const BehaviorTable = ({
                     </div>
                   </td>
 
-                  {/* Teacher Column */}
+                  {/* Teacher Column*/}
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5 text-gray-400" />
@@ -255,7 +245,7 @@ const BehaviorTable = ({
                     </div>
                   </td>
 
-                  {/* Actions Column */}
+                  {/* Actions Column*/}
                   <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={(e) => {
@@ -275,7 +265,7 @@ const BehaviorTable = ({
         </table>
       </div>
 
-      {/* ─── Mobile Cards ────────────────────────────────────────────── */}
+      {/* ─── Mobile Cards*/}
       <div className="block md:hidden divide-y divide-gray-100">
         {data.map((log) => {
           const typeInfo = getTypeBadge(log.type);
@@ -288,7 +278,7 @@ const BehaviorTable = ({
               className="p-4 hover:bg-blue-50/30 transition-colors cursor-pointer"
               onClick={() => onView(log)}
             >
-              {/* Header: Student Name + Actions */}
+              {/* Header: Student Name + Actions*/}
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-semibold shadow-sm">
@@ -313,7 +303,7 @@ const BehaviorTable = ({
                 </button>
               </div>
 
-              {/* Body: Type, Severity, Description */}
+              {/* Body: Type, Severity, Description*/}
               <div className="mt-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge className={`text-xs flex items-center gap-1.5 px-2.5 py-1 ${typeInfo.className}`}>
@@ -343,7 +333,7 @@ const BehaviorTable = ({
         })}
       </div>
       
-      {/* ─── Pagination ────────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       <div className="border-t border-gray-100 px-4 py-3">
         <Pagination
           currentPage={currentPage}

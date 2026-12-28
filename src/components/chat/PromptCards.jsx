@@ -1,3 +1,9 @@
+/**
+ * Prompt cards view.
+ *
+ * Data comes from: @/store/aiChat/chatThunks
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { useRef, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -41,6 +47,9 @@ const ACCENTS = [
   { fg: '#dc2626', bg: '#fef2f2' }, // red
 ];
 
+/**
+ * Helper that handles normalize suggestion.
+ */
 function normalizeSuggestion(raw, index, fallbackIcon) {
   const accent = ACCENTS[index % ACCENTS.length];
   if (typeof raw === 'string') {
@@ -113,6 +122,10 @@ export default function PromptCards() {
     return () => ctx.revert();
   }, [currentBot]);
 
+  /**
+   * Event handler for click.
+   * Dispatches: sendMessage.
+   */
   const handleClick = (prompt) => dispatch(sendMessage({ content: prompt }));
 
   if (suggestions.length === 0) return null;
@@ -172,7 +185,7 @@ export default function PromptCards() {
               />
             </span>
 
-            {/* Signature underline */}
+            {/* Signature underline*/}
             <span
               className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-left
                          scale-x-0 transition-transform duration-300 ease-out

@@ -1,3 +1,7 @@
+/**
+ * Redux slice that holds the setting state and updates it as requests progress.
+ */
+
 import { createSlice } from "@reduxjs/toolkit";
 
 import {
@@ -27,20 +31,29 @@ const settingsSlice = createSlice({
   initialState,
 
   reducers: {
+    /**
+     * Clears settings state.
+     *
+     * @param state The state value used by this request.
+     */
     clearSettingsState: (state) => {
       state.success = null;
       state.error = null;
     },
   },
 
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     builder
 
       /*
-      ===========================================
       Fetch Profile
-      ===========================================
-      */
+
+*/
 
       .addCase(fetchProfile.pending, (state) => {
         state.loading = true;
@@ -58,10 +71,9 @@ const settingsSlice = createSlice({
       })
 
       /*
-      ===========================================
       Update Profile (PATCH)
-      ===========================================
-      */
+
+*/
 
       .addCase(updateProfile.pending, (state) => {
         state.updating = true;
@@ -81,10 +93,9 @@ const settingsSlice = createSlice({
       })
 
       /*
-      ===========================================
       Replace Profile (PUT)
-      ===========================================
-      */
+
+*/
 
       .addCase(replaceProfile.pending, (state) => {
         state.updating = true;
@@ -104,10 +115,9 @@ const settingsSlice = createSlice({
       })
 
       /*
-      ===========================================
       Change Password
-      ===========================================
-      */
+
+*/
 
       .addCase(changePassword.pending, (state) => {
         state.passwordLoading = true;

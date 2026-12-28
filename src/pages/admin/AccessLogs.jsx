@@ -1,4 +1,9 @@
-// src/modules/admin/pages/AccessLogs.jsx
+/**
+ * Access logs view.
+ *
+ * Data comes from: @/api/security.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -26,9 +31,9 @@ import { FadeIn } from "@/components/admin/animations/index.jsx";
 import Pagination from "@/components/admin/common/TablePagination";
 import * as securityEndpoints from "@/api/security.api";
 
-// --- API Endpoints ------------------------------------------------------
+// --- API Endpoints
 
-// --- Constants ----------------------------------------------------------
+// --- Constants
 const ACTION_TYPES = {
   viewed_dashboard: { label: "Viewed Dashboard", color: "bg-blue-50 text-blue-700 border-blue-200" },
   viewed_students: { label: "Viewed Students", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -57,6 +62,9 @@ const ACTION_TYPES = {
 };
 
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -74,6 +82,9 @@ const formatDateTime = (dateString) => {
 };
 
 
+/**
+ * Loads device icon.
+ */
 const getDeviceIcon = (device) => {
   if (!device) return Monitor;
   const deviceLower = device.toLowerCase();
@@ -89,7 +100,7 @@ const getDeviceIcon = (device) => {
   return Monitor;
 };
 
-// --- Details Modal ------------------------------------------------------
+// --- Details Modal
 const DetailsModal = ({ isOpen, onClose, data }) => {
   if (!isOpen || !data) return null;
 
@@ -178,9 +189,9 @@ const DetailsModal = ({ isOpen, onClose, data }) => {
   );
 };
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const AccessLogs = () => {
-  // --- State --------------------------------------------------------------
+  // --- State
   const [accessLogs, setAccessLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -197,13 +208,13 @@ const AccessLogs = () => {
 
   const itemsPerPage = 10;
 
-  // --- Toast --------------------------------------------------------------
+  // --- Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch Data ---------------------------------------------------------
+  // --- Fetch Data
   const fetchAccessLogs = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -239,7 +250,7 @@ const AccessLogs = () => {
     showToast("Access logs refreshed", "success");
   }, [fetchAccessLogs, showToast]);
 
-  // --- Filter Logic -----------------------------------------------------
+  // --- Filter Logic
   const filteredLogs = useMemo(() => {
     return accessLogs.filter(log => {
       if (debouncedSearchTerm) {
@@ -267,12 +278,12 @@ const AccessLogs = () => {
     });
   }, [accessLogs, debouncedSearchTerm, filterAction, filterVia, filterDate]);
 
-  // --- Pagination --------------------------------------------------------
+  // --- Pagination
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = filteredLogs.slice(startIndex, startIndex + itemsPerPage);
 
-  // --- Export CSV ------------------------------------------------------
+  // --- Export CSV
   const handleExport = useCallback(() => {
     if (filteredLogs.length === 0) {
       showToast("No logs to export", "error");
@@ -307,7 +318,7 @@ const AccessLogs = () => {
     }
   }, [filteredLogs, showToast]);
 
-  // --- Stats -------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const total = accessLogs.length;
     const uniqueUsers = new Set(accessLogs.map(log => log.user).filter(Boolean)).size;
@@ -324,7 +335,7 @@ const AccessLogs = () => {
     return { total, uniqueUsers, todayLogs, uniqueActions };
   }, [accessLogs]);
 
-  // --- Unique Actions for Filter --------------------------------------
+  // --- Unique Actions for Filter
   const uniqueActions = useMemo(() => {
     const actions = new Set(accessLogs.map(log => log.action).filter(Boolean));
     return Array.from(actions);
@@ -335,7 +346,7 @@ const AccessLogs = () => {
     return Array.from(vias);
   }, [accessLogs]);
 
-  // --- Loading State ----------------------------------------------------
+  // --- Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -354,7 +365,7 @@ const AccessLogs = () => {
     );
   }
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8">
@@ -394,7 +405,7 @@ const AccessLogs = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Logs</p>
@@ -419,7 +430,7 @@ const AccessLogs = () => {
         </div>
 
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
-          {/* --- Search & Filters ------------------------------------------ */}
+          {/* --- Search & Filters*/}
           <div className="p-3 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3 md:gap-4">
               <div className="flex-1 relative">
@@ -481,7 +492,7 @@ const AccessLogs = () => {
             </div>
           </div>
 
-          {/* --- Table / Mobile Cards ------------------------------------- */}
+          {/* --- Table / Mobile Cards*/}
           <div className="overflow-x-auto">
             {accessLogs.length === 0 ? (
               <EmptyState icon={Shield} title="No Access Logs Found" description={error && error.includes("not configured")
@@ -491,7 +502,7 @@ const AccessLogs = () => {
               <EmptyState icon={Search} title="No Matching Logs" description="Try adjusting your search or filters." />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((log) => {
@@ -544,7 +555,7 @@ const AccessLogs = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block">
                   <table className="w-full">
                     <thead>
@@ -639,14 +650,14 @@ const AccessLogs = () => {
         </Card>
       </div>
 
-      {/* --- Details Modal ------------------------------------------------ */}
+      {/* --- Details Modal*/}
       <DetailsModal
         isOpen={detailsModalOpen}
         onClose={() => { setDetailsModalOpen(false); setSelectedItem(null); }}
         data={selectedItem}
       />
 
-      {/* --- Toast ---------------------------------------------------------- */}
+      {/* --- Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

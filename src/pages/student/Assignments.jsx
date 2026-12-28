@@ -1,13 +1,10 @@
-// src/modules/student/pages/Assignments.jsx
 
 /**
- * ============================================
  * STUDENT ASSIGNMENTS - FULLY FUNCTIONAL
- * ============================================
- * 
+ *
  * Purpose: View and submit assignments
  * Used by: Student module routes
- * 
+ *
  * Features:
  * - Full screen responsive layout
  * - Real API data (no mock data)
@@ -19,23 +16,23 @@
  * - Toast notifications
  * - Loading states
  * - Error handling
- * 
+ *
  * API Endpoints:
  * - GET /api/assignments/assignments/ - Get assignments
  * - GET /api/assignments/submissions/ - Get submissions
  * - POST /api/assignments/submissions/ - Submit assignment
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - class_name from assignments
  * - subject_name from assignments
  * - teacher_name from assignments
  * - student_name from submissions
  * - assignment_title from submissions
- * 
+ *
  * Usage:
  * <Route path="/student/assignments" element={<Assignments />} />
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -68,15 +65,18 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchAssignments,
   fetchSubmissions,
   submitAssignment,
 } from "@/store/student/studentThunks";
 
-// ─── Status Badge ──────────────────────────────────────────────────────
+// ─── Status Badge
 
+/**
+ * Renders the status badge component.
+ */
 const StatusBadge = ({ status }) => {
   const configs = {
     active: { color: "bg-amber-100 text-amber-700 border-amber-200", icon: Clock, label: "Active" },
@@ -100,8 +100,11 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-// ─── Toast Notification ───────────────────────────────────────────────
+// ─── Toast Notification
 
+/**
+ * Renders the toast component.
+ */
 const Toast = ({ message, type, onClose }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 5000);
@@ -133,13 +136,17 @@ const Toast = ({ message, type, onClose }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the assignments component.
+ * Dispatches: fetchAssignments, fetchSubmissions, submitAssignment.
+ */
 function Assignments() {
   const dispatch = useDispatch();
   const { assignments = [], submissions = [], loading = false, submitting = false } = useSelector(state => state?.student || {});
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [toast, setToast] = useState(null);
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -154,7 +161,7 @@ function Assignments() {
   const [isDragging, setIsDragging] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchData = useCallback(async () => {
     try {
@@ -172,15 +179,18 @@ function Assignments() {
     fetchData();
   }, [fetchData, retryCount]);
 
-  // ─── Debug Logging ──────────────────────────────────────────────────
+  // ─── Debug Logging
 
   useEffect(() => {
     if (assignments.length > 0) {
     }
   }, [assignments, submissions]);
 
-  // ─── Helper Functions ──────────────────────────────────────────────
+  // ─── Helper Functions
 
+  /**
+   * Loads assignment status.
+   */
   const getAssignmentStatus = (assignment) => {
     if (!assignment) return "active";
 
@@ -203,11 +213,14 @@ function Assignments() {
     return assignment?.status === "active" ? "active" : "assigned";
   };
 
+  /**
+   * Loads submission.
+   */
   const getSubmission = (assignmentId) => {
     return submissions.find(s => s.assignment === assignmentId);
   };
 
-  // ─── Filtered Assignments ────────────────────────────────────────────
+  // ─── Filtered Assignments
 
   const filteredAssignments = useMemo(() => {
     const list = assignments || [];
@@ -229,7 +242,7 @@ function Assignments() {
   }, [assignments, filter, debouncedSearchTerm]);
   const assignmentsPages = usePagination(filteredAssignments);
 
-  // ─── Filter Counts ──────────────────────────────────────────────────
+  // ─── Filter Counts
 
   const filterCounts = useMemo(() => {
     const list = assignments || [];
@@ -241,8 +254,12 @@ function Assignments() {
     return counts;
   }, [assignments]);
 
-  // ─── Handle Submit ──────────────────────────────────────────────────
+  // ─── Handle Submit
 
+  /**
+   * Event handler for submit.
+   * Dispatches: submitAssignment.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -309,6 +326,9 @@ function Assignments() {
     }
   };
 
+  /**
+   * Event handler for file change.
+   */
   const handleFileChange = (e) => {
     const selected = e.target.files?.[0];
     if (selected) {
@@ -334,16 +354,25 @@ function Assignments() {
     }
   };
 
+  /**
+   * Event handler for drag over.
+   */
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
   };
 
+  /**
+   * Event handler for drag leave.
+   */
   const handleDragLeave = (e) => {
     e.preventDefault();
     setIsDragging(false);
   };
 
+  /**
+   * Event handler for drop.
+   */
   const handleDrop = (e) => {
     e.preventDefault();
     setIsDragging(false);
@@ -370,12 +399,15 @@ function Assignments() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = () => {
     setRetryCount(prev => prev + 1);
     setToast({ message: "Refreshing assignments...", type: "info" });
   };
 
-  // ─── Loading State ──────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !assignments.length) {
     return (
@@ -385,7 +417,7 @@ function Assignments() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -401,7 +433,7 @@ function Assignments() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20">
         
-        {/* ─── Header ────────────────────────────────────────────────────── */}
+        {/* ─── Header*/}
         <PageHeader
           title="Assignments"
           subtitle={`${assignments.length} assignment${assignments.length !== 1 ? 's' : ''} available`}
@@ -418,7 +450,7 @@ function Assignments() {
           </button>
         </PageHeader>
 
-        {/* ─── Stats Row ────────────────────────────────────────────────── */}
+        {/* ─── Stats Row*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
           <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center shadow-sm">
             <p className="text-2xl font-bold text-blue-600">{assignments.length}</p>
@@ -438,7 +470,7 @@ function Assignments() {
           </div>
         </div>
 
-        {/* ─── Filters ────────────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5">
             <div className="flex flex-wrap gap-1.5">
@@ -486,7 +518,7 @@ function Assignments() {
           </div>
         </div>
 
-        {/* ─── Assignment List ───────────────────────────────────────────── */}
+        {/* ─── Assignment List*/}
         <div className="space-y-3 sm:space-y-4">
           {filteredAssignments.length === 0 ? (
             <EmptyState icon={FileText} title="No Assignments Found" description={searchTerm 
@@ -504,7 +536,7 @@ function Assignments() {
                 const displayStatus = isOverdue ? "overdue" : status;
                 const isSubmittable = !submission || status === "active" || status === "assigned" || status === "overdue";
                 
-                // Use new API fields
+                // Use API fields
                 const subjectName = assignment.subject_name || "Subject";
                 const teacherName = assignment.teacher_name || "Teacher";
 
@@ -522,7 +554,7 @@ function Assignments() {
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 p-4 sm:p-5">
-                      {/* Left: Assignment Info */}
+                      {/* Left: Assignment Info*/}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <h3 className="text-base sm:text-lg font-bold text-gray-800 truncate">
@@ -572,7 +604,7 @@ function Assignments() {
                         )}
                       </div>
                       
-                      {/* Right: Actions */}
+                      {/* Right: Actions*/}
                       <div className="flex flex-wrap gap-2 shrink-0">
                         {isSubmittable ? (
                           <button
@@ -613,7 +645,7 @@ function Assignments() {
           )}
         </div>
 
-        {/* ─── Footer ────────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         {filteredAssignments.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 border-t border-gray-200 pt-4 mt-6">
             <span>
@@ -641,7 +673,7 @@ function Assignments() {
 
       </div>
 
-      {/* ─── Submit Modal ────────────────────────────────────────────────── */}
+      {/* ─── Submit Modal*/}
       <AnimatePresence>
         {showSubmitModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
@@ -681,7 +713,7 @@ function Assignments() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Assignment Details */}
+                  {/* Assignment Details*/}
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1">
                       Assignment
@@ -703,7 +735,7 @@ function Assignments() {
                     )}
                   </div>
                   
-                  {/* File Upload */}
+                  {/* File Upload*/}
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1.5">
                       Upload File <span className="text-red-500">*</span>
@@ -767,7 +799,7 @@ function Assignments() {
                     )}
                   </div>
                   
-                  {/* Description */}
+                  {/* Description*/}
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1.5">
                       Description (optional)
@@ -782,7 +814,7 @@ function Assignments() {
                     />
                   </div>
 
-                  {/* Error Display */}
+                  {/* Error Display*/}
                   {submitError && (
                     <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                       <p className="text-sm text-red-600 flex items-start gap-2">
@@ -792,7 +824,7 @@ function Assignments() {
                     </div>
                   )}
                   
-                  {/* Actions */}
+                  {/* Actions*/}
                   <div className="flex gap-3 pt-2">
                     <button
                       type="submit"

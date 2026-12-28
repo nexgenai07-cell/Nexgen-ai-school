@@ -1,3 +1,7 @@
+/**
+ * API requests for the chat mock feature.
+ */
+
 // src/services/chatService.js (MOCK)
 import {
   connectChatSocket,
@@ -6,16 +10,19 @@ import {
   setPendingResolve,
 } from '@/lib/chatSocket';
 
-/* ---------- In‑memory mock data ---------- */
+/*  In‑memory mock data*/
 let nextSessionId = 1;
 const sessions = [];
 const messagesStore = {}; // key: sessionId → array of messages
 
-/* ---------- Helper ---------- */
+/*  Helper*/
 const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
-/* ---------- Exported functions ---------- */
+/*  Exported functions*/
 
+/**
+ * Creates session.
+ */
 export const createSession = async ({ bot_type = 'general', title = 'New Chat', active_child = null }) => {
   await delay(200);
   const session = {
@@ -30,6 +37,9 @@ export const createSession = async ({ bot_type = 'general', title = 'New Chat', 
   return session;
 };
 
+/**
+ * Starts chat socket.
+ */
 export const startChatSocket = (sessionId, token) => {
    setCurrentSessionId(sessionId);
   connectChatSocket(
@@ -46,6 +56,9 @@ export const startChatSocket = (sessionId, token) => {
   return Promise.resolve();
 };
 
+/**
+ * Sends message over socket.
+ */
 export const sendMessageOverSocket = async (content) => {
   // Guess the current session ID from the socket (we can track it)
   // We'll retrieve it from the first argument of connectChatSocket via a module variable
@@ -79,20 +92,32 @@ export const sendMessageOverSocket = async (content) => {
 
 // Keep track of the current session id (set when socket connects)
 let currentSessionId = null;
+/**
+ * Sets current session id.
+ */
 export const setCurrentSessionId = (id) => {
   currentSessionId = id;
 };
 
+/**
+ * Loads sessions.
+ */
 export const fetchSessions = async () => {
   await delay(100);
   return sessions.slice().sort((a, b) => b.id - a.id);
 };
 
+/**
+ * Handles the load session messages operation.
+ */
 export const loadSessionMessages = async (sessionId) => {
   await delay(100);
   return messagesStore[sessionId] || [];
 };
 
+/**
+ * Deletes session.
+ */
 export const deleteSession = async (sessionId) => {
   await delay(100);
   const index = sessions.findIndex((s) => s.id === sessionId);
@@ -101,6 +126,9 @@ export const deleteSession = async (sessionId) => {
   return sessionId;
 };
 
+/**
+ * Handles the close chat socket operation.
+ */
 export const closeChatSocket = () => {
     
   disconnectChatSocket();

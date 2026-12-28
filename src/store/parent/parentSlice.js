@@ -1,39 +1,35 @@
-// src/modules/parent/store/parentSlice.js
 
 /**
- * ============================================
  * PARENT SLICE - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Redux slice for parent module state management
  * Used by: All parent components and pages
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from parent profile (read-only)
  * - student_name from parent links (read-only)
  * - class_name from student data (read-only)
  * - teacher_name from behavior logs (read-only)
  * - sender_name from notifications (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+*/
 
 import { createSlice } from "@reduxjs/toolkit";
 import * as parentThunks from "./parentThunks";
 
 const initialState = {
-  // ─── Profile ──────────────────────────────────────────────────────
+  // Profile
   profile: null,
   
-  // ─── Parent Links (Children) ────────────────────────────────────
+  // Parent Links (Children)
   parentLinks: [],
   selectedChild: null,
   selectedTerm: null,
   childDetails: {},
   
-  // ─── Dashboard ──────────────────────────────────────────────────
+  // Dashboard
   dashboardStats: {
     totalChildren: 0,
     attendanceRate: 0,
@@ -42,7 +38,7 @@ const initialState = {
     unreadNotifications: 0,
   },
   
-  // ─── Academics ──────────────────────────────────────────────────
+  // Academics
   classes: [],
   sections: [],
   subjects: [],
@@ -51,7 +47,7 @@ const initialState = {
   rooms: [],
   exams: [],
   
-  // ─── Attendance ──────────────────────────────────────────────────
+  // Attendance
   attendance: [],
   attendanceStats: {
     present: 0,
@@ -63,7 +59,7 @@ const initialState = {
     total_days: 0,
   },
   
-  // ─── Behavior Logs ──────────────────────────────────────────────
+  // Behavior Logs
   behaviorLogs: [],
   behaviorStats: {
     total: 0,
@@ -75,7 +71,7 @@ const initialState = {
     high: 0,
   },
   
-  // ─── Grades & Exams ────────────────────────────────────────────
+  // Grades & Exams
   results: [],
   gradeScale: [],
   gradeSummary: {
@@ -87,11 +83,11 @@ const initialState = {
     percentage: 0,
   },
   
-  // ─── Assignments ────────────────────────────────────────────────
+  // Assignments
   assignments: [],
   submissions: [],
   
-  // ─── Finance ──────────────────────────────────────────────────
+  // Finance
   feeStructures: [],
   fees: [],
   payments: [],
@@ -106,48 +102,48 @@ const initialState = {
   selectedFee: null,
   paymentIntent: null,
   
-  // ─── Communication ──────────────────────────────────────────────
+  // Communication
   notifications: [],
   unreadCount: 0,
   messages: [],
   complaints: [],
   
-  // ─── PTM ──────────────────────────────────────────────────────────
+  // PTM
   ptm: [],
   ptmMeetings: [],
   ptmAttendees: [],
   
-  // ─── Transport ──────────────────────────────────────────────────
+  // Transport
   buses: [],
   routes: [],
   busStops: [],
   busStudents: [],
   transportAttendance: [],
   
-  // ─── Library ──────────────────────────────────────────────────
+  // Library
   books: [],
   bookIssues: [],
   bookIssueHistory: [],
   
-  // ─── Canteen ──────────────────────────────────────────────────
+  // Canteen
   categories: [],
   menuItems: [],
   orders: [],
   
-  // ─── Security ──────────────────────────────────────────────────
+  // Security
   visitors: [],
   accessLogs: [],
   entryExitLogs: [],
   
-  // ─── Events ──────────────────────────────────────────────────
+  // Events
   events: [],
   eventParticipations: [],
   
-  // ─── Documents ──────────────────────────────────────────────────
+  // Documents
   documents: [],
   documentTypes: [],
   
-  // ─── Analytics ──────────────────────────────────────────────────
+  // Analytics
   predictions: [],
   recommendations: [],
   studentGoals: [],
@@ -155,12 +151,12 @@ const initialState = {
   skillMapping: [],
   parentEngagement: null,
   
-  // ─── Chat ──────────────────────────────────────────────────────
+  // Chat
   chatSessions: [],
   chatMessages: [],
   activeSession: null,
   
-  // ─── UI State ──────────────────────────────────────────────────
+  // UI State
   loading: false,
   error: null,
   success: false,
@@ -171,73 +167,129 @@ const parentSlice = createSlice({
   initialState,
   
   reducers: {
-    // ─── Child Management ──────────────────────────────────────────
+    // Child Management
     setSelectedChild: (state, action) => {
       state.selectedChild = action.payload;
     },
     
+    /**
+     * Clears selected child.
+     *
+     * @param state The state value used by this request.
+     */
     clearSelectedChild: (state) => {
       state.selectedChild = null;
     },
     
+    /**
+     * Clears child details.
+     *
+     * @param state The state value used by this request.
+     */
     clearChildDetails: (state) => {
       state.childDetails = {};
     },
     
-    // ─── Term Management ──────────────────────────────────────────
+    // Term Management
     setSelectedTerm: (state, action) => {
       state.selectedTerm = action.payload;
     },
     
+    /**
+     * Clears selected term.
+     *
+     * @param state The state value used by this request.
+     */
     clearSelectedTerm: (state) => {
       state.selectedTerm = null;
     },
     
-    // ─── Finance ────────────────────────────────────────────────────
+    // Finance
     setSelectedFee: (state, action) => {
       state.selectedFee = action.payload;
     },
     
+    /**
+     * Clears selected fee.
+     *
+     * @param state The state value used by this request.
+     */
     clearSelectedFee: (state) => {
       state.selectedFee = null;
     },
     
+    /**
+     * Clears payment intent.
+     *
+     * @param state The state value used by this request.
+     */
     clearPaymentIntent: (state) => {
       state.paymentIntent = null;
     },
     
-    // ─── Chat ──────────────────────────────────────────────────────
+    // Chat
     setActiveChatSession: (state, action) => {
       state.activeSession = action.payload;
     },
     
+    /**
+     * Clears chat messages.
+     *
+     * @param state The state value used by this request.
+     */
     clearChatMessages: (state) => {
       state.chatMessages = [];
     },
     
+    /**
+     * Adds chat message local.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     addChatMessageLocal: (state, action) => {
       state.chatMessages.push(action.payload);
     },
     
+    /**
+     * Clears chat session.
+     *
+     * @param state The state value used by this request.
+     */
     clearChatSession: (state) => {
       state.activeSession = null;
       state.chatMessages = [];
     },
     
-    // ─── Reset ──────────────────────────────────────────────────────
+    // Reset
     clearParentState: () => initialState,
     
+    /**
+     * Clears error.
+     *
+     * @param state The state value used by this request.
+     */
     clearError: (state) => {
       state.error = null;
     },
     
+    /**
+     * Clears success.
+     *
+     * @param state The state value used by this request.
+     */
     clearSuccess: (state) => {
       state.success = false;
     },
   },
   
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
-    // ─── Profile ──────────────────────────────────────────────────
+    // Profile
     builder
       .addCase(parentThunks.fetchProfile.pending, (state) => {
         state.loading = true;
@@ -257,7 +309,7 @@ const parentSlice = createSlice({
         state.success = true;
       })
 
-      // ─── Parent Links ──────────────────────────────────────────────
+      // Parent Links
       .addCase(parentThunks.fetchParentLinks.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -281,7 +333,7 @@ const parentSlice = createSlice({
         state.childDetails[studentId] = data;
       })
 
-      // ─── Attendance ────────────────────────────────────────────────
+      // Attendance
       .addCase(parentThunks.fetchAttendance.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -297,7 +349,7 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch attendance";
       })
 
-      // ─── Attendance Stats ──────────────────────────────────────────
+      // Attendance Stats
       .addCase(parentThunks.fetchAttendanceStats.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -311,7 +363,7 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch attendance stats";
       })
 
-      // ─── Behavior Logs ────────────────────────────────────────────
+      // Behavior Logs
       .addCase(parentThunks.fetchBehaviorLogs.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -338,14 +390,14 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch behavior logs";
       })
 
-      // ─── Timetable ────────────────────────────────────────────────
+      // Timetable
       .addCase(parentThunks.fetchTimetable.fulfilled, (state, action) => {
         state.timetable = action.payload;
         if (action.payload?.length > 0) {
         }
       })
 
-      // ─── Results ──────────────────────────────────────────────────
+      // Results
       .addCase(parentThunks.fetchResults.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -361,7 +413,7 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch results";
       })
 
-      // ─── Grade Summary ──────────────────────────────────────────────
+      // Grade Summary
       .addCase(parentThunks.fetchGradeSummary.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -375,7 +427,7 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch grade summary";
       })
 
-      // ─── Assignments ──────────────────────────────────────────────
+      // Assignments
       .addCase(parentThunks.fetchAssignments.fulfilled, (state, action) => {
         state.assignments = action.payload;
         if (action.payload?.length > 0) {
@@ -388,7 +440,7 @@ const parentSlice = createSlice({
         }
       })
 
-      // ─── Fees ──────────────────────────────────────────────────────
+      // Fees
       .addCase(parentThunks.fetchFeeStructures.fulfilled, (state, action) => {
         state.feeStructures = action.payload;
         if (action.payload?.length > 0) {
@@ -410,7 +462,7 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch fees";
       })
 
-      // ─── Fee Summary ──────────────────────────────────────────────
+      // Fee Summary
       .addCase(parentThunks.fetchFeeSummary.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -424,14 +476,14 @@ const parentSlice = createSlice({
         state.error = action.payload || "Failed to fetch fee summary";
       })
 
-      // ─── Payments ──────────────────────────────────────────────────
+      // Payments
       .addCase(parentThunks.fetchPayments.fulfilled, (state, action) => {
         state.payments = action.payload;
         if (action.payload?.length > 0) {
         }
       })
 
-      // ─── Notifications ──────────────────────────────────────────────
+      // Notifications
       .addCase(parentThunks.fetchNotifications.fulfilled, (state, action) => {
         state.notifications = action.payload;
         if (action.payload?.length > 0) {
@@ -439,14 +491,14 @@ const parentSlice = createSlice({
         state.unreadCount = action.payload?.filter(n => !n.is_read).length || 0;
       })
 
-      // ─── Messages ──────────────────────────────────────────────────
+      // Messages
       .addCase(parentThunks.fetchMessages.fulfilled, (state, action) => {
         state.messages = action.payload;
         if (action.payload?.length > 0) {
         }
       })
 
-      // ─── Events ──────────────────────────────────────────────────
+      // Events
       .addCase(parentThunks.fetchEvents.fulfilled, (state, action) => {
         state.events = action.payload;
         if (action.payload?.length > 0) {
@@ -459,7 +511,7 @@ const parentSlice = createSlice({
         }
       })
 
-      // ─── PTM ──────────────────────────────────────────────────────
+      // PTM
       .addCase(parentThunks.fetchPTM.fulfilled, (state, action) => {
         state.ptm = action.payload;
         if (action.payload?.length > 0) {
@@ -478,7 +530,7 @@ const parentSlice = createSlice({
         }
       })
 
-      // ─── Transport ──────────────────────────────────────────────────
+      // Transport
       .addCase(parentThunks.fetchBusStudents.fulfilled, (state, action) => {
         state.busStudents = action.payload;
         if (action.payload?.length > 0) {
@@ -491,7 +543,7 @@ const parentSlice = createSlice({
         }
       })
 
-      // ─── Library ──────────────────────────────────────────────────
+      // Library
       .addCase(parentThunks.fetchBookIssues.fulfilled, (state, action) => {
         state.bookIssues = action.payload;
         if (action.payload?.length > 0) {
@@ -504,24 +556,24 @@ const parentSlice = createSlice({
         }
       })
 
-      // ─── Canteen ──────────────────────────────────────────────────
+      // Canteen
       .addCase(parentThunks.fetchOrders.fulfilled, (state, action) => {
         state.orders = action.payload;
         if (action.payload?.length > 0) {
         }
       })
 
-      // ─── Analytics ──────────────────────────────────────────────────
+      // Analytics
       .addCase(parentThunks.fetchParentEngagement.fulfilled, (state, action) => {
         state.parentEngagement = action.payload;
       })
 
-      // ─── Dashboard ──────────────────────────────────────────────────
+      // Dashboard
       .addCase(parentThunks.fetchParentDashboard.fulfilled, (state, action) => {
         state.dashboardStats = action.payload;
       })
 
-      // ─── Generic Handlers ──────────────────────────────────────────
+      // Generic Handlers
       .addMatcher(
         (action) => action.type.startsWith("parent/") && action.type.endsWith("/pending"),
         (state) => {
@@ -546,7 +598,7 @@ const parentSlice = createSlice({
   },
 });
 
-// ─── Export Actions ──────────────────────────────────────────────────────
+// Export Actions
 
 export const {
   // Child Management
@@ -575,18 +627,36 @@ export const {
   clearSuccess,
 } = parentSlice.actions;
 
-// ─── Selectors ──────────────────────────────────────────────────────────
+// Selectors
 
-// ─── Profile Selectors ──────────────────────────────────────────────
+// Profile Selectors
 export const selectParentProfile = (state) => state.parent.profile;
+/**
+ * Selects parent user name.
+ */
 export const selectParentUserName = (state) => state.parent.profile?.user_name || state.parent.profile?.name;
+/**
+ * Selects parent loading.
+ */
 export const selectParentLoading = (state) => state.parent.loading;
+/**
+ * Selects parent error.
+ */
 export const selectParentError = (state) => state.parent.error;
 
-// ─── Child Selectors ──────────────────────────────────────────────
+// Child Selectors
 export const selectParentLinks = (state) => state.parent.parentLinks;
+/**
+ * Selects selected child.
+ */
 export const selectSelectedChild = (state) => state.parent.selectedChild;
+/**
+ * Selects child details.
+ */
 export const selectChildDetails = (state) => state.parent.childDetails;
+/**
+ * Selects selected child name.
+ */
 export const selectSelectedChildName = (state) => {
   const childId = state.parent.selectedChild;
   if (!childId) return null;
@@ -595,12 +665,18 @@ export const selectSelectedChildName = (state) => {
   );
   return link?.student_name || link?.student?.name || `Child ${childId}`;
 };
+/**
+ * Selects selected child class.
+ */
 export const selectSelectedChildClass = (state) => {
   const childId = state.parent.selectedChild;
   if (!childId) return null;
   const details = state.parent.childDetails[childId];
   return details?.class_name || details?.class_obj?.name || null;
 };
+/**
+ * Selects children names.
+ */
 export const selectChildrenNames = (state) => {
   return state.parent.parentLinks.map(link => ({
     id: link.student || link.id,
@@ -609,49 +685,94 @@ export const selectChildrenNames = (state) => {
   }));
 };
 
-// ─── Dashboard Selectors ──────────────────────────────────────────
+// Dashboard Selectors
 export const selectDashboardStats = (state) => state.parent.dashboardStats;
 
-// ─── Attendance Selectors ──────────────────────────────────────────
+// Attendance Selectors
 export const selectAttendance = (state) => state.parent.attendance;
+/**
+ * Selects attendance stats.
+ */
 export const selectAttendanceStats = (state) => state.parent.attendanceStats;
+/**
+ * Selects attendance by child.
+ */
 export const selectAttendanceByChild = (state, childId) => 
   state.parent.attendance.filter(a => a.student === childId || a.student_id === childId);
 
-// ─── Behavior Selectors ──────────────────────────────────────────────
+// Behavior Selectors
 export const selectBehaviorLogs = (state) => state.parent.behaviorLogs;
+/**
+ * Selects behavior stats.
+ */
 export const selectBehaviorStats = (state) => state.parent.behaviorStats;
+/**
+ * Selects behavior logs by child.
+ */
 export const selectBehaviorLogsByChild = (state, childId) => 
   state.parent.behaviorLogs.filter(l => l.student === childId || l.student_id === childId);
 
-// ─── Grade Selectors ──────────────────────────────────────────────
+// Grade Selectors
 export const selectResults = (state) => state.parent.results;
+/**
+ * Selects grade summary.
+ */
 export const selectGradeSummary = (state) => state.parent.gradeSummary;
+/**
+ * Selects grade scale.
+ */
 export const selectGradeScale = (state) => state.parent.gradeScale;
+/**
+ * Selects results by child.
+ */
 export const selectResultsByChild = (state, childId) => 
   state.parent.results.filter(r => r.student === childId || r.student_id === childId);
+/**
+ * Selects grades.
+ */
 export const selectGrades = (state) => state.parent.results;
+/**
+ * Selects grades by child.
+ */
 export const selectGradesByChild = (state, childId) => 
   state.parent.results.filter(r => r.student === childId || r.student_id === childId);
 
-// ─── Term Selectors ──────────────────────────────────────────────
+// Term Selectors
 export const selectSelectedTerm = (state) => state.parent.selectedTerm;
 
-// ─── Finance Selectors ──────────────────────────────────────────────
+// Finance Selectors
 export const selectFees = (state) => state.parent.fees;
+/**
+ * Selects fee summary.
+ */
 export const selectFeeSummary = (state) => state.parent.feeSummary;
+/**
+ * Selects payments.
+ */
 export const selectPayments = (state) => state.parent.payments;
-export const selectFeeStructures = (state) => state.parent.feeStructures; // ✅ ADDED
+/**
+ * Selects fee structures.
+ */
+export const selectFeeStructures = (state) => state.parent.feeStructures; //  ADDED
 export const selectFeesByChild = (state, childId) => 
   state.parent.fees.filter(f => f.student === childId || f.student_id === childId);
 
-// ─── Notification Selectors ──────────────────────────────────────────
+// Notification Selectors
 export const selectNotifications = (state) => state.parent.notifications;
+/**
+ * Selects unread count.
+ */
 export const selectUnreadCount = (state) => state.parent.unreadCount;
 
-// ─── Events Selectors ──────────────────────────────────────────────
+// Events Selectors
 export const selectEvents = (state) => state.parent.events;
+/**
+ * Selects event participations.
+ */
 export const selectEventParticipations = (state) => state.parent.eventParticipations;
+/**
+ * Selects upcoming events.
+ */
 export const selectUpcomingEvents = (state) => {
   const events = state.parent.events || [];
   const now = new Date();
@@ -664,25 +785,46 @@ export const selectUpcomingEvents = (state) => {
   });
 };
 
-// ─── Transport Selectors ──────────────────────────────────────────────
+// Transport Selectors
 export const selectBusStudents = (state) => state.parent.busStudents;
+/**
+ * Selects transport attendance.
+ */
 export const selectTransportAttendance = (state) => state.parent.transportAttendance;
+/**
+ * Selects routes.
+ */
 export const selectRoutes = (state) => state.parent.routes;
 
-// ─── Chat Selectors ──────────────────────────────────────────────────
+// Chat Selectors
 export const selectChatSessions = (state) => state.parent.chatSessions;
+/**
+ * Selects chat messages.
+ */
 export const selectChatMessages = (state) => state.parent.chatMessages;
+/**
+ * Selects active session.
+ */
 export const selectActiveSession = (state) => state.parent.activeSession;
 
-// ─── Complaint Selectors ──────────────────────────────────────────────
+// Complaint Selectors
 export const selectComplaints = (state) => state.parent.complaints;
+/**
+ * Selects pending complaints.
+ */
 export const selectPendingComplaints = (state) => 
   state.parent.complaints.filter(c => c.status === "pending" || c.status === "Pending");
+/**
+ * Selects resolved complaints.
+ */
 export const selectResolvedComplaints = (state) => 
   state.parent.complaints.filter(c => c.status === "resolved" || c.status === "Resolved");
+/**
+ * Selects complaints by child.
+ */
 export const selectComplaintsByChild = (state, childId) => 
   state.parent.complaints.filter(c => c.student === childId || c.student_id === childId);
 
-// ─── Default Export ──────────────────────────────────────────────────────
+// Default Export
 
 export default parentSlice.reducer;

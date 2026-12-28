@@ -1,3 +1,7 @@
+/**
+ * Definitions and helpers for auth.schema.
+ */
+
 import { z } from "zod";
 
 const email = z.string().trim().min(1, "Email is required").email("Enter a valid email address");
@@ -32,6 +36,9 @@ const roleFields = {
   },
 };
 
+/**
+ * Loads register schema.
+ */
 export const getRegisterSchema = (role) =>
   z
     .object({ ...baseFields, ...roleFields[role] })

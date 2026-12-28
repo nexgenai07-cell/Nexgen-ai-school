@@ -1,4 +1,9 @@
-// src/modules/admin/pages/InventoryManagement.jsx
+/**
+ * Inventory management view.
+ *
+ * Data comes from: @/api/inventory.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import {
@@ -30,6 +35,10 @@ import {
 
 const INVENTORY_API = "/inventory/items/";
 
+/**
+ * Renders the inventory management component.
+ * Endpoint: PATCH url, DELETE url
+ */
 const InventoryManagement = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,6 +79,9 @@ const InventoryManagement = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
+  /**
+   * Loads items.
+   */
   const fetchItems = async () => {
     setLoading(true);
     setErrored(false);
@@ -100,6 +112,9 @@ const InventoryManagement = () => {
     }
   };
 
+  /**
+   * Helper that handles open add drawer.
+   */
   const openAddDrawer = () => {
     setDrawerMode("add");
     setEditingItem(null);
@@ -117,6 +132,9 @@ const InventoryManagement = () => {
     setDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles open edit drawer.
+   */
   const openEditDrawer = (item) => {
     setDrawerMode("edit");
     setEditingItem(item);
@@ -134,11 +152,18 @@ const InventoryManagement = () => {
     setDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles close drawer.
+   */
   const closeDrawer = () => {
     setDrawerOpen(false);
     setEditingItem(null);
   };
 
+  /**
+   * Event handler for save.
+   * Endpoint: PATCH url
+   */
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -174,6 +199,10 @@ const InventoryManagement = () => {
     }
   };
 
+  /**
+   * Event handler for delete.
+   * Endpoint: DELETE url
+   */
   const handleDelete = async () => {
     setSaving(true);
     try {
@@ -190,6 +219,9 @@ const InventoryManagement = () => {
     }
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterCategory("all");
@@ -266,10 +298,10 @@ const InventoryManagement = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <StatsCards stats={stats} />
 
-        {/* Filters */}
+        {/* Filters*/}
         <InventoryFilters
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -283,7 +315,7 @@ const InventoryManagement = () => {
           clearFilters={clearFilters}
         />
 
-        {/* Table */}
+        {/* Table*/}
         <InventoryTable
           pageItems={pageItems}
           currentPage={currentPage}
@@ -300,7 +332,7 @@ const InventoryManagement = () => {
         />
       </div>
 
-      {/* Inventory Drawer */}
+      {/* Inventory Drawer*/}
       <InventoryDrawer
         isOpen={drawerOpen}
         onClose={closeDrawer}
@@ -311,7 +343,7 @@ const InventoryManagement = () => {
         saving={saving}
       />
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}
@@ -324,7 +356,7 @@ const InventoryManagement = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : "bg-red-600"} text-white text-sm px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4" />}

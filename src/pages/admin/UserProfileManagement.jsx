@@ -1,4 +1,9 @@
-// src/modules/admin/pages/UserProfileManagement.jsx
+/**
+ * User profile management view.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import SchemaForm from "@/components/shared/forms/SchemaForm";
@@ -89,12 +94,15 @@ const STATUS_LABELS = {
   rejected: "Rejected",
 };
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const getInitials = (name) => {
   if (!name) return "U";
   return name.charAt(0).toUpperCase();
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -108,7 +116,7 @@ const formatDate = (dateString) => {
   }
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const UserProfileManagement = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [users, setUsers] = useState([]);
@@ -137,13 +145,13 @@ const UserProfileManagement = () => {
   });
   const pageSize = 10;
 
-  // ─── Toast ──────────────────────────────────────────────────────────
+  // ─── Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Users ──────────────────────────────────────────────────
+  // ─── Fetch Users
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setErrored(false);
@@ -168,14 +176,14 @@ const UserProfileManagement = () => {
     fetchUsers();
   }, [fetchUsers]);
 
-  // ─── Refresh Handler ──────────────────────────────────────────────
+  // ─── Refresh Handler
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
     fetchUsers();
     showToast("Users refreshed", "success");
   }, [fetchUsers, showToast]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = users.length;
     const students = users.filter(u => u.role === "student").length;
@@ -186,7 +194,7 @@ const UserProfileManagement = () => {
     return { total, students, teachers, parents, staff, pending };
   }, [users]);
 
-  // ─── Modal Handlers ──────────────────────────────────────────────
+  // ─── Modal Handlers
   const openAdd = useCallback(() => {
     setEditingUser(null);
     setFormData({
@@ -220,7 +228,7 @@ const UserProfileManagement = () => {
     setDetailModalOpen(true);
   }, []);
 
-  // ─── Submit Handler ──────────────────────────────────────────────
+  // ─── Submit Handler
   const handleSubmit = useCallback(async (values) => {
     const userData = { ...formData, ...values };
 
@@ -246,7 +254,7 @@ const UserProfileManagement = () => {
     }
   }, [formData, editingUser, showToast]);
 
-  // ─── Delete Handler ──────────────────────────────────────────────
+  // ─── Delete Handler
   const handleDelete = useCallback(async () => {
     if (!deletingUser) return;
     setSaving(true);
@@ -268,13 +276,13 @@ const UserProfileManagement = () => {
     setEditingUser(null);
   }, []);
 
-  // ─── Clear Search ──────────────────────────────────────────────
+  // ─── Clear Search
   const clearSearch = useCallback(() => {
     setSearchTerm("");
     setCurrentPage(1);
   }, []);
 
-  // ─── Filter Logic ──────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredUsers = useMemo(() => {
     let filtered = users;
     
@@ -299,7 +307,7 @@ const UserProfileManagement = () => {
     return filtered;
   }, [users, activeTab, debouncedSearchTerm]);
 
-  // ─── Pagination ────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filteredUsers.slice(startIndex, startIndex + pageSize);
@@ -311,7 +319,7 @@ const UserProfileManagement = () => {
     setCurrentPage(1);
   }, []);
 
-  // ─── Loading State ──────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -335,7 +343,7 @@ const UserProfileManagement = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -376,7 +384,7 @@ const UserProfileManagement = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Users</p>
@@ -401,7 +409,7 @@ const UserProfileManagement = () => {
         </div>
 
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
-          {/* Tabs */}
+          {/* Tabs*/}
           <div className="border-b border-gray-100 overflow-x-auto bg-gray-50/60">
             <div className="flex gap-0.5 p-1.5 min-w-max">
               {TABS.map((tab) => {
@@ -437,7 +445,7 @@ const UserProfileManagement = () => {
             </div>
           </div>
 
-          {/* Search Bar */}
+          {/* Search Bar*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
@@ -468,13 +476,13 @@ const UserProfileManagement = () => {
             </div>
           </div>
 
-          {/* Table / Mobile Cards */}
+          {/* Table / Mobile Cards*/}
           <div className="overflow-x-auto">
             {pageItems.length === 0 ? (
               <EmptyState icon={Users} title={hasActiveFilters ? "No users match your filters" : "No users found"} description={hasActiveFilters ? "Try adjusting your search or filters" : "Add a user to get started"} actionLabel="Add User" onAction={openAdd} />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((user) => {
@@ -535,7 +543,7 @@ const UserProfileManagement = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -637,7 +645,7 @@ const UserProfileManagement = () => {
         </Card>
       </div>
 
-      {/* User Form Modal */}
+      {/* User Form Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
           <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
@@ -700,7 +708,7 @@ const UserProfileManagement = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

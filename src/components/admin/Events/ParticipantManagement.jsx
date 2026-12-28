@@ -1,7 +1,11 @@
+/**
+ * Participant management view.
+ */
+
 import { Users, UserPlus } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-// --- Participant Management Component ----------------------------------
+// --- Participant Management Component
 const ParticipantManagement = ({ events, selectedEvent, setSelectedEvent, participants, onViewParticipants, onAddParticipant }) => {
   const eventParticipants = selectedEvent ? participants[selectedEvent.id] || [] : [];
   
