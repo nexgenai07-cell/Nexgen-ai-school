@@ -1,218 +1,110 @@
-/**
- * ============================================
- * EVENT TABLE COMPONENT
- * ============================================
- * 
- * Purpose: Display events in a responsive table
- * Used by: Admin - Event Management page
- * 
- * Features:
- * - Event name and venue display
- * - Date and time formatting
- * - Status badges (Scheduled, Upcoming, Completed)
- * - Action buttons (Edit, Delete, View Participants)
- * - Participant count display
- * - Pagination support
- * - Responsive table with mobile views
- * - Role-based color theming
- * 
- * Dependencies:
- * - Badge component for status
- * - ResponsiveTable for data display
- * - Pagination for navigation
- * - Helpers for formatting
- * - Lucide React icons
- * ============================================
- */
+import { EmptyState } from "@/components/shared/ListState";
+import { CheckCircle, Calendar, Users, Clock, Edit, Trash2, MapPin } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import Pagination from "@/components/admin/common/TablePagination";
+import { formatDate, getStatus } from "./utils";
 
-import { Edit, Trash2, Users, MapPin, Eye } from 'lucide-react';
-import Badge from '@/components/ui/Badge';
-import ResponsiveTable from "@/components/admin/ResponsiveTable";
-import Pagination from '@/components/ui/Pagination';
-
-/**
- * EventTable Component
- * 
- * @component
- * @param {Object} props
- * @param {Array} props.data - Event data
- * @param {number} props.currentPage - Current page number
- * @param {number} props.totalPages - Total pages
- * @param {number} props.totalItems - Total items
- * @param {number} props.itemsPerPage - Items per page
- * @param {Function} props.onPageChange - Called when page changes
- * @param {Function} props.onEdit - Called when Edit is clicked
- * @param {Function} props.onDelete - Called when Delete is clicked
- * @param {Function} props.onViewParticipants - Called when View Participants is clicked
- * @param {Function} props.getStatus - Function to get status from date
- * @param {Function} props.formatDate - Function to format date
- * @param {Function} props.getStatusColor - Function to get status color
- * @param {Function} props.getStatusIcon - Function to get status icon
- * @param {Function} props.getStatusLabel - Function to get status label
- * @param {boolean} props.loading - Loading state
- * @returns {JSX.Element} Rendered table with pagination
- * 
- * @example
- * <EventTable
- *   data={events}
- *   currentPage={currentPage}
- *   totalPages={totalPages}
- *   totalItems={totalItems}
- *   itemsPerPage={10}
- *   onPageChange={handlePageChange}
- *   onEdit={handleEdit}
- *   onDelete={handleDelete}
- *   onViewParticipants={handleViewParticipants}
- *   getStatus={getStatus}
- *   formatDate={formatDate}
- * />
- */
-export default function EventTable({
-  data,
-  currentPage,
-  totalPages,
-  totalItems,
-  itemsPerPage,
-  onPageChange,
-  onEdit,
-  onDelete,
-  onViewParticipants,
-  getStatus,
-  formatDate,
-  loading = false,
-}) {
-  // ─── Table Columns ────────────────────────────────────────────────────
-  const columns = [
-    {
-      key: 'event',
-      label: 'Event Details',
-      highlight: true,
-      mobile: { role: 'title' },
-      render: (row) => (
-        <div>
-          <p className="text-sm font-medium">{row.event_name}</p>
-          <p className="text-xs text-[var(--color-text-muted)]">{row.venue}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'venue',
-      label: 'Venue',
-      mobile: { role: 'detail', label: 'Venue' },
-      render: (row) => (
-        <div className="flex items-center gap-2">
-          <MapPin size={14} className="text-[var(--color-text-muted)]" />
-          <span className="text-sm text-[var(--color-text-secondary)]">{row.venue}</span>
-        </div>
-      ),
-    },
-    {
-      key: 'date',
-      label: 'Date & Time',
-      mobile: { role: 'detail', label: 'Date & Time' },
-      render: (row) => (
-        <div>
-          <span className="text-sm font-medium text-[var(--color-text-primary)]">{formatDate(row.event_date)}</span>
-          <span className="text-xs text-[var(--color-text-muted)] block">
-            {new Date(row.event_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      mobile: { role: 'badge' },
-      render: (row) => {
-        const status = getStatus(row.event_date);
-        const colorMap = {
-          Completed: 'bg-gray-100 text-gray-500',
-          Upcoming: 'bg-[var(--color-warning-bg)] text-[var(--color-warning)]',
-          Scheduled: 'bg-[var(--color-success-bg)] text-[var(--color-success)]',
-        };
-        return (
-          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${colorMap[status.label] || 'bg-gray-100 text-gray-500'}`}>
-            {status.label}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      mobile: { role: 'hidden' },
-      render: (row) => (
-        <div className="flex items-center gap-1">
-          {/* Edit */}
-          <button
-            onClick={() => onEdit(row)}
-            className="p-1.5 rounded-lg text-[var(--color-admin-primary)] bg-[var(--color-admin-light)] hover:bg-[var(--color-admin-light)] transition-colors"
-            title="Edit Event"
-          >
-            <Edit size={15} />
-          </button>
-          {/* Delete */}
-          <button
-            onClick={() => onDelete(row)}
-            className="p-1.5 rounded-lg text-[var(--color-danger)] bg-[var(--color-danger-bg)] hover:bg-[var(--color-danger-bg)] transition-colors"
-            title="Delete Event"
-          >
-            <Trash2 size={15} />
-          </button>
-          {/* View Participants */}
-          <button
-            onClick={() => onViewParticipants(row)}
-            className="p-1.5 rounded-lg text-[var(--color-teacher-primary)] bg-[var(--color-teacher-light)] hover:bg-[var(--color-teacher-light)] transition-colors"
-            title="Manage Participants"
-          >
-            <Users size={15} />
-          </button>
-        </div>
-      ),
-    },
-  ];
+// --- Event Table Component ---------------------------------------------
+const EventTable = ({ 
+  data, currentPage, totalPages, totalItems, onPageChange, 
+  onEdit, onDelete, onViewParticipants 
+}) => {
+  if (data.length === 0) {
+    return (
+      <EmptyState icon={Calendar} title="No events found" description="Create an event to get started" />
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-[0_1px_4px_rgba(0,0,0,0.06)] border border-gray-100 overflow-hidden">
-      {/* ─── Table ────────────────────────────────────────────────────── */}
-      <ResponsiveTable
-        columns={columns}
-        data={data}
-        animateRows={true}
-        keyField="id"
-        emptyMessage="No events found."
-        mobileActions={(row) => (
-          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
-            <button
-              onClick={() => onEdit(row)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[var(--color-admin-primary)] bg-[var(--color-admin-light)] rounded-lg flex-1 justify-center hover:bg-[var(--color-admin-light)] transition-colors"
-            >
-              <Edit size={14} /> Edit
-            </button>
-            <button
-              onClick={() => onDelete(row)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[var(--color-danger)] bg-[var(--color-danger-bg)] rounded-lg flex-1 justify-center hover:bg-[var(--color-danger-bg)] transition-colors"
-            >
-              <Trash2 size={14} /> Delete
-            </button>
-            <button
-              onClick={() => onViewParticipants(row)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[var(--color-teacher-primary)] bg-[var(--color-teacher-light)] rounded-lg flex-1 justify-center hover:bg-[var(--color-teacher-light)] transition-colors"
-            >
-              <Users size={14} /> View
-            </button>
-          </div>
-        )}
-      />
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[800px]">
+          <thead>
+            <tr className="bg-gray-50 border-b border-gray-200">
+              <th className="text-left px-4 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Event Details</th>
+              <th className="text-left px-4 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Venue</th>
+              <th className="text-left px-4 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Date & Time</th>
+              <th className="text-left px-4 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
+              <th className="text-left px-4 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Participants</th>
+              <th className="text-right px-4 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {data.map((event) => {
+              const status = getStatus(event.event_date);
+              const statusColor = status.color || "bg-gray-50 text-gray-700 border-gray-200";
+              
+              return (
+                <tr key={event.id} className="hover:bg-blue-50/30 transition-colors group">
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                        <Calendar className="w-4 h-4 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{event.name || event.event_name || "—"}</p>
+                        <p className="text-xs text-gray-500">{event.event_type || "General"}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                      <span className="text-sm text-gray-600 truncate max-w-[120px]">{event.location || event.venue || "—"}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-gray-800">{formatDate(event.event_date)}</span>
+                      <span className="text-xs text-gray-500">
+                        {event.event_date ? new Date(event.event_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : "—"}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <Badge className={`text-xs flex items-center gap-1.5 px-2.5 py-1 ${statusColor}`}>
+                      {status.label === "Upcoming" && <Clock className="w-3 h-3" />}
+                      {status.label === "Scheduled" && <Calendar className="w-3 h-3" />}
+                      {status.label === "Completed" && <CheckCircle className="w-3 h-3" />}
+                      {status.label}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-1.5 text-sm text-gray-600">
+                      <Users className="w-3.5 h-3.5 text-gray-400" />
+                      <span>{event.participant_count || event.participants?.length || 0}</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                      <button onClick={() => onViewParticipants(event)} className="p-2 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors" title="View Participants">
+                        <Users className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => onEdit(event)} className="p-2 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors" title="Edit Event">
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => onDelete(event)} className="p-2 rounded-lg hover:bg-red-50 text-red-600 transition-colors" title="Delete Event">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-      {/* ─── Pagination ────────────────────────────────────────────────── */}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
-        onPageChange={onPageChange}
+        startIndex={(currentPage - 1) * 10}
+        itemsShown={data.length}
         totalItems={totalItems}
-        itemsPerPage={itemsPerPage}
+        onPageChange={onPageChange}
       />
     </div>
   );
-}
+};
+
+export default EventTable;

@@ -1,10 +1,9 @@
+import { styleRef } from "@/utils/styleRef";
 import { useRef, useEffect } from 'react';
 import gsap from 'gsap';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 // Same palette as ChatArea / Sidebar / MessageBubble — keep in sync.
-const VIOLET = '#8b5cf6';
-const CYAN = '#22d3ee';
 
 export default function RobotGreeting() {
   const wrapRef = useRef(null);
@@ -61,29 +60,26 @@ export default function RobotGreeting() {
     >
       {/* Glow effect - hidden on very small screens */}
       <div
-        ref={glowRef}
-        className="absolute rounded-full pointer-events-none hidden xs:block"
-        style={{
-          width: glowSize.width,
-          height: glowSize.height,
-          background: `radial-gradient(circle, ${VIOLET}40 0%, ${CYAN}20 60%, transparent 75%)`,
-          filter: 'blur(10px)',
-        }}
+        
+        className="absolute rounded-full pointer-events-none hidden xs:block [background:radial-gradient(circle,_#8b5cf640_0%,_#22d3ee20_60%,_transparent_75%)]! [filter:blur(10px)]!"
+        ref={(element) => {
+styleRef({ width: glowSize.width, height: glowSize.height })(element);
+const forwarded = glowRef;
+if (typeof forwarded === "function") forwarded(element);
+else if (forwarded) forwarded.current = element;
+}}
       />
       
       {/* Robot animation container */}
       <div 
         className="relative"
-        style={{ 
-          width: containerSize.width, 
-          height: containerSize.height 
-        }}
+        ref={styleRef({ width: containerSize.width, height: containerSize.height })}
       >
         <DotLottieReact
           src="/animations/Live chatbot.lottie"
           loop
           autoplay
-          style={{ width: '100%', height: '100%' }}
+          className="w-full h-full"
         />
       </div>
     </div>

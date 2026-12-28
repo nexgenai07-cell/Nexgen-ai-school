@@ -4,38 +4,40 @@
  * ============================================
  */
 
+import { lazy } from "react";
 import { Route } from "react-router-dom";
 import RoleRoute from "./RolesRoutes.jsx";
 
+const ParentDashboard = lazy(() => import("@/pages/parent/ParentDashboard"));
+const Attendance = lazy(() => import("@/pages/parent/Attendance"));
+const Grades = lazy(() => import("@/pages/parent/Grades"));
+const BehaviorLogs = lazy(() => import("@/pages/parent/BehaviorLogs"));
+const ParentComplaint = lazy(() => import("@/pages/parent/ParentComplaint"));
+const ParentNotification = lazy(() => import("@/pages/parent/ParentNotification"));
+const FeesPayments = lazy(() => import("@/pages/parent/FeesPayments"));
+const Events = lazy(() => import("@/pages/parent/Events"));
+const ParentSettings = lazy(() => import("@/pages/parent/ParentSettings"));
+const ParentStudentDetails = lazy(() => import("@/pages/parent/ParentStudentDetails"));
+const ParentSecurity = lazy(() => import("@/pages/parent/ParentSecurity"));
+const ParentFinance = lazy(() => import("@/pages/parent/ParentFinance"));
+const ParentAnalytics = lazy(() => import("@/pages/parent/ParentAnalytics"));
+const ParentProfile = lazy(() => import("@/pages/parent/ParentProfile"));
+const ParentMessages = lazy(() => import("@/pages/parent/ParentMessages"));
+const ParentCalendar = lazy(() => import("@/pages/parent/ParentCalendar"));
+const ParentTransport = lazy(() => import("@/pages/parent/ParentTransport"));
+const ParentLibrary = lazy(() => import("@/pages/parent/ParentLibrary"));
+const ParentCanteen = lazy(() => import("@/pages/parent/ParentCanteen"));
+const ParentPTM = lazy(() => import("@/pages/parent/ParentPTM"));
+const ParentCertificates = lazy(() => import("@/pages/parent/ParentCertificates"));
+const ParentSubmissions = lazy(() => import("@/pages/parent/ParentSubmissions"));
+const ParentChat = lazy(() => import("@/pages/parent/ParentChat"));
+
 // ─── Parent Pages ──────────────────────────────────────────────────────
 // Core Pages
-import ParentDashboard from "@/modules/parent/pages/ParentDashboard.jsx";
-import Attendance from "@/modules/parent/pages/Attendance.jsx";
-import Grades from "@/modules/parent/pages/Grades.jsx";
-import BehaviorLogs from "@/modules/parent/pages/BehaviorLogs.jsx";
-import ParentComplaint from "@/modules/parent/pages/ParentComplaint.jsx";
-import ParentNotification from "@/modules/parent/pages/ParentNotification.jsx";
-import FeesPayments from "@/modules/parent/pages/FeesPayments.jsx";
-import Events from "@/modules/parent/pages/Events.jsx";
-import ParentSettings from "@/modules/parent/pages/ParentSettings.jsx";
 
 // Combined Pages (New)
-import ParentStudentDetails from "@/modules/parent/pages/ParentStudentDetails.jsx";
-import ParentSecurity from "@/modules/parent/pages/ParentSecurity.jsx";
-import ParentFinance from "@/modules/parent/pages/ParentFinance.jsx";
-import ParentAnalytics from "@/modules/parent/pages/ParentAnalytics.jsx";
 
 // Optional Pages
-import ParentProfile from "@/modules/parent/pages/ParentProfile.jsx";
-import ParentMessages from "@/modules/parent/pages/ParentMessages.jsx";
-import ParentCalendar from "@/modules/parent/pages/ParentCalendar.jsx";
-import ParentTransport from "@/modules/parent/pages/ParentTransport.jsx";
-import ParentLibrary from "@/modules/parent/pages/ParentLibrary.jsx";
-import ParentCanteen from "@/modules/parent/pages/ParentCanteen.jsx";
-import ParentPTM from "@/modules/parent/pages/ParentPTM.jsx";
-import ParentCertificates from "@/modules/parent/pages/ParentCertificates.jsx";
-import ParentSubmissions from "@/modules/parent/pages/ParentSubmissions.jsx";
-import ParentChat from "@/modules/parent/pages/ParentChat.jsx";
 
 const ParentRoutes = (
   <Route

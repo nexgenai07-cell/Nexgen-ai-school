@@ -1,6 +1,6 @@
 ﻿// src/hooks/data/useDashboardData.js
 import { useEffect, useState, useCallback } from "react";
-import api from "@/services/api";
+import * as usersEndpoints from "@/api/users.api";
 
 export const useDashboardData = () => {
   const [loading, setLoading] = useState(true);
@@ -34,11 +34,11 @@ export const useDashboardData = () => {
   });
   
   const [pendingApprovals, setPendingApprovals] = useState([]);
-  const [recentNotifications, setRecentNotifications] = useState([
+  const [recentNotifications] = useState([
     { id: 1, message: "Welcome to the Admin Dashboard", is_read: false, type: "approval", created_at: new Date().toISOString() },
     { id: 2, message: "System is ready", is_read: true, type: "fee", created_at: new Date().toISOString() },
   ]);
-  const [upcomingEvents, setUpcomingEvents] = useState([
+  const [upcomingEvents] = useState([
     { id: 1, event_name: "Parent-Teacher Meeting", event_date: new Date(Date.now() + 86400000 * 7).toISOString(), venue: "School Hall" },
   ]);
 
@@ -47,7 +47,6 @@ export const useDashboardData = () => {
     setError(null);
     
     try {
-      console.log("🔍 Fetching dashboard data from API...");
       
       // ✅ FIX: Try to fetch real data, but use fallback if it fails
       const [
@@ -57,11 +56,11 @@ export const useDashboardData = () => {
         staffRes,
         usersRes,
       ] = await Promise.allSettled([  // ✅ Use allSettled to not fail all
-        api.get("/users/students/"),
-        api.get("/users/teachers/"),
-        api.get("/users/parents/"),
-        api.get("/users/staff/"),
-        api.get("/users/users/"),
+        usersEndpoints.fetchStudents(),
+        usersEndpoints.fetchTeachers(),
+        usersEndpoints.fetchParents(),
+        usersEndpoints.fetchStaff(),
+        usersEndpoints.fetchUsers(),
       ]);
 
       // ✅ Extract data safely with fallbacks
@@ -84,11 +83,6 @@ export const useDashboardData = () => {
       // Get pending approvals
       const pending = allUsers.filter(user => user.status === "pending" || user.status === "Pending");
 
-      console.log("✅ Students:", students.length);
-      console.log("✅ Teachers:", teachers.length);
-      console.log("✅ Parents:", parents.length);
-      console.log("✅ Staff:", staff.length);
-      console.log("✅ Pending Approvals:", pending.length);
 
       // ✅ Update stats with real data if available, keep fallback for missing
       setStats({

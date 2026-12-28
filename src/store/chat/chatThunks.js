@@ -1,4 +1,3 @@
-import api from '@/services/api';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
   createSession,
@@ -8,7 +7,7 @@ import {
   fetchSessions,
   loadSessionMessages,
   deleteSession,
-} from '@/services/chatService';
+} from '@/api/chatMock.api';
 
 const getToken = (thunkAPI) => {
   const state = thunkAPI.getState();

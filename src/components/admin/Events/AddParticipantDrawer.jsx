@@ -1,168 +1,101 @@
-/**
- * ============================================
- * ADD PARTICIPANT DRAWER COMPONENT
- * ============================================
- * 
- * Purpose: Drawer for adding participants to an event
- * Used by: Admin - Event Management page
- * 
- * Features:
- * - Student selection from dropdown
- * - Role selection (Participant, Judge, Volunteer)
- * - Position selection (1st Place, 2nd Place, 3rd Place, Winner, Participant, Organizer)
- * - Event name display
- * - Admin role theming
- * - Loading state for add button
- * 
- * Dependencies:
- * - Drawer component for slide-out panel
- * - UI components (Button, Select)
- * ============================================
- */
-
+import FieldError from "@/components/shared/forms/FieldError";
+import { useZodValidation } from "@/hooks/useZodValidation";
+import { participantSchema } from "@/schemas/admin-forms.schema";
+import { X, RefreshCw, UserPlus } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
-import Drawer from "@/components/admin/Drawer";
 
-// ─── Position Options ──────────────────────────────────────────────────
-const POSITION_OPTIONS = [
-  { value: '1st Place', label: '1st Place' },
-  { value: '2nd Place', label: '2nd Place' },
-  { value: '3rd Place', label: '3rd Place' },
-  { value: 'Winner', label: 'Winner' },
-  { value: 'Participant', label: 'Participant' },
-  { value: 'Organizer', label: 'Organizer' },
-];
+// --- Add Participant Drawer --------------------------------------------
+const AddParticipantDrawer = ({ isOpen, onClose, event, students, formData, setFormData, onSave, loading }) => {
+  const { errors, validate } = useZodValidation(participantSchema, formData, isOpen);
 
-/**
- * AddParticipantDrawer Component
- * 
- * @component
- * @param {Object} props
- * @param {boolean} props.isOpen - Controls drawer visibility
- * @param {Function} props.onClose - Called when drawer closes
- * @param {Object} props.event - Event data object
- * @param {Array} props.students - List of students for dropdown
- * @param {Object} props.formData - Form data { student_id, role, position }
- * @param {Function} props.setFormData - Update form data
- * @param {Function} props.onSave - Called when Add is clicked
- * @param {boolean} props.loading - Loading state for add button
- * @returns {JSX.Element} Rendered drawer form
- * 
- * @example
- * <AddParticipantDrawer
- *   isOpen={isDrawerOpen}
- *   onClose={() => setIsDrawerOpen(false)}
- *   event={selectedEvent}
- *   students={students}
- *   formData={participantForm}
- *   setFormData={setParticipantForm}
- *   onSave={handleAddParticipant}
- *   loading={loading}
- * />
- */
-export default function AddParticipantDrawer({
-  isOpen,
-  onClose,
-  event,
-  students,
-  formData,
-  setFormData,
-  onSave,
-  loading,
-}) {
-  // ─── Return null if no event ──────────────────────────────────────────
-  if (!event) return null;
-
-  // ─── Student Options ──────────────────────────────────────────────────
-  const studentOptions = students.map(s => ({
-    value: s.id,
-    label: s.full_name,
-  }));
+  if (!isOpen || !event) return null;
 
   return (
-    <Drawer
-      open={isOpen}
-      onClose={onClose}
-      title={`Add Participant – ${event.event_name}`}
-      width="max-w-[350px]"
-      footer={
-        <div className="flex gap-3">
-          <button
-            className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-all"
-            onClick={onClose}
-          >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+          <h3 className="font-semibold text-gray-800 text-lg flex items-center gap-2">
+            <UserPlus className="w-5 h-5 text-blue-600" />
+            Add Participant - {event.name || event.event_name}
+          </h3>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+              Student <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={formData.student_id || ''}
+              onChange={(e) => setFormData({ ...formData, student_id: e.target.value })}
+              className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+            >
+              <option value="">Select a student...</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name || s.full_name || `Student ${s.id}`}
+                </option>
+              ))}
+            </select>
+<FieldError message={errors.student_id} />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+              Role <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={formData.role || 'Participant'}
+              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+              className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+            >
+              <option value="Participant">Participant</option>
+              <option value="Judge">Judge</option>
+              <option value="Volunteer">Volunteer</option>
+            </select>
+<FieldError message={errors.role} />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+              Position
+            </label>
+            <select
+              value={formData.position || ''}
+              onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+              className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+            >
+              <option value="">Select position...</option>
+              <option value="1st Place">1st Place</option>
+              <option value="2nd Place">2nd Place</option>
+              <option value="3rd Place">3rd Place</option>
+              <option value="Winner">Winner</option>
+              <option value="Participant">Participant</option>
+              <option value="Organizer">Organizer</option>
+            </select>
+<FieldError message={errors.position} />
+          </div>
+          <div className="bg-gray-50 p-3 rounded-lg">
+            <p className="text-xs text-gray-500">
+              <span className="font-medium">Event:</span> {event.name || event.event_name}
+            </p>
+          </div>
+        </div>
+
+        <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row justify-end gap-2 bg-gray-50/50 rounded-b-2xl">
+          <Button variant="outline" onClick={onClose} disabled={loading} className="w-full sm:w-auto">
             Cancel
-          </button>
-          <button
-            className="flex-1 px-4 py-2 text-sm font-medium text-white bg-[var(--color-admin-primary)] rounded-lg hover:bg-[var(--color-admin-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={onSave}
-            disabled={loading || !formData.student_id}
-          >
-            {loading ? 'Adding...' : 'Add'}
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-4">
-        {/* ─── Student Selection ────────────────────────────────────────── */}
-        <div>
-          <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
-            Student <span className="text-[var(--color-danger)]">*</span>
-          </label>
-          <Select
-            value={formData.student || ''}
-            onChange={(val) => setFormData({ ...formData, student: val })}
-            options={[
-              { value: '', label: 'Select a student...' },
-              ...studentOptions,
-            ]}
-            tone="admin"
-            size="md"
-            placeholder="Search student..."
-          />
-        </div>
-
-        {/* ─── Role Selection ────────────────────────────────────────────── */}
-        <div>
-          <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
-            Role <span className="text-[var(--color-danger)]">*</span>
-          </label>
-          <Select
-            value={formData.role}
-            onChange={(val) => setFormData({ ...formData, role: val })}
-            options={[
-              { value: 'Participant', label: 'Participant' },
-              { value: 'Judge', label: 'Judge' },
-              { value: 'Volunteer', label: 'Volunteer' },
-            ]}
-            tone="admin"
-            size="md"
-          />
-        </div>
-
-        {/* ─── Position Selection ────────────────────────────────────────── */}
-        <div>
-          <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
-            Position
-          </label>
-          <Select
-            value={formData.position || ''}
-            onChange={(val) => setFormData({ ...formData, position: val })}
-            options={POSITION_OPTIONS}
-            tone="admin"
-            size="md"
-            placeholder="Select position..."
-          />
-        </div>
-
-        {/* ─── Event Info ────────────────────────────────────────────────── */}
-        <div className="bg-[var(--color-surface-dim)] p-3 rounded-lg">
-          <p className="text-xs text-[var(--color-text-muted)]">
-            <span className="font-medium">Event:</span> {event.event_name}
-          </p>
+          </Button>
+          <Button variant="primary" onClick={() => validate() && onSave()} disabled={loading} className="w-full sm:w-auto flex items-center gap-2">
+            {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+            Add Participant
+          </Button>
         </div>
       </div>
-    </Drawer>
+    </div>
   );
-}
+};
+
+export default AddParticipantDrawer;

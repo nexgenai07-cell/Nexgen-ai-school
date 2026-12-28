@@ -1,12 +1,11 @@
+import { styleRef } from "@/utils/styleRef";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { useSelector } from "react-redux";
 
 // Palette
 const INDIGO = "#6366f1";
 const BLUE = "#3b82f6";
-const CYAN = "#06b6d4";
 const INK = "#0f172a";
-const MUTED = "#64748b";
 const BORDER = "rgba(15,23,42,0.08)";
 
 // Role → theme map (kept in sync with FloatingChatButton.jsx / Sidebar.jsx
@@ -29,11 +28,8 @@ function Avatar({ isUser, compact }) {
 
   return (
     <div
-      className={`flex-shrink-0 ${sizeClasses} rounded-full overflow-hidden border flex items-center justify-center`}
-      style={{
-        background: `linear-gradient(135deg, ${INDIGO}20, ${CYAN}20)`,
-        borderColor: BORDER,
-      }}
+      className={`flex-shrink-0 ${sizeClasses} rounded-full overflow-hidden border flex items-center justify-center [background:linear-gradient(135deg,_#6366f120,_#06b6d420)]! [border-color:rgba(15,23,42,0.08)]!`}
+      
     >
       <div className="w-full h-full">
         <DotLottieReact
@@ -44,7 +40,7 @@ function Avatar({ isUser, compact }) {
           }
           autoplay
           loop
-          style={{ width: "100%", height: "100%" }}
+          className="w-full h-full"
         />
       </div>
     </div>
@@ -86,8 +82,7 @@ export default function MessageBubble({ message, compact = false }) {
                 ? "rounded-br-md text-white"
                 : "rounded-bl-md text-slate-900"
             }`}
-            style={
-              isUser
+            ref={styleRef(isUser
                 ? {
                     background: `linear-gradient(135deg, ${theme.primary}, ${theme.hover})`,
                     borderColor: "transparent",
@@ -97,8 +92,7 @@ export default function MessageBubble({ message, compact = false }) {
                     background: "#ffffff",
                     borderColor: BORDER,
                     color: INK,
-                  }
-            }
+                  })}
           >
             {message.content}
           </div>
@@ -106,8 +100,8 @@ export default function MessageBubble({ message, compact = false }) {
           <div
             className={`mt-0.5 sm:mt-1 text-[9px] sm:text-[10px] ${
               isUser ? "text-right pr-0.5 sm:pr-1" : "pl-0.5 sm:pl-1"
-            }`}
-            style={{ color: MUTED }}
+            } text-[#64748b]!`}
+            
           >
             {isUser ? "You" : "ScholarAI"} •{" "}
             {new Date(message.created_at).toLocaleTimeString([], {

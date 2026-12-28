@@ -1,5 +1,4 @@
 // src/components/admin/Inventory/InventoryFilters.jsx
-import React from "react";
 import { Search, Filter, ChevronDown, X } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";

@@ -6,43 +6,37 @@
  * ============================================
  */
 
+import { lazy } from "react";
 import { Route } from "react-router-dom";
 import RoleRoute from "./RolesRoutes.jsx";
 
+const TeacherDashboard = lazy(() => import("@/pages/teacher/TeacherDashboard"));
+const TeacherAttendance = lazy(() => import("@/pages/teacher/TeacherAttendance"));
+const TeacherAssignments = lazy(() => import("@/pages/teacher/TeacherAssignments"));
+const TeacherGrades = lazy(() => import("@/pages/teacher/TeacherGrades"));
+const TeacherTimetable = lazy(() => import("@/pages/teacher/TeacherTimetable"));
+const TeacherStudents = lazy(() => import("@/pages/teacher/TeacherStudents"));
+const TeacherExams = lazy(() => import("@/pages/teacher/TeacherExams"));
+const TeacherBehaviorLogs = lazy(() => import("@/pages/teacher/TeacherBehaviorLogs"));
+const TeacherPTM = lazy(() => import("@/pages/teacher/TeacherPTM"));
+const TeacherComplaints = lazy(() => import("@/pages/teacher/TeacherComplaints"));
+const TeacherMessages = lazy(() => import("@/pages/teacher/TeacherMessages"));
+const TeacherNotifications = lazy(() => import("@/pages/teacher/TeacherNotifications"));
+const TeacherEvents = lazy(() => import("@/pages/teacher/TeacherEvents"));
+const TeacherProfile = lazy(() => import("@/pages/teacher/TeacherProfile"));
+const TeacherSettings = lazy(() => import("@/pages/teacher/TeacherSettings"));
+const TeacherSubmissions = lazy(() => import("@/pages/teacher/TeacherSubmissions"));
+const TeacherLeaves = lazy(() => import("@/pages/teacher/TeacherLeaves"));
+const TeacherPayroll = lazy(() => import("@/pages/teacher/TeacherPayroll"));
+const TeacherPredictions = lazy(() => import("@/pages/teacher/TeacherPredictions"));
+const TeacherRecommendations = lazy(() => import("@/pages/teacher/TeacherRecommendations"));
+
 // ─── Existing Teacher Pages ────────────────────────────────────────────
-import TeacherDashboard from "@/modules/teacher/pages/TeacherDashboard.jsx";
-import TeacherAttendance from "@/modules/teacher/pages/TeacherAttendance.jsx";
-import TeacherAssignments from "@/modules/teacher/pages/TeacherAssignments.jsx";
-import TeacherGrades from "@/modules/teacher/pages/TeacherGrades.jsx";
-import TeacherTimetable from "@/modules/teacher/pages/TeacherTimetable.jsx";
-import TeacherStudents from "@/modules/teacher/pages/TeacherStudents.jsx";
-import TeacherExams from "@/modules/teacher/pages/TeacherExams.jsx";
-import TeacherBehaviorLogs from "@/modules/teacher/pages/TeacherBehaviorLogs.jsx";
-import TeacherPTM from "@/modules/teacher/pages/TeacherPTM.jsx";
-import TeacherComplaints from "@/modules/teacher/pages/TeacherComplaints.jsx";
-import TeacherMessages from "@/modules/teacher/pages/TeacherMessages.jsx";
-import TeacherNotifications from "@/modules/teacher/pages/TeacherNotifications.jsx";
-import TeacherEvents from "@/modules/teacher/pages/TeacherEvents.jsx";
-import TeacherProfile from "@/modules/teacher/pages/TeacherProfile.jsx";
-import TeacherSettings from "@/modules/teacher/pages/TeacherSettings.jsx";
 
 // ─── New Teacher Pages ──────────────────────────────────────────────────
-import TeacherSubmissions from "@/modules/teacher/pages/TeacherSubmissions.jsx";
-import TeacherLeaves from "@/modules/teacher/pages/TeacherLeaves.jsx"; // ✅ Actual component
-import TeacherPayroll from "@/modules/teacher/pages/TeacherPayroll.jsx";     
-import TeacherPredictions from "@/modules/teacher/pages/TeacherPredictions.jsx"; 
-import TeacherRecommendations from "@/modules/teacher/pages/TeacherRecommendations.jsx"; 
 
 // ─── Placeholder Components for Missing Pages ──────────────────────────
 
-const PlaceholderPage = ({ title }) => (
-  <div className="flex items-center justify-center min-h-[60vh]">
-    <div className="text-center">
-      <h1 className="text-2xl font-bold text-gray-700">{title}</h1>
-      <p className="text-gray-500 mt-2">This page is under development</p>
-    </div>
-  </div>
-);
 
 // Placeholders for pages not yet created
 // ✅ REMOVED: const TeacherLeaves = () => <PlaceholderPage title="Leave Management" />;

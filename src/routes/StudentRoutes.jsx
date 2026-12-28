@@ -42,31 +42,33 @@
  * ============================================
  */
 
+import { lazy } from "react";
 import { Route } from "react-router-dom";
 import RoleRoute from "@/routes/RolesRoutes.jsx";
 
+const StudentDashboard = lazy(() => import("@/pages/student/StudentDashboard"));
+const Profile = lazy(() => import("@/pages/student/Profile"));
+const Attendance = lazy(() => import("@/pages/student/Attendance"));
+const Assignments = lazy(() => import("@/pages/student/Assignments"));
+const Submissions = lazy(() => import("@/pages/student/Submissions"));
+const Exams = lazy(() => import("@/pages/student/Exams"));
+const Events = lazy(() => import("@/pages/student/Events"));
+const FeesPayments = lazy(() => import("@/pages/student/FeesPayments"));
+const ReportCard = lazy(() => import("@/pages/student/ReportCard"));
+const Timetable = lazy(() => import("@/pages/student/Timetable"));
+const Transport = lazy(() => import("@/pages/student/Transport"));
+const Library = lazy(() => import("@/pages/student/Library"));
+const Canteen = lazy(() => import("@/pages/student/Canteen"));
+const StudentComplaint = lazy(() => import("@/pages/student/StudentComplaint"));
+const StudentNotification = lazy(() => import("@/pages/student/StudentNotification"));
+const StudentSettings = lazy(() => import("@/pages/student/StudentSettings"));
+const BehaviorLogs = lazy(() => import("@/pages/student/Security"));
+const Documents = lazy(() => import("@/pages/student/Documents"));
+const Analytics = lazy(() => import("@/pages/student/Analytics"));
+const Chat = lazy(() => import("@/pages/student/Chat"));
+
 // ─── Student Pages ──────────────────────────────────────────────────────
-import StudentDashboard from "@/modules/student/pages/StudentDashboard.jsx";
-import Profile from "@/modules/student/pages/Profile.jsx";
-import Attendance from "@/modules/student/pages/Attendance.jsx";
-import Assignments from "@/modules/student/pages/Assignments.jsx";
-import Submissions from "@/modules/student/pages/Submissions.jsx";
-import Exams from "@/modules/student/pages/Exams.jsx";
-import Events from "@/modules/student/pages/Events.jsx";
-import FeesPayments from "@/modules/student/pages/FeesPayments.jsx";
-import ReportCard from "@/modules/student/pages/ReportCard.jsx";
-import Timetable from "@/modules/student/pages/Timetable.jsx";
-import Transport from "@/modules/student/pages/Transport.jsx";
-import Library from "@/modules/student/pages/Library.jsx";
-import Canteen from "@/modules/student/pages/Canteen.jsx";
-import StudentComplaint from "@/modules/student/pages/StudentComplaint.jsx";
-import StudentNotification from "@/modules/student/pages/StudentNotification.jsx";
-import StudentSettings from "@/modules/student/pages/StudentSettings.jsx";
 // Import BehaviorLogs from Security.jsx (the component is exported as BehaviorLogs)
-import BehaviorLogs from "@/modules/student/pages/Security.jsx";
-import Documents from "@/modules/student/pages/Documents.jsx";
-import Analytics from "@/modules/student/pages/Analytics.jsx";
-import Chat from "@/modules/student/pages/Chat.jsx";
 
 // ─── Routes Configuration ──────────────────────────────────────────────
 

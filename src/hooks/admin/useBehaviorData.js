@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import api from "@/services/api";
+import * as attendanceEndpoints from "@/api/attendance.api";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -16,7 +16,7 @@ export function useBehaviorData() {
     setLoading(true);
     setError(null);
     try {
-      const response = await api.get("/attendance/behavior-logs/");
+      const response = await attendanceEndpoints.fetchBehaviorLogs();
       const data = response.data?.results || response.data || [];
       setLogs(data);
     } catch (err) {
