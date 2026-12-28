@@ -38,20 +38,22 @@
  */
 
 // ✅ CORRECT: No .jsx extension for package imports
+import { lazy } from "react";
 import {
   Routes,
   Route,
   Navigate,
 } from "react-router-dom";
 
-import DashboardLayout from "@/layouts/DashboardLayout.jsx";
+import DashboardLayout from "@/components/layouts/DashboardLayout";
 import ProtectedRoute from "./ProtectedRoutes.jsx";
-import AiWorkspacePage from "@/modules/chat/pages/AiWorkspacePage/AiWorkspacePage.jsx";
 import PublicRoutes from "./PublicRoutes.jsx";
 import AdminRoutesComponent from "./AdminRoutes.jsx";
 import TeacherRoutes from "./TeacherRoutes.jsx";
 import StudentRoutes from "./StudentRoutes.jsx";
 import ParentRoutes from "./ParentRoutes.jsx";
+
+const AiWorkspacePage = lazy(() => import("@/pages/chat/AiWorkspacePage/AiWorkspacePage"));
 
 /**
  * AppRoutes Component

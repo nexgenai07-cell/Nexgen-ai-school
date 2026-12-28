@@ -87,6 +87,7 @@
 
   --font-sans: "Inter", system-ui, sans-serif;
 
+  --breakpoint-xs: 30rem;
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -241,3 +242,80 @@ body {
    REMOVED: admin-dashboard-force-visible
    This was causing layout issues!
    ========================================== */
+/* Drawer */
+@keyframes slide-in-right {
+          from { transform: translateX(100%); }
+          to   { transform: translateX(0); }
+        }
+        .animate-slide-in-right {
+          animation: slide-in-right 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+
+/* PageHeader */
+@keyframes pageheader-in {
+          from { opacity: 0; transform: translateY(-6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-\[pageheader-in_0\.5s_ease-out\] { 
+            animation: none !important; 
+            opacity: 1 !important; 
+            transform: none !important; 
+          }
+        }
+
+/* Sidebar */
+.sidebar-scroll::-webkit-scrollbar {
+          width: 4px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.15);
+          border-radius: 999px;
+          transition: background 0.2s;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.3);
+        }
+        .sidebar-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+          scroll-behavior: smooth;
+        }
+
+/* AdminDashboard */
+@keyframes slideUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ping {
+          0% { transform: scale(1); opacity: 1; }
+          75%, 100% { transform: scale(2); opacity: 0; }
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+          animation: spin 1s linear infinite;
+        }
+
+/* EventManagement */
+@keyframes slide-in-right {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        .animate-slide-in-right { animation: slide-in-right 0.3s ease-out; }
+
+/* PendingApproval */
+@keyframes pending-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-pending-float {
+            animation: none !important;
+          }
+        }

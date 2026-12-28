@@ -36,7 +36,8 @@
  * ============================================
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import { styleRef } from "@/utils/styleRef";
+import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 
 /**
@@ -88,38 +89,6 @@ const CHECK_SIZE = {
  * @property {string} border - Border color
  * @property {string} ring - Focus ring color
  */
-const TONE_COLORS = {
-  brand: {
-    primary: 'var(--color-brand-primary)',
-    light: 'var(--color-brand-light)',
-    border: 'var(--color-brand-border)',
-    ring: 'var(--color-brand-primary)/20',
-  },
-  admin: {
-    primary: 'var(--color-admin-primary)',
-    light: 'var(--color-admin-light)',
-    border: 'var(--color-admin-border)',
-    ring: 'var(--color-admin-primary)/20',
-  },
-  teacher: {
-    primary: 'var(--color-teacher-primary)',
-    light: 'var(--color-teacher-light)',
-    border: 'var(--color-teacher-border)',
-    ring: 'var(--color-teacher-primary)/20',
-  },
-  student: {
-    primary: 'var(--color-student-primary)',
-    light: 'var(--color-student-light)',
-    border: 'var(--color-student-border)',
-    ring: 'var(--color-student-primary)/20',
-  },
-  parent: {
-    primary: 'var(--color-parent-primary)',
-    light: 'var(--color-parent-light)',
-    border: 'var(--color-parent-border)',
-    ring: 'var(--color-parent-primary)/20',
-  },
-};
 
 /**
  * ============================================
@@ -187,7 +156,6 @@ const Select = ({
   const buttonRef = useRef(null);
   const optionRefs = useRef([]);
 
-  const toneConfig = TONE_COLORS[tone] || TONE_COLORS.brand;
 
   // Find selected option label
   const selectedOption = options.find(opt => opt.value === value);
@@ -328,7 +296,7 @@ const Select = ({
 
       {/* ─── Select Button ──────────────────────────────────────────── */}
       <button
-        ref={buttonRef}
+        
         id={id || name}
         type="button"
         onClick={handleToggle}
@@ -344,8 +312,8 @@ const Select = ({
           }
           ${className}
         `}
-        style={{
-          border: `1px solid ${
+        ref={(element) => {
+styleRef({ border: `1px solid ${
             disabled
               ? 'var(--color-surface-muted)'
               : hasError
@@ -353,9 +321,11 @@ const Select = ({
                 : isOpen
                   ? `var(--color-${tone}-primary)`
                   : `var(--color-${tone}-border)`
-          }`,
-          boxShadow: isOpen ? `0 0 0 2px var(--color-${tone}-primary)` : 'none',
-        }}
+          }`, boxShadow: isOpen ? `0 0 0 2px var(--color-${tone}-primary)` : 'none' })(element);
+const forwarded = buttonRef;
+if (typeof forwarded === "function") forwarded(element);
+else if (forwarded) forwarded.current = element;
+}}
       >
         <span className={`truncate ${!selectedOption ? 'text-[var(--color-text-muted)]' : ''}`}>
           {displayLabel}

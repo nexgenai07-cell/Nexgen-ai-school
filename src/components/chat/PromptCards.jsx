@@ -1,8 +1,9 @@
+import { styleRef } from "@/utils/styleRef";
 import { useRef, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import gsap from 'gsap';
-import { sendMessage } from '@/store/chat/chatThunks';
-import promptSuggestions from '@/modules/chat/data/promptSuggestions.json'; // or inline
+import { sendMessage } from '@/store/aiChat/chatThunks';
+import promptSuggestions from '@/constants/promptSuggestions.json'; // or inline
 
 import {
   TrendingUp, Handshake, BarChart3, BookOpen, GraduationCap,
@@ -11,10 +12,6 @@ import {
   MessageCircleQuestion,
 } from 'lucide-react';
 
-const INK = '#0f172a';
-const MUTED = '#64748b';
-const SURFACE = '#ffffff';
-const BORDER = 'rgba(15, 23, 42, 0.07)';
 
 // Icon per bot type, used when a suggestion doesn't name its own.
 const botIconMap = {
@@ -143,19 +140,15 @@ export default function PromptCards() {
             title={prompt}
             className="group relative flex flex-col items-start gap-2 sm:gap-3 overflow-hidden rounded-2xl
                        border p-4 sm:p-5 text-left transition-transform duration-200 ease-out
-                       hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2"
-            style={{ 
-              background: SURFACE, 
-              borderColor: BORDER, 
-              '--tw-ring-color': accent.fg 
-            }}
+                       hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 bg-[#ffffff]! [border-color:rgba(15,_23,_42,_0.07)]!"
+            ref={styleRef({ "--tw-ring-color": accent.fg })}
           >
             <div
               className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl transition-transform
                          duration-200 group-hover:scale-105 shrink-0"
-              style={{ background: accent.bg }}
+              ref={styleRef({ background: accent.bg })}
             >
-              <Icon style={{ color: accent.fg }} size={17} className="sm:w-[19px] sm:h-[19px]" aria-hidden="true" />
+              <Icon ref={styleRef({ color: accent.fg })} size={17} className="sm:w-[19px] sm:h-[19px]" aria-hidden="true" />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -170,7 +163,7 @@ export default function PromptCards() {
             <span
               className="mt-1 inline-flex items-center gap-1 text-xs font-medium opacity-0
                          transition-opacity duration-200 group-hover:opacity-100"
-              style={{ color: accent.fg }}
+              ref={styleRef({ color: accent.fg })}
             >
               Ask
               <ArrowRight
@@ -184,7 +177,7 @@ export default function PromptCards() {
               className="pointer-events-none absolute bottom-0 left-0 h-[3px] w-full origin-left
                          scale-x-0 transition-transform duration-300 ease-out
                          group-hover:scale-x-100 group-focus-visible:scale-x-100"
-              style={{ background: accent.fg }}
+              ref={styleRef({ background: accent.fg })}
             />
           </button>
         ))}

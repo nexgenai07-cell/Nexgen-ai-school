@@ -1,5 +1,4 @@
 // src/components/ui/Input.jsx
-import React from "react";
 
 export const Input = ({
   label,
@@ -12,19 +11,20 @@ export const Input = ({
   className = "",
   leftIcon,
   rightIcon,
+  error,
   ...props
 }) => {
   return (
     <div className={`w-full ${className}`}>
       {label && (
-        <label className="block md:hidden text-sm md:text-base md:text-base font-medium text-gray-700 mb-1 px-4 sm:px-6 lg:px-8">
+        <label className="block text-sm md:text-base font-medium text-gray-700 mb-1">
           {label}
-          {required && <span className="text-red-500 ml-1 px-4 sm:px-6 lg:px-8">*</span>}
+          {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}
-      <div className="relative px-4 sm:px-6 lg:px-8">
+      <div className="relative">
         {leftIcon && (
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 px-4 sm:px-6 lg:px-8">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             {leftIcon}
           </div>
         )}
@@ -45,11 +45,16 @@ export const Input = ({
           {...props}
         />
         {rightIcon && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 px-4 sm:px-6 lg:px-8">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
             {rightIcon}
           </div>
         )}
       </div>
+      {error && (
+        <p role="alert" className="mt-1 px-4 text-xs text-red-600 sm:px-6 lg:px-8">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

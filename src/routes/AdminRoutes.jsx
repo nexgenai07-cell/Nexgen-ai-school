@@ -1,79 +1,37 @@
 // src/routes/AdminRoutes.jsx
 
 // ✅ CORRECT: No .jsx for package imports
+import { lazy } from "react";
 import { Route, Navigate } from "react-router-dom";
 import RoleRoute from "./RolesRoutes.jsx";
-import AiWorkspacePage from "@/modules/chat/pages/AiWorkspacePage/AiWorkspacePage.jsx";
 
 // Core Admin Pages
-import AdminDashboard from "@/modules/admin/pages/AdminDashboard.jsx";
-import Settings from "@/modules/admin/pages/Settings.jsx";
 
 // User Management
-import UserProfileManagement from "@/modules/admin/pages/UserProfileManagement.jsx";
-import Students from "@/modules/admin/pages/Students.jsx";
-import Teachers from "@/modules/admin/pages/Teachers.jsx";
-import Parents from "@/modules/admin/pages/Parents.jsx";
-import Staff from "@/modules/admin/pages/Staff.jsx";
-import PendingApprovals from "@/modules/admin/pages/PendingApprovals.jsx";
 
 // Academics
-import Classes from "@/modules/admin/pages/Classes.jsx";
-import Subjects from "@/modules/admin/pages/Subjects.jsx";
-import Sections from "@/modules/admin/pages/Sections.jsx";
-import Rooms from "@/modules/admin/pages/Rooms.jsx";
-import ClassSubjects from "@/modules/admin/pages/ClassSubjects.jsx";
-import Timetable from "@/modules/admin/pages/Timetable.jsx";
 
 // Assignments
-import Assignments from "@/modules/admin/pages/Assignments.jsx";
-import Submissions from "@/modules/admin/pages/Submissions.jsx";
 
 // Exams
-import Exams from "@/modules/admin/pages/Exams.jsx";
-import Results from "@/modules/admin/pages/Results.jsx";
 
 // Attendance
-import Attendance from "@/modules/admin/pages/Attendance.jsx";
-import BehaviorLogs from "@/modules/admin/pages/BehaviorLogs.jsx";
 
 // PTM
-import PTM from "@/modules/admin/pages/PTM.jsx";
 
 // Finance
-import FeeManagement from "@/modules/admin/pages/FeeManagement.jsx";
-import Payments from "@/modules/admin/pages/Payments.jsx";
-import Expenses from "@/modules/admin/pages/Expenses.jsx";
-import InventoryManagement from "@/modules/admin/pages/InventoryManagement.jsx";
 
 // HR
-import HR from "@/modules/admin/pages/HR.jsx";
 
 // Operations - Combined Pages
-import Transport from "@/modules/admin/pages/Transport.jsx";
-import Library from "@/modules/admin/pages/Library.jsx";
-import Canteen from "@/modules/admin/pages/Canteen.jsx";
-import Security from "@/modules/admin/pages/Security.jsx";
-import AccessLogs from "@/modules/admin/pages/AccessLogs.jsx";
-import Visitors from "@/modules/admin/pages/Visitors.jsx";
 
 // Communication
-import NotificationManagement from "@/modules/admin/pages/NotificationManagement.jsx";
-import Messages from "@/modules/admin/pages/Messages.jsx";
-import Announcements from "@/modules/admin/pages/Announcements.jsx";
-import EventManagement from "@/modules/admin/pages/EventManagement.jsx";
-import ComplaintManagement from "@/modules/admin/pages/ComplaintManagement.jsx";
 
 // Documents
-import Documents from "@/modules/admin/pages/Documents.jsx";
 
 // System
-import SystemLogs from "@/modules/admin/pages/SystemLogs.jsx";
 
 // Insights
-import Analytics from "@/modules/admin/pages/Analytics.jsx";
-import Predictions from "@/modules/admin/pages/Predictions.jsx";
-import Reports from "@/modules/admin/pages/Reports.jsx";
 
 // ─── Import icons for sidebar routes ──────────────────────────────────
 import {
@@ -100,11 +58,8 @@ import {
   Package,
   Building2,
   Bus,
-  MapPin,
-  User,
   Library as LibraryIcon,
   Utensils,
-  ShoppingCart,
   Shield,
   Bell,
   MessageSquare,
@@ -117,6 +72,50 @@ import {
   Handshake,
   FolderOpen,
 } from 'lucide-react';
+
+const AiWorkspacePage = lazy(() => import("@/pages/chat/AiWorkspacePage/AiWorkspacePage"));
+const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
+const Settings = lazy(() => import("@/pages/admin/Settings"));
+const UserProfileManagement = lazy(() => import("@/pages/admin/UserProfileManagement"));
+const Students = lazy(() => import("@/pages/admin/Students"));
+const Teachers = lazy(() => import("@/pages/admin/Teachers"));
+const Parents = lazy(() => import("@/pages/admin/Parents"));
+const Staff = lazy(() => import("@/pages/admin/Staff"));
+const PendingApprovals = lazy(() => import("@/pages/admin/PendingApprovals"));
+const Classes = lazy(() => import("@/pages/admin/Classes"));
+const Subjects = lazy(() => import("@/pages/admin/Subjects"));
+const Sections = lazy(() => import("@/pages/admin/Sections"));
+const Rooms = lazy(() => import("@/pages/admin/Rooms"));
+const ClassSubjects = lazy(() => import("@/pages/admin/ClassSubjects"));
+const Timetable = lazy(() => import("@/pages/admin/Timetable"));
+const Assignments = lazy(() => import("@/pages/admin/Assignments"));
+const Submissions = lazy(() => import("@/pages/admin/Submissions"));
+const Exams = lazy(() => import("@/pages/admin/Exams"));
+const Results = lazy(() => import("@/pages/admin/Results"));
+const Attendance = lazy(() => import("@/pages/admin/Attendance"));
+const BehaviorLogs = lazy(() => import("@/pages/admin/BehaviorLogs"));
+const PTM = lazy(() => import("@/pages/admin/PTM"));
+const FeeManagement = lazy(() => import("@/pages/admin/FeeManagement"));
+const Payments = lazy(() => import("@/pages/admin/Payments"));
+const Expenses = lazy(() => import("@/pages/admin/Expenses"));
+const InventoryManagement = lazy(() => import("@/pages/admin/InventoryManagement"));
+const HR = lazy(() => import("@/pages/admin/HR"));
+const Transport = lazy(() => import("@/pages/admin/Transport"));
+const Library = lazy(() => import("@/pages/admin/Library"));
+const Canteen = lazy(() => import("@/pages/admin/Canteen"));
+const Security = lazy(() => import("@/pages/admin/Security"));
+const AccessLogs = lazy(() => import("@/pages/admin/AccessLogs"));
+const Visitors = lazy(() => import("@/pages/admin/Visitors"));
+const NotificationManagement = lazy(() => import("@/pages/admin/NotificationManagement"));
+const Messages = lazy(() => import("@/pages/admin/Messages"));
+const Announcements = lazy(() => import("@/pages/admin/Announcements"));
+const EventManagement = lazy(() => import("@/pages/admin/EventManagement"));
+const ComplaintManagement = lazy(() => import("@/pages/admin/ComplaintManagement"));
+const Documents = lazy(() => import("@/pages/admin/Documents"));
+const SystemLogs = lazy(() => import("@/pages/admin/SystemLogs"));
+const Analytics = lazy(() => import("@/pages/admin/Analytics"));
+const Predictions = lazy(() => import("@/pages/admin/Predictions"));
+const Reports = lazy(() => import("@/pages/admin/Reports"));
 
 // ─── Sidebar Routes Configuration ──────────────────────────────────────
 export const adminRoutes = [

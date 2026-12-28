@@ -91,7 +91,7 @@ export const formatDate = (dateString, locale = 'en-PK', options = {}) => {
     };
     
     return date.toLocaleDateString(locale, { ...defaultOptions, ...options });
-  } catch (error) {
+  } catch {
     return "N/A";
   }
 };

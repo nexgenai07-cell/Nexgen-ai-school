@@ -1,5 +1,4 @@
 // src/components/ui/Card.jsx
-import React from "react";
 
 const Card = ({
   tone = "brand",
@@ -29,7 +28,7 @@ const Card = ({
 
   const containerClasses = `
     bg-white rounded-xl border border-gray-100 
-    overflow-hidden md:block md:hidden relative
+    overflow-hidden relative
     ${hover ? 'transition-all duration-300 hover:shadow-lg hover:-translate-y-1' : ''}
     ${onClick ? 'cursor-pointer' : ''}
     ${className}
@@ -48,7 +47,7 @@ const Card = ({
       {...props}
     >
       {(title || subtitle || icon) && (
-        <div className="flex flex-col md:flex-row items-start gap-4 sm:gap-5 sm:p-4 sm:p-6 sm:gap-5 sm:p-4 sm:p-6 sm:p-4 sm:p-6 px-6 pt-6 pb-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row items-start gap-4 sm:gap-5 sm:p-4 sm:p-6 sm:gap-5 sm:p-4 sm:p-6 sm:p-4 sm:p-6 px-6 pt-6 pb-4">
           {icon && (
             <div className={`
               flex-shrink-0 w-10 h-10 rounded-xl flex flex-col md:flex-row items-center justify-center
@@ -59,16 +58,16 @@ const Card = ({
               {icon}
             </div>
           )}
-          <div className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8">
-            {title && <h3 className="text-sm md:text-base md:text-base font-semibold text-gray-800 px-4 sm:px-6 lg:px-8">{title}</h3>}
-            {subtitle && <p className="text-xs text-gray-500 mt-0.5 px-4 sm:px-6 lg:px-8">{subtitle}</p>}
+          <div className="flex-1 min-w-0">
+            {title && <h3 className="text-sm md:text-base md:text-base font-semibold text-gray-800">{title}</h3>}
+            {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
           </div>
         </div>
       )}
-      <div className="px-6 pb-4 px-4 sm:px-6 lg:px-8">{children}</div>
+      <div className="px-6 pb-4">{children}</div>
       {footer && (
-        <div className="px-6 py-3 bg-gray-50 border-t border-gray-100 px-4 sm:px-6 lg:px-8">
-          {typeof footer === 'string' ? <span className="text-xs text-gray-500 px-4 sm:px-6 lg:px-8">{footer}</span> : footer}
+        <div className="px-6 py-3 bg-gray-50 border-t border-gray-100">
+          {typeof footer === 'string' ? <span className="text-xs text-gray-500">{footer}</span> : footer}
         </div>
       )}
     </div>

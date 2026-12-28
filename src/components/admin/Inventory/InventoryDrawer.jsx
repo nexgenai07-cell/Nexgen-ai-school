@@ -1,6 +1,9 @@
 // src/components/admin/Inventory/InventoryDrawer.jsx
+import FieldError from "@/components/shared/forms/FieldError";
+import { useZodValidation } from "@/hooks/useZodValidation";
+import { inventorySchema } from "@/schemas/admin-forms.schema";
 import Button from '@/components/ui/Button';
-import Drawer from '@/components/admin/Drawer';
+import Drawer from '@/components/admin/common/Drawer';
 
 export default function InventoryDrawer({
   isOpen,
@@ -11,6 +14,8 @@ export default function InventoryDrawer({
   onSave,
   loading,
 }) {
+  const { errors, validate } = useZodValidation(inventorySchema, formData, isOpen);
+
   return (
     <Drawer
       open={isOpen}
@@ -22,7 +27,7 @@ export default function InventoryDrawer({
           <Button variant="outline" tone="admin" fullWidth onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" tone="admin" fullWidth onClick={onSave} disabled={loading}>
+          <Button variant="primary" tone="admin" fullWidth onClick={() => validate() && onSave()} disabled={loading}>
             {mode === 'add' ? 'Add' : 'Save'}
           </Button>
         </div>
@@ -40,6 +45,7 @@ export default function InventoryDrawer({
             placeholder="e.g., MacBook Air M2"
             className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-primary focus:border-transparent text-sm"
           />
+<FieldError message={errors.item_name} />
         </div>
 
         <div>
@@ -53,6 +59,7 @@ export default function InventoryDrawer({
             placeholder="e.g., Electronics, Furniture, Stationery, Sports, Other"
             className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-primary focus:border-transparent text-sm"
           />
+<FieldError message={errors.category} />
         </div>
 
         <div>
@@ -67,6 +74,7 @@ export default function InventoryDrawer({
             min="0"
             className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-primary focus:border-transparent text-sm"
           />
+<FieldError message={errors.total_quantity} />
         </div>
 
         <div>
@@ -80,6 +88,7 @@ export default function InventoryDrawer({
             placeholder="e.g., IT Lab, Room 101"
             className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-primary focus:border-transparent text-sm"
           />
+<FieldError message={errors.assigned_to_room} />
         </div>
       </div>
     </Drawer>

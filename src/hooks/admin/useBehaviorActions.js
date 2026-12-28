@@ -1,5 +1,5 @@
 import { useState } from "react";
-import api from "@/services/api";
+import * as attendanceEndpoints from "@/api/attendance.api";
 
 export function useBehaviorActions({ refetch, showToast }) {
   const [selectedLog, setSelectedLog] = useState(null);
@@ -11,7 +11,7 @@ export function useBehaviorActions({ refetch, showToast }) {
     setLoadingDetail(true);
     try {
       // Fetch the full detail from API
-      const response = await api.get(`/attendance/behavior-logs/${log.id}`);
+      const response = await attendanceEndpoints.fetchBehaviorLogsById(log.id);
       const detail = response.data;
       setSelectedLog(detail);
       setIsDrawerOpen(true);
