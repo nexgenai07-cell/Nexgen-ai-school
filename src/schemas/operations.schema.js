@@ -1,7 +1,17 @@
+/**
+ * Definitions and helpers for operations.schema.
+ */
+
 import { z } from "zod";
 
+/**
+ * Helper that handles choose.
+ */
 const choose = (message) => z.coerce.string().min(1, message);
 
+/**
+ * Helper that handles text.
+ */
 const text = (label, max = 100) =>
   z.coerce
     .string()
@@ -9,18 +19,33 @@ const text = (label, max = 100) =>
     .min(1, `${label} is required`)
     .max(max, `${label} must be ${max} characters or fewer`);
 
+/**
+ * Helper that handles note.
+ */
 const note = (label) => z.coerce.string().max(500, `${label} must be 500 characters or fewer`).optional();
 
+/**
+ * Helper that handles is blank.
+ */
 const isBlank = (value) => value === undefined || value === null || value === "";
 
+/**
+ * Helper that handles positive.
+ */
 const positive = (label) =>
   z.coerce.string().refine((value) => Number(value) > 0, `${label} must be more than 0`);
 
+/**
+ * Helper that handles positive whole.
+ */
 const positiveWhole = (label) =>
   z.coerce
     .string()
     .refine((value) => /^\d+$/.test(value) && Number(value) > 0, `${label} must be a whole number above 0`);
 
+/**
+ * Helper that handles optional amount.
+ */
 const optionalAmount = (label) =>
   z
     .any()
@@ -92,6 +117,9 @@ export const feeSchema = z.object({
   due_date: text("Due date"),
 });
 
+/**
+ * Loads payment schema.
+ */
 export const getPaymentSchema = (balance) =>
   z.object({
     amount_paid: positive("Amount").refine(

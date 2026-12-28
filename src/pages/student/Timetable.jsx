@@ -1,26 +1,23 @@
-// src/modules/student/pages/Timetable.jsx
 
 /**
- * ============================================
  * STUDENT TIMETABLE - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: View weekly class schedule
- * 
+ *
  * API Endpoints:
  * - GET /api/academics/timetable/ - List timetable entries
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - class_name from timetable (read-only)
  * - section_name from timetable (read-only)
  * - subject_name from timetable (read-only)
  * - teacher_name from timetable (read-only)
  * - room_name from timetable (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
@@ -57,7 +54,7 @@ import StatCard from "@/components/shared/StatCard";
 import { fetchTimetable } from "@/store/student/studentThunks";
 import { selectStudentTimetable, selectStudentLoading, selectStudentError } from "@/store/student/studentSlice";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 const DAYS = ["All", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -86,11 +83,14 @@ const TIME_SLOTS = {
   evening: { label: "Evening", icon: Sunset, color: "text-purple-500", bg: "bg-purple-50" },
 };
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads subject name.
+ */
 const getSubjectName = (lecture) => {
   if (!lecture) return "N/A";
-  // ✅ 1. PRIORITY: Use subject_name from API (new field!)
+  //  1. PRIORITY: Use subject_name from API (new field!)
   if (lecture.subject_name && lecture.subject_name !== 'null') return lecture.subject_name;
   // 2. FALLBACK: Use subject object
   if (lecture.subject) {
@@ -101,9 +101,12 @@ const getSubjectName = (lecture) => {
   return "N/A";
 };
 
+/**
+ * Loads teacher name.
+ */
 const getTeacherName = (lecture) => {
   if (!lecture) return "N/A";
-  // ✅ 1. PRIORITY: Use teacher_name from API (new field!)
+  //  1. PRIORITY: Use teacher_name from API (new field!)
   if (lecture.teacher_name && lecture.teacher_name !== 'null') return lecture.teacher_name;
   // 2. FALLBACK: Use teacher object
   if (lecture.teacher) {
@@ -114,9 +117,12 @@ const getTeacherName = (lecture) => {
   return "N/A";
 };
 
+/**
+ * Loads room name.
+ */
 const getRoomName = (lecture) => {
   if (!lecture) return "N/A";
-  // ✅ 1. PRIORITY: Use room_name from API (new field!)
+  //  1. PRIORITY: Use room_name from API (new field!)
   if (lecture.room_name && lecture.room_name !== 'null') return lecture.room_name;
   // 2. FALLBACK: Use room object
   if (lecture.room) {
@@ -127,9 +133,12 @@ const getRoomName = (lecture) => {
   return "N/A";
 };
 
+/**
+ * Loads class name.
+ */
 const getClassName = (lecture) => {
   if (!lecture) return "N/A";
-  // ✅ 1. PRIORITY: Use class_name from API (new field!)
+  //  1. PRIORITY: Use class_name from API (new field!)
   if (lecture.class_name && lecture.class_name !== 'null') return lecture.class_name;
   // 2. FALLBACK: Use class_obj object
   if (lecture.class_obj) {
@@ -140,9 +149,12 @@ const getClassName = (lecture) => {
   return "N/A";
 };
 
+/**
+ * Loads section name.
+ */
 const getSectionName = (lecture) => {
   if (!lecture) return "N/A";
-  // ✅ 1. PRIORITY: Use section_name from API (new field!)
+  //  1. PRIORITY: Use section_name from API (new field!)
   if (lecture.section_name && lecture.section_name !== 'null') return lecture.section_name;
   // 2. FALLBACK: Use section object
   if (lecture.section) {
@@ -153,8 +165,11 @@ const getSectionName = (lecture) => {
   return "N/A";
 };
 
-// ─── Get Day from API response ──────────────────────────────────────────
+// ─── Get Day from API response
 
+/**
+ * Loads day.
+ */
 const getDay = (lecture) => {
   if (!lecture) return "N/A";
   const dayMap = {
@@ -170,20 +185,29 @@ const getDay = (lecture) => {
   return dayMap[dayValue?.toLowerCase()] || dayValue;
 };
 
+/**
+ * Loads start time.
+ */
 const getStartTime = (lecture) => {
   if (!lecture) return "N/A";
   const time = lecture.start_time || lecture.start || "N/A";
   return time !== "N/A" ? time.slice(0, 5) : "N/A";
 };
 
+/**
+ * Loads end time.
+ */
 const getEndTime = (lecture) => {
   if (!lecture) return "N/A";
   const time = lecture.end_time || lecture.end || "N/A";
   return time !== "N/A" ? time.slice(0, 5) : "N/A";
 };
 
-// ─── Get Time Slot ──────────────────────────────────────────────────────
+// ─── Get Time Slot
 
+/**
+ * Loads time slot.
+ */
 const getTimeSlot = (time) => {
   if (!time || time === "N/A") return "morning";
   const hour = parseInt(time.split(':')[0]);
@@ -192,8 +216,11 @@ const getTimeSlot = (time) => {
   return "evening";
 };
 
-// ─── Get Class Color ──────────────────────────────────────────────────────
+// ─── Get Class Color
 
+/**
+ * Loads class color.
+ */
 const getClassColor = (subjectName) => {
   const colors = [
     { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", dot: "bg-blue-500", hover: "hover:border-blue-300", ring: "ring-blue-200" },
@@ -214,8 +241,11 @@ const getClassColor = (subjectName) => {
   return colors[Math.abs(hash) % colors.length];
 };
 
-// ─── Toast ─────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -243,8 +273,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Time Slot Badge ──────────────────────────────────────────────────
+// ─── Time Slot Badge
 
+/**
+ * Renders the time slot badge component.
+ */
 function TimeSlotBadge({ time }) {
   const slot = getTimeSlot(time);
   const config = TIME_SLOTS[slot];
@@ -258,8 +291,12 @@ function TimeSlotBadge({ time }) {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the timetable component.
+ * Dispatches: fetchTimetable.
+ */
 function Timetable() {
   const dispatch = useDispatch();
   const timetable = useSelector(selectStudentTimetable);
@@ -275,18 +312,18 @@ function Timetable() {
   const [toast, setToast] = useState(null);
   const [expandedClass, setExpandedClass] = useState(null);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────
+  // ─── Fetch Data
   useEffect(() => {
     dispatch(fetchTimetable());
   }, [dispatch, retryCount]);
 
-  // ─── Debug new API fields ──────────────────────────────────────
+  // ─── Debug API fields
   useEffect(() => {
     if (timetable && timetable.length > 0) {
     }
   }, [timetable]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading || !timetable?.length) return;
 
@@ -313,7 +350,7 @@ function Timetable() {
     return () => ctx.revert();
   }, [loading, timetable]);
 
-  // ─── Filtered Timetable ──────────────────────────────────────────────
+  // ─── Filtered Timetable
 
   const filteredTimetable = useMemo(() => {
     if (!timetable || !Array.isArray(timetable)) return [];
@@ -347,7 +384,7 @@ function Timetable() {
     return filtered;
   }, [timetable, selectedDay, debouncedSearchTerm]);
 
-  // ─── Statistics ──────────────────────────────────────────────────────
+  // ─── Statistics
 
   const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const todaysClasses = timetable?.filter((lecture) => getDay(lecture) === today) || [];
@@ -364,7 +401,7 @@ function Timetable() {
     timetable?.map((lecture) => getRoomName(lecture))
   ).size;
 
-  // ─── Loading State ─────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading) {
     return (
@@ -372,7 +409,7 @@ function Timetable() {
     );
   }
 
-  // ─── Error State ─────────────────────────────────────────────────────
+  // ─── Error State
 
   if (error) {
     return (
@@ -400,7 +437,7 @@ function Timetable() {
     );
   }
 
-  // ─── No Data State ─────────────────────────────────────────────────────
+  // ─── No Data State
 
   if (!timetable || timetable.length === 0) {
     return (
@@ -416,7 +453,7 @@ function Timetable() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Class Timetable"
           subtitle="View your weekly class schedule, subjects, and upcoming lectures"
@@ -438,7 +475,7 @@ function Timetable() {
           }
         />
 
-        {/* ─── Statistics Cards ────────────────────────────────────────── */}
+        {/* ─── Statistics Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="stat-card-animate">
             <StatCard
@@ -474,7 +511,7 @@ function Timetable() {
           </div>
         </div>
 
-        {/* ─── Today's Classes Highlight ────────────────────────────── */}
+        {/* ─── Today's Classes Highlight*/}
         {todaysClasses.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -520,7 +557,7 @@ function Timetable() {
           </motion.div>
         )}
 
-        {/* ─── Filters ────────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -566,7 +603,7 @@ function Timetable() {
             </button>
           </div>
 
-          {/* Day Filter Chips */}
+          {/* Day Filter Chips*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -608,7 +645,7 @@ function Timetable() {
           </AnimatePresence>
         </motion.div>
 
-        {/* ─── Schedule Content ────────────────────────────────────────── */}
+        {/* ─── Schedule Content*/}
         <div className="space-y-3">
           {filteredTimetable.length === 0 ? (
             <EmptyState icon={Calendar} title="No Classes Found" description={selectedDay !== "All" 
@@ -642,7 +679,7 @@ function Timetable() {
                     onClick={() => setExpandedClass(isExpanded ? null : lecture?.id)}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      {/* Left: Subject Info */}
+                      {/* Left: Subject Info*/}
                       <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
                         <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl ${color.bg} ${color.text} shadow-sm border ${color.border}`}>
                           <BookOpen size={18} className="sm:h-5 sm:w-5" />
@@ -680,7 +717,7 @@ function Timetable() {
                         </div>
                       </div>
 
-                      {/* Right: Teacher & Expand */}
+                      {/* Right: Teacher & Expand*/}
                       <div className="flex items-center gap-2 ml-13 sm:ml-0">
                         {teacherName !== "N/A" && (
                           <div className={`flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg ${color.bg} border ${color.border}`}>
@@ -696,7 +733,7 @@ function Timetable() {
                       </div>
                     </div>
 
-                    {/* Expanded Details */}
+                    {/* Expanded Details*/}
                     <AnimatePresence>
                       {isExpanded && (
                         <motion.div
@@ -748,7 +785,7 @@ function Timetable() {
           )}
         </div>
 
-        {/* ─── Footer Stats ────────────────────────────────────────────── */}
+        {/* ─── Footer Stats*/}
         {filteredTimetable.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 border-t border-gray-200 pt-4">
             <span>

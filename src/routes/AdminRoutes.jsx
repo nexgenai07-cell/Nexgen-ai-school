@@ -1,6 +1,9 @@
-// src/routes/AdminRoutes.jsx
+/**
+ * Admin routes view.
+ */
 
-// ✅ CORRECT: No .jsx for package imports
+
+//  CORRECT: No .jsx for package imports
 import { lazy } from "react";
 import { Route, Navigate } from "react-router-dom";
 import RoleRoute from "./RolesRoutes.jsx";
@@ -33,7 +36,7 @@ import RoleRoute from "./RolesRoutes.jsx";
 
 // Insights
 
-// ─── Import icons for sidebar routes ──────────────────────────────────
+// ─── Import icons for sidebar routes
 import {
   LayoutDashboard,
   Users,
@@ -117,7 +120,7 @@ const Analytics = lazy(() => import("@/pages/admin/Analytics"));
 const Predictions = lazy(() => import("@/pages/admin/Predictions"));
 const Reports = lazy(() => import("@/pages/admin/Reports"));
 
-// ─── Sidebar Routes Configuration ──────────────────────────────────────
+// ─── Sidebar Routes Configuration
 export const adminRoutes = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
   { label: "Users", icon: Users, path: "/admin/users" },
@@ -163,7 +166,7 @@ export const adminRoutes = [
   { label: "Settings", icon: SettingsIcon, path: "/admin/settings" },
 ];
 
-// ─── React Router Routes ──────────────────────────────────────────────
+// ─── React Router Routes
 const AdminRoutesComponent = (
   <Route path="/admin" element={<RoleRoute allowedRoles={["admin"]} />}>
     <Route path="ai-chat" element={<AiWorkspacePage />} />

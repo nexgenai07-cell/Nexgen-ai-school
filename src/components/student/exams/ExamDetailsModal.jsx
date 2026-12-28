@@ -1,11 +1,18 @@
+/**
+ * Exam details modal view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Calendar, Award, Printer, Clock as ClockIcon, X, Hash } from "lucide-react";
 import { getSubjectName, getClassName, getTeacherName, getStudentName, getExamName, getExamStatus, getPerformanceIcon } from "./utils";
 
-// ─── Exam Details Modal ─────────────────────────────────────────────
+// ─── Exam Details Modal
 
+/**
+ * Renders the exam details modal component.
+ */
 const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
   const status = getExamStatus(exam);
   const StatusIcon = status.icon;
@@ -21,6 +28,9 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
   const gpa = hasResult ? result.gpa : null;
   const PerformanceIcon = getPerformanceIcon(percentage);
 
+  /**
+   * Helper that handles format date full.
+   */
   const formatDateFull = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -37,6 +47,9 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
     }
   };
 
+  /**
+   * Loads exam type color.
+   */
   const getExamTypeColor = (type) => {
     const types = {
       term: "bg-purple-100 text-purple-700 border-purple-200",
@@ -50,6 +63,9 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
   };
 
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -79,7 +95,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
         className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className={`sticky top-0 bg-gradient-to-r ${status.gradient} px-6 py-5 text-white rounded-t-2xl`}>
           <div className="flex items-start justify-between">
             <div className="min-w-0 pr-3">
@@ -121,9 +137,9 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="p-6 space-y-5">
-          {/* Exam Info */}
+          {/* Exam Info*/}
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-gray-50 rounded-lg p-3 text-center">
               <p className="text-[10px] text-gray-500 uppercase tracking-wider">Subject</p>
@@ -153,7 +169,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
             )}
           </div>
 
-          {/* Description */}
+          {/* Description*/}
           {exam.description && (
             <div className="bg-gray-50 rounded-lg p-3">
               <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-1">Description</p>
@@ -161,7 +177,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
             </div>
           )}
 
-          {/* Results Section */}
+          {/* Results Section*/}
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Award size={16} className="text-gray-400" />
@@ -175,7 +191,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
 
             {hasResult ? (
               <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 rounded-xl p-5 space-y-4">
-                {/* Marks */}
+                {/* Marks*/}
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-500">Marks Obtained</span>
                   <span className="text-xl font-bold text-gray-900">
@@ -184,7 +200,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
                   </span>
                 </div>
 
-                {/* Percentage */}
+                {/* Percentage*/}
                 {percentage !== null && (
                   <>
                     <div className="flex items-center justify-between">
@@ -205,7 +221,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
                       </div>
                     </div>
 
-                    {/* Progress Bar */}
+                    {/* Progress Bar*/}
                     <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
                       <div
                         className={`h-2.5 rounded-full transition-all ${
@@ -217,7 +233,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
                       />
                     </div>
 
-                    {/* Grade & GPA */}
+                    {/* Grade & GPA*/}
                     <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                       <span className="text-sm text-gray-500">Grade</span>
                       <div className="text-right">
@@ -238,7 +254,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
                       </div>
                     </div>
 
-                    {/* Result ID */}
+                    {/* Result ID*/}
                     <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-400">
                       <span className="flex items-center gap-1">
                         <Hash size={12} />
@@ -262,7 +278,7 @@ const ExamDetailsModal = ({ exam, result, gradeScale, onClose, onPrint }) => {
           </div>
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="sticky bottom-0 flex justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
           {hasResult && (
             <button

@@ -1,7 +1,14 @@
+/**
+ * Status badge view.
+ */
+
 import { AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { STATUS_STYLES, STATUS_ICONS, STATUS_LABELS } from "./constants";
 
+/**
+ * Renders the status badge component.
+ */
 const StatusBadge = ({ status }) => {
   if (!status) return <Badge className="bg-gray-100 text-gray-700 text-xs">—</Badge>;
   return (

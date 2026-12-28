@@ -1,12 +1,20 @@
-﻿// src/hooks/data/useDashboardData.js
+/**
+ * Custom hook: use dashboard data.
+ *
+ * Data comes from: @/api/users.api
+ */
+
 import { useEffect, useState, useCallback } from "react";
 import * as usersEndpoints from "@/api/users.api";
 
+/**
+ * Custom hook for dashboard data.
+ */
 export const useDashboardData = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  // ✅ FIX: Initialize stats with fallback data IMMEDIATELY
+  //  Initialize stats with fallback data IMMEDIATELY
   const [stats, setStats] = useState({
     total_students: 2,
     total_teachers: 1,
@@ -48,14 +56,14 @@ export const useDashboardData = () => {
     
     try {
       
-      // ✅ FIX: Try to fetch real data, but use fallback if it fails
+      //  Try to fetch real data, but use fallback if it fails
       const [
         studentsRes,
         teachersRes,
         parentsRes,
         staffRes,
         usersRes,
-      ] = await Promise.allSettled([  // ✅ Use allSettled to not fail all
+      ] = await Promise.allSettled([  //  Use allSettled to not fail all
         usersEndpoints.fetchStudents(),
         usersEndpoints.fetchTeachers(),
         usersEndpoints.fetchParents(),
@@ -63,7 +71,7 @@ export const useDashboardData = () => {
         usersEndpoints.fetchUsers(),
       ]);
 
-      // ✅ Extract data safely with fallbacks
+      //  Extract data safely with fallbacks
       const students = studentsRes.status === 'fulfilled' 
         ? (studentsRes.value.data?.results || studentsRes.value.data || []) 
         : [];
@@ -84,7 +92,7 @@ export const useDashboardData = () => {
       const pending = allUsers.filter(user => user.status === "pending" || user.status === "Pending");
 
 
-      // ✅ Update stats with real data if available, keep fallback for missing
+      //  Update stats with real data if available, keep fallback for missing
       setStats({
         total_students: students.length > 0 ? students.length : 2,
         total_teachers: teachers.length > 0 ? teachers.length : 1,
@@ -115,7 +123,7 @@ export const useDashboardData = () => {
 
     } catch (err) {
       console.warn("⚠️ Failed to fetch dashboard data, using fallback:", err.message);
-      // ✅ Don't set error - keep fallback data
+      //  Don't set error - keep fallback data
       setError(null);
     } finally {
       setLoading(false);
@@ -129,7 +137,7 @@ export const useDashboardData = () => {
   return {
     loading,
     error,
-    stats,        // ✅ Always has data (fallback)
+    stats,        //  Always has data (fallback)
     pendingApprovals,
     recentNotifications,
     upcomingEvents,

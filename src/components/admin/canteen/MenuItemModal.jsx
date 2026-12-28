@@ -1,9 +1,13 @@
+/**
+ * Menu item modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { menuItemSchema } from "@/schemas/admin-forms.schema";
 import { Utensils, X, RefreshCw, Save } from "lucide-react";
 
-// --- Menu Item Modal ----------------------------------------------------
+// --- Menu Item Modal
 const MenuItemModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, categories }) => {
   const { errors, validate } = useZodValidation(menuItemSchema, formData, isOpen);
 

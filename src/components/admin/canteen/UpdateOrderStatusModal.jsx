@@ -1,7 +1,11 @@
+/**
+ * Update order status modal view.
+ */
+
 import { useState, useEffect } from "react";
 import { X, RefreshCw, CheckCircle } from "lucide-react";
 
-// --- Update Order Status Modal -----------------------------------------
+// --- Update Order Status Modal
 const UpdateOrderStatusModal = ({ isOpen, onClose, order, onUpdate, loading }) => {
   const [status, setStatus] = useState(order?.status || "placed");
   

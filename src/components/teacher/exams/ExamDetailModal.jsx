@@ -1,16 +1,23 @@
+/**
+ * Exam detail modal view.
+ */
+
 import { confirmDialog } from "@/utils/confirmDialog";
 import { motion } from "framer-motion";
 import { BookMarked, Plus, Edit, Trash2, X, FileQuestion, Users, Calendar, Award, ClipboardList } from "lucide-react";
 import { formatDate, getExamStatus, getStatusBadge } from "./utils";
 
-// ─── Exam Detail Modal ──────────────────────────────────────────────────
+// ─── Exam Detail Modal
 
+/**
+ * Renders the exam detail modal component.
+ */
 const ExamDetailModal = ({ isOpen, exam, onClose, onEdit, onDelete, onAddQuestion, loading }) => {
   if (!isOpen || !exam) return null;
 
   const examStatus = getExamStatus(exam);
   
-  // ✅ Use new API fields: class_name, subject_name, teacher_name
+  //  Use API fields: class_name, subject_name, teacher_name
   const className = exam.class_name || exam.class_obj?.name || "—";
   const subjectName = exam.subject_name || exam.subject?.name || "—";
   const teacherName = exam.teacher_name || exam.teacher?.name || null;

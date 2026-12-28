@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { CheckCircle, XCircle, Clock } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -15,6 +22,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format time.
+ */
 export const formatTime = (timeString) => {
   if (!timeString) return "—";
   try {
@@ -27,6 +37,9 @@ export const formatTime = (timeString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const statusMap = {
     scheduled: { label: "Scheduled", color: "bg-blue-100 text-blue-700 border-blue-200", icon: Clock },
@@ -45,6 +58,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads status color.
+ */
 export const getStatusColor = (status) => {
   const map = {
     scheduled: "border-l-blue-500",
@@ -56,6 +72,9 @@ export const getStatusColor = (status) => {
   return map[status] || "border-l-gray-500";
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -70,6 +89,9 @@ export const getRandomColor = (id) => {
   return colors[id % colors.length] || colors[0];
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return "S";
   const parts = name.split(" ");

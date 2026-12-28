@@ -1,10 +1,7 @@
-// src/modules/student/pages/ReportCard.jsx
 
 /**
- * ============================================
  * STUDENT REPORT CARD - COMPLETE
- * ============================================
- * 
+ *
  * Features:
  * - View all results with grade calculation
  * - Filter by exam type (All, Term, Annual, Midterm, Quiz, Test)
@@ -13,22 +10,22 @@
  * - Academic summary with overall grade
  * - Teacher's remarks
  * - Premium UI/UX with animations
- * 
+ *
  * API Endpoints:
  * - GET /api/exams/results/ - List results
  * - GET /api/exams/grade-scale/ - List grade scale
  * - GET /api/users/students/me/ - Get student profile
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from results (read-only)
  * - exam_name from results (read-only)
  * - subject_name from results (already exists)
  * - teacher_name from results (already exists)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 import { styleRef } from "@/utils/styleRef";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
 import { motion, AnimatePresence } from "framer-motion";
@@ -76,8 +73,11 @@ import {
 } from "@/store/student/studentThunks";
 import { selectStudentResults, selectStudentProfile, selectStudentLoading } from "@/store/student/studentSlice";
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads student name.
+ */
 const getStudentName = (result) => {
   if (!result) return null;
   if (result.student_name && result.student_name !== 'null') return result.student_name;
@@ -89,6 +89,9 @@ const getStudentName = (result) => {
   return null;
 };
 
+/**
+ * Loads exam name.
+ */
 const getExamName = (result) => {
   if (!result) return "General";
   if (result.exam_name && result.exam_name !== 'null') return result.exam_name;
@@ -100,6 +103,9 @@ const getExamName = (result) => {
   return "General";
 };
 
+/**
+ * Loads subject name.
+ */
 const getSubjectName = (result) => {
   if (!result) return "Subject";
   if (result.subject_name && result.subject_name !== 'null') return result.subject_name;
@@ -111,6 +117,9 @@ const getSubjectName = (result) => {
   return "Subject";
 };
 
+/**
+ * Loads teacher name.
+ */
 const getTeacherName = (result) => {
   if (!result) return null;
   if (result.teacher_name && result.teacher_name !== 'null') return result.teacher_name;
@@ -122,7 +131,7 @@ const getTeacherName = (result) => {
   return null;
 };
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 const GRADE_TIERS = [
   { min: 90, grade: "A+", colors: ["#8B5CF6", "#6D28D9"], bg: "bg-gradient-to-r from-purple-500 to-purple-700", text: "text-purple-500" },
@@ -133,11 +142,17 @@ const GRADE_TIERS = [
   { min: 0, grade: "F", colors: ["#FB7185", "#E11D48"], bg: "bg-gradient-to-r from-rose-500 to-rose-700", text: "text-rose-500" },
 ];
 
+/**
+ * Loads grade meta.
+ */
 const getGradeMeta = (percentage) =>
   GRADE_TIERS.find((tier) => Number(percentage) >= tier.min) || GRADE_TIERS[GRADE_TIERS.length - 1];
 
-// ─── Helper Components ─────────────────────────────────────────────────
+// ─── Helper Components
 
+/**
+ * Renders the grade badge component.
+ */
 const GradeBadge = ({ percentage, size = "sm" }) => {
   const meta = getGradeMeta(percentage);
   return (
@@ -153,6 +168,9 @@ const GradeBadge = ({ percentage, size = "sm" }) => {
   );
 };
 
+/**
+ * Renders the performance bar component.
+ */
 const PerformanceBar = ({ percentage, meta, showLabel = true }) => (
   <div className="flex items-center gap-3">
     <div className="flex-1 min-w-0">
@@ -174,6 +192,9 @@ const PerformanceBar = ({ percentage, meta, showLabel = true }) => (
   </div>
 );
 
+/**
+ * Renders the filter button component.
+ */
 const FilterButton = ({ label, active, onClick }) => (
   <button
     onClick={onClick}
@@ -187,6 +208,9 @@ const FilterButton = ({ label, active, onClick }) => (
   </button>
 );
 
+/**
+ * Renders the metric card component.
+ */
 const MetricCard = ({ label, value, footer, icon: Icon, colors, cardRef, index }) => {
   const gradientId = `metric-grad-${index}`;
   return (
@@ -233,8 +257,11 @@ else if (forwarded) forwarded.current = element;
   );
 };
 
-// ─── Premium Chart Component ──────────────────────────────────────────
+// ─── Premium Chart Component
 
+/**
+ * Renders the premium bar chart component.
+ */
 const PremiumBarChart = ({ data, examFilter }) => {
   const [isMounted, setIsMounted] = useState(false);
 
@@ -354,8 +381,11 @@ const PremiumBarChart = ({ data, examFilter }) => {
   );
 };
 
-// ─── Toast ──────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 const Toast = ({ message, type, onClose }) => {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -383,8 +413,12 @@ const Toast = ({ message, type, onClose }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the report card component.
+ * Dispatches: fetchResults, fetchGradeScale, fetchProfile.
+ */
 function ReportCard() {
   const dispatch = useDispatch();
   
@@ -397,11 +431,15 @@ function ReportCard() {
   const [toast, setToast] = useState(null);
   const rowRefs = useRef([]);
 
-  // ─── Load Data ──────────────────────────────────────────────────────
+  // ─── Load Data
   useEffect(() => {
     loadData();
   }, [dispatch]);
 
+  /**
+   * Helper that handles load data.
+   * Dispatches: fetchResults, fetchGradeScale, fetchProfile.
+   */
   const loadData = async () => {
     try {
       await Promise.all([
@@ -415,7 +453,7 @@ function ReportCard() {
     }
   };
 
-  // ─── Data Processing ──────────────────────────────────────────────────
+  // ─── Data Processing
 
   const filteredResults = useMemo(() => {
     if (!results) return [];
@@ -484,7 +522,7 @@ function ReportCard() {
 
   const studentName = getStudentName(results?.[0]) || profile?.user_name || profile?.name || "Student";
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   const containerRef = useRef(null);
   const headerRef = useRef(null);
@@ -529,7 +567,7 @@ function ReportCard() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Loading State ──────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !results?.length) {
     return (
@@ -537,7 +575,7 @@ function ReportCard() {
     );
   }
 
-  // ─── No Data State ──────────────────────────────────────────────────
+  // ─── No Data State
 
   if (!results || results.length === 0) {
     return (
@@ -545,7 +583,7 @@ function ReportCard() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50/50">
@@ -554,7 +592,7 @@ function ReportCard() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <div ref={headerRef}>
           <PageHeader
             title="Report Card"
@@ -572,7 +610,7 @@ function ReportCard() {
 
         <div className="mt-6" />
 
-        {/* ─── Filter Bar ────────────────────────────────────────────── */}
+        {/* ─── Filter Bar*/}
         <div ref={filterBarRef} className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="min-w-0">
@@ -625,7 +663,7 @@ function ReportCard() {
           </div>
         </div>
 
-        {/* ─── Metric Cards ────────────────────────────────────────────── */}
+        {/* ─── Metric Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <MetricCard
             cardRef={(el) => el && metricRefs.current.push(el)}
@@ -665,7 +703,7 @@ function ReportCard() {
           />
         </div>
 
-        {/* ─── Chart Section ────────────────────────────────────────────── */}
+        {/* ─── Chart Section*/}
         <div ref={chartCardRef} className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div className="flex items-center gap-4">
@@ -734,7 +772,7 @@ function ReportCard() {
           )}
         </div>
 
-        {/* ─── Results Table ────────────────────────────────────────────── */}
+        {/* ─── Results Table*/}
         <div ref={tableCardRef} className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div className="min-w-0">
@@ -815,7 +853,7 @@ function ReportCard() {
           )}
         </div>
 
-        {/* ─── Summary & Remarks ────────────────────────────────────────── */}
+        {/* ─── Summary & Remarks*/}
         <div ref={summaryRef} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
             <div className="flex items-center gap-3 mb-4">
@@ -888,7 +926,7 @@ function ReportCard() {
           </div>
         </div>
 
-        {/* ─── Footer ────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Report Card Module</p>
         </div>

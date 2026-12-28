@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT ANALYTICS PAGE
- * ============================================
- * 
+ *
  * Purpose: Analytics dashboard for parents
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Child performance analytics
  * - Attendance trends
@@ -13,17 +11,17 @@
  * - Behavioral insights
  * - Parent engagement metrics
  * - Recommendations
- * 
+ *
  * Dependencies:
  * - react for component
  * - react-redux for state management
  * - recharts for charts
  * - lucide-react for icons
- * 
+ *
  * Usage:
  * <Route path="/parent/analytics" element={<ParentAnalytics />} />
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState, LoadingState } from "@/components/shared/ListState";
@@ -61,6 +59,10 @@ import { selectSelectedChild } from "@/store/parent/parentSlice";
 
 const COLORS = ["#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899"];
 
+/**
+ * Renders the parent analytics component.
+ * Dispatches: fetchPredictions, fetchRecommendations, fetchStudentGoals, fetchStudentSkills, fetchParentEngagement.
+ */
 const ParentAnalytics = () => {
   const dispatch = useDispatch();
   const selectedChild = useSelector(selectSelectedChild);
@@ -76,7 +78,7 @@ const ParentAnalytics = () => {
     dispatch(fetchParentEngagement({ parent_id: selectedChild }));
   }, [dispatch, selectedChild]);
 
-  // ─── Computed Data ──────────────────────────────────────────────
+  // ─── Computed Data
 
   // Skill distribution data for pie chart
   const skillData = useMemo(() => {
@@ -127,7 +129,7 @@ const ParentAnalytics = () => {
         bgColor="bg-parent-light"
       />
 
-      {/* ─── Stats Overview ────────────────────────────────────────────── */}
+      {/* ─── Stats Overview*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <Card className="p-4 text-center">
           <div className="flex items-center justify-center gap-2 text-blue-600">
@@ -168,7 +170,7 @@ const ParentAnalytics = () => {
         </Card>
       </div>
 
-      {/* ─── Predictions ────────────────────────────────────────────────── */}
+      {/* ─── Predictions*/}
       {predictions.length > 0 && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -197,7 +199,7 @@ const ParentAnalytics = () => {
         </Card>
       )}
 
-      {/* ─── Recommendations ────────────────────────────────────────────── */}
+      {/* ─── Recommendations*/}
       {recommendations.length > 0 && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -225,7 +227,7 @@ const ParentAnalytics = () => {
         </Card>
       )}
 
-      {/* ─── Skills Chart ────────────────────────────────────────────────── */}
+      {/* ─── Skills Chart*/}
       {skillData.length > 0 && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -259,7 +261,7 @@ const ParentAnalytics = () => {
         </Card>
       )}
 
-      {/* ─── Goals Progress ──────────────────────────────────────────────── */}
+      {/* ─── Goals Progress*/}
       {goalData.length > 0 && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -295,7 +297,7 @@ const ParentAnalytics = () => {
         </Card>
       )}
 
-      {/* ─── Parent Engagement ────────────────────────────────────────────── */}
+      {/* ─── Parent Engagement*/}
       {parentEngagement && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -325,7 +327,7 @@ const ParentAnalytics = () => {
         </Card>
       )}
 
-      {/* ─── Empty State ──────────────────────────────────────────────────── */}
+      {/* ─── Empty State*/}
       {!loading &&
         predictions.length === 0 &&
         recommendations.length === 0 &&

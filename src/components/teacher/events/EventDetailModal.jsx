@@ -1,13 +1,20 @@
+/**
+ * Event detail modal view.
+ */
+
 import { motion } from "framer-motion";
 import { Calendar, MapPin, Users, Clock, CheckCircle, User, Plus, Loader2, X } from "lucide-react";
 import { formatDateTime, getTypeBadge, getStatusBadge, isUpcoming, getDaysRemaining } from "./utils";
 
-// ─── Event Detail Modal ────────────────────────────────────────────────
+// ─── Event Detail Modal
 
+/**
+ * Renders the event detail modal component.
+ */
 const EventDetailModal = ({ isOpen, event, onClose, onRegister, loading, isRegistered }) => {
   if (!isOpen || !event) return null;
 
-  // ✅ Use new API field: organizer_name (nullable)
+  //  Use API fields: organizer_name (nullable)
   const organizerName = event.organizer_name || event.organizer || null;
 
   return (

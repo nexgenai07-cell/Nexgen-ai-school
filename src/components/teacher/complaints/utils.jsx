@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { COMPLAINT_STATUS, COMPLAINT_TYPES } from "./constants";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -38,6 +51,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const config = COMPLAINT_STATUS[status] || COMPLAINT_STATUS.pending;
   const Icon = config.icon;
@@ -49,6 +65,9 @@ export const getStatusBadge = (status) => {
   );
 };
 
+/**
+ * Loads type badge.
+ */
 export const getTypeBadge = (type) => {
   const config = COMPLAINT_TYPES[type] || COMPLAINT_TYPES.other;
   return (

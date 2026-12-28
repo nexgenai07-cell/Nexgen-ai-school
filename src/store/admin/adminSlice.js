@@ -1,4 +1,7 @@
-// src/modules/admin/store/adminSlice.js
+/**
+ * Redux slice that holds the admin state and updates it as requests progress.
+ */
+
 import { createSlice } from "@reduxjs/toolkit";
 import * as thunks from "./adminThunks";
 
@@ -78,19 +81,45 @@ const adminSlice = createSlice({
   name: "admin",
   initialState,
   reducers: {
+    /**
+     * Sets selected tab.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setSelectedTab: (state, action) => {
       state.ui.selectedTab = action.payload;
     },
+    /**
+     * Sets drawer open.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setDrawerOpen: (state, action) => {
       state.ui.isDrawerOpen = action.payload;
     },
+    /**
+     * Sets selected item.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setSelectedItem: (state, action) => {
       state.ui.selectedItem = action.payload;
     },
+    /**
+     * Clears state.
+     */
     clearState: () => initialState,
   },
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
-    // ============= Behavior Logs =============
+    //  Behavior Logs
     builder
       .addCase(thunks.fetchBehaviorLogs.pending, (state) => {
         state.behaviorLogs.loading = true;
@@ -124,7 +153,7 @@ const adminSlice = createSlice({
         state.behaviorLogs.data.unshift(action.payload);
       });
 
-    // ============= Students =============
+    //  Students
     builder
       .addCase(thunks.fetchStudents.pending, (state) => {
         state.students.loading = true;
@@ -160,7 +189,7 @@ const adminSlice = createSlice({
         );
       });
 
-    // ============= Teachers =============
+    //  Teachers
     builder
       .addCase(thunks.fetchTeachers.pending, (state) => {
         state.teachers.loading = true;
@@ -196,7 +225,7 @@ const adminSlice = createSlice({
         );
       });
 
-    // ============= Fees =============
+    //  Fees
     builder
       .addCase(thunks.fetchFees.pending, (state) => {
         state.fees.loading = true;
@@ -230,7 +259,7 @@ const adminSlice = createSlice({
         }
       });
 
-    // ============= Complaints =============
+    //  Complaints
     builder
       .addCase(thunks.fetchComplaints.pending, (state) => {
         state.complaints.loading = true;
@@ -269,7 +298,7 @@ const adminSlice = createSlice({
         }
       });
 
-    // ============= Timetable =============
+    //  Timetable
     builder
       .addCase(thunks.fetchTimetable.pending, (state) => {
         state.timetable.loading = true;
@@ -300,7 +329,7 @@ const adminSlice = createSlice({
         );
       });
 
-    // ============= Events =============
+    //  Events
     builder
       .addCase(thunks.fetchEvents.pending, (state) => {
         state.events.loading = true;
@@ -331,7 +360,7 @@ const adminSlice = createSlice({
         );
       });
 
-    // ============= Users =============
+    //  Users
     builder
       .addCase(thunks.fetchUsers.pending, (state) => {
         state.users.loading = true;
@@ -375,7 +404,7 @@ const adminSlice = createSlice({
         }
       });
 
-    // ============= Dashboard =============
+    //  Dashboard
     builder
       .addCase(thunks.fetchDashboardStats.pending, (state) => {
         state.dashboardData.loading = true;

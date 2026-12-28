@@ -1,13 +1,23 @@
+/**
+ * Complaint details modal view.
+ */
+
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { MessageSquare, Clock, CheckCircle, XCircle, RefreshCw, Tag, Flag, X } from "lucide-react";
 import { getSenderName, getReceiverName } from "./utils";
 
-// ─── Complaint Details Modal ──────────────────────────────────────────
+// ─── Complaint Details Modal
 
+/**
+ * Renders the complaint details modal component.
+ */
 function ComplaintDetailsModal({ complaint, onClose, onStatusUpdate }) {
 
   useEffect(() => {
+    /**
+     * Event handler for key down.
+     */
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -23,6 +33,9 @@ function ComplaintDetailsModal({ complaint, onClose, onStatusUpdate }) {
 
   if (!complaint) return null;
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -38,6 +51,9 @@ function ComplaintDetailsModal({ complaint, onClose, onStatusUpdate }) {
     }
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       pending: { color: "bg-amber-100 text-amber-700", icon: Clock, label: "Pending" },
@@ -69,7 +85,7 @@ function ComplaintDetailsModal({ complaint, onClose, onStatusUpdate }) {
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="flex-shrink-0 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0 pr-3">
@@ -94,7 +110,7 @@ function ComplaintDetailsModal({ complaint, onClose, onStatusUpdate }) {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${statusConfig.color}`}>
@@ -172,7 +188,7 @@ function ComplaintDetailsModal({ complaint, onClose, onStatusUpdate }) {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex-shrink-0 flex justify-end gap-3 border-t border-gray-100 px-6 py-4 bg-gray-50/50">
           <button
             onClick={onClose}

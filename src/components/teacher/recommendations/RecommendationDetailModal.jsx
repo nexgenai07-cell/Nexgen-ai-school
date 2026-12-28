@@ -1,9 +1,16 @@
+/**
+ * Recommendation detail modal view.
+ */
+
 import { motion } from "framer-motion";
 import { Lightbulb, AlertCircle, CheckCircle, X, User, FileText, Play } from "lucide-react";
 import { formatDateTime, getPriorityFromType, getTypeLabel, getStatus, getPriorityBadge, getStatusBadge, getTypeBadge } from "./utils";
 
-// ─── Recommendation Detail Modal ──────────────────────────────────────
+// ─── Recommendation Detail Modal
 
+/**
+ * Renders the recommendation detail modal component.
+ */
 const RecommendationDetailModal = ({ isOpen, recommendation, onClose, onStatusUpdate, loading }) => {
   if (!isOpen || !recommendation) return null;
 
@@ -12,6 +19,9 @@ const RecommendationDetailModal = ({ isOpen, recommendation, onClose, onStatusUp
   const type = recommendation.type || 'general';
   const priority = getPriorityFromType(type);
 
+  /**
+   * Event handler for status change.
+   */
   const handleStatusChange = (newStatus) => {
     if (newStatus !== status) {
       onStatusUpdate(recommendation.id, newStatus);
@@ -89,7 +99,7 @@ const RecommendationDetailModal = ({ isOpen, recommendation, onClose, onStatusUp
             </div>
           </div>
 
-          {/* Status Update */}
+          {/* Status Update*/}
           {status !== 'completed' && status !== 'rejected' && (
             <div className="mt-4 pt-4 border-t border-gray-100">
               <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Update Status</p>

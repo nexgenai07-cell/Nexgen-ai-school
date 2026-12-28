@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT ATTENDANCE COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View child attendance records and statistics
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering by child
@@ -16,15 +14,15 @@
  * - Export attendance data
  * - Responsive design
  * - GSAP animations
- * 
+ *
  * API Endpoints:
  * - GET /api/attendance/attendance/ - Get attendance records
  * - GET /api/attendance/attendance/stats/ - Get statistics
- * 
+ *
  * Usage:
  * <Route path="/parent/attendance" element={<Attendance />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -67,6 +65,9 @@ import {
 
 const ITEMS_PER_PAGE = 15;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -80,6 +81,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   const config = {
     present: { color: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle },
@@ -97,8 +101,11 @@ const getStatusBadge = (status) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -121,14 +128,23 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Monthly Calendar ───────────────────────────────────────────────────
+// ─── Monthly Calendar
 
+/**
+ * Renders the monthly calendar component.
+ */
 const MonthlyCalendar = ({ records, month, year, onDateClick }) => {
+  /**
+   * Loads day status.
+   */
   const getDayStatus = (date) => {
     const record = records.find(r => r.date === date);
     return record?.status || null;
   };
 
+  /**
+   * Loads status color.
+   */
   const getStatusColor = (status) => {
     if (status === "present") return "bg-emerald-500 text-white";
     if (status === "absent") return "bg-red-500 text-white";
@@ -156,14 +172,14 @@ const MonthlyCalendar = ({ records, month, year, onDateClick }) => {
 
   return (
     <div className="w-full">
-      {/* Month Header */}
+      {/* Month Header*/}
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-sm font-semibold text-gray-700">
           {new Date(year, month - 1).toLocaleString('default', { month: 'long' })} {year}
         </h4>
       </div>
 
-      {/* Day Headers */}
+      {/* Day Headers*/}
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1">
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
           <div key={day} className="text-center text-[10px] sm:text-xs font-medium text-gray-500 py-1">
@@ -172,7 +188,7 @@ const MonthlyCalendar = ({ records, month, year, onDateClick }) => {
         ))}
       </div>
 
-      {/* Days Grid */}
+      {/* Days Grid*/}
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {days.map((day, index) => (
           <div
@@ -189,7 +205,7 @@ const MonthlyCalendar = ({ records, month, year, onDateClick }) => {
         ))}
       </div>
 
-      {/* Legend */}
+      {/* Legend*/}
       <div className="flex flex-wrap items-center gap-3 mt-3 pt-2 border-t border-gray-100">
         <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-gray-600">
           <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
@@ -212,12 +228,16 @@ const MonthlyCalendar = ({ records, month, year, onDateClick }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the attendance component.
+ * Dispatches: fetchParentLinks, fetchAttendance, fetchAttendanceStats.
+ */
 const Attendance = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
   const records = useSelector(selectAttendance);
@@ -225,7 +245,7 @@ const Attendance = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -235,17 +255,17 @@ const Attendance = () => {
   const [currentYear] = useState(new Date().getFullYear());
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchAttendance());
     dispatch(fetchAttendanceStats({}));
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredRecords = useMemo(() => {
     let filtered = records;
 
@@ -272,32 +292,44 @@ const Attendance = () => {
     return filtered;
   }, [records, selectedChild, debouncedSearchTerm, filterStatus, selectedDate]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredRecords.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     // This would dispatch setSelectedChild
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for date click.
+   */
   const handleDateClick = (date) => {
     setSelectedDate(date === selectedDate ? null : date);
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for export.
+   */
   const handleExport = () => {
     // Export functionality
     showToast("Export started...", "info");
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -307,7 +339,7 @@ const Attendance = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || selectedDate;
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && records.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -320,10 +352,10 @@ const Attendance = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -342,7 +374,7 @@ const Attendance = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Attendance"
@@ -374,7 +406,7 @@ const Attendance = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -387,7 +419,7 @@ const Attendance = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -419,7 +451,7 @@ const Attendance = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -448,7 +480,7 @@ const Attendance = () => {
         </div>
       </Card>
 
-      {/* Monthly Calendar */}
+      {/* Monthly Calendar*/}
       <Card className="p-4 sm:p-6 border border-gray-100">
         <MonthlyCalendar
           records={records}
@@ -471,14 +503,14 @@ const Attendance = () => {
         )}
       </Card>
 
-      {/* Attendance List */}
+      {/* Attendance List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
           {pageItems.length === 0 ? (
             <EmptyState icon={CalendarIcon} title="No attendance records found" description={hasActiveFilters || selectedChild ? 'Try adjusting your filters' : 'Attendance records will appear here'} />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((record) => (
                   <div key={record.id} className="p-4 hover:bg-blue-50/30 transition-colors border-b border-gray-100">
@@ -496,7 +528,7 @@ const Attendance = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full min-w-[700px]">
                   <thead>

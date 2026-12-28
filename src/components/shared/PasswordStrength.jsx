@@ -1,8 +1,6 @@
 /**
- * ============================================
  * PASSWORD STRENGTH INDICATOR COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Shows password strength with a colored progress bar
  * Features:
  * - Evaluates password against 4 criteria
@@ -10,37 +8,35 @@
  * - Width animation with transitions
  * - Strength label display
  * - Empty state handling (returns null)
- * 
+ *
  * Scoring (0-4), one point each for:
  *   1. length >= 8
  *   2. has lowercase AND uppercase
  *   3. has a number
  *   4. has a special character
- * 
+ *
  * Dependencies:
  * - None (pure component)
- * 
+ *
  * Usage:
  * <Input ... value={form.password} onChange={handleChange} />
  * <PasswordStrength password={form.password} />
- * ============================================
- */
+ *
+*/
 
 /**
- * ============================================
  * STRENGTH LEVELS CONFIGURATION
- * ============================================
- * 
+ *
  * Maps score (0-4) to visual properties
  * Explicit lookup table — no dynamic class building (Tailwind v4 rule)
- * 
+ *
  * @constant {Object} STRENGTH_LEVELS
  * @property {Object} 0 - Empty/no password
  * @property {Object} 1 - Weak (red)
  * @property {Object} 2 - Fair (yellow)
  * @property {Object} 3 - Good (blue/brand)
  * @property {Object} 4 - Strong (green/success)
- */
+*/
 const STRENGTH_LEVELS = {
   0: { label: '', width: 'w-0', bar: 'bg-transparent', text: 'text-transparent' },
   1: { label: 'Weak', width: 'w-1/4', bar: 'bg-danger-text', text: 'text-danger-text' },
@@ -50,21 +46,19 @@ const STRENGTH_LEVELS = {
 };
 
 /**
- * ============================================
  * GET PASSWORD SCORE
- * ============================================
- * 
+ *
  * Evaluates password against 4 criteria
  * Each criterion adds 1 point
- * 
+ *
  * @param {string} password - The password to evaluate
  * @returns {number} Score from 0 to 4
- * 
+ *
  * @example
  * getScore('abc123') // 2 (length + number)
  * getScore('Abc123!@#') // 4 (all criteria met)
  * getScore('') // 0
- */
+*/
 function getScore(password) {
   if (!password) return 0;
 
@@ -82,29 +76,27 @@ function getScore(password) {
 }
 
 /**
- * ============================================
  * PASSWORD STRENGTH COMPONENT
- * ============================================
- * 
+ *
  * Renders a strength indicator bar with label
- * 
+ *
  * @param {Object} props - Component props
  * @param {string} props.password - The password value to evaluate
  * @param {string} props.className - Additional CSS classes
  * @returns {JSX.Element|null} Password strength indicator or null if empty
- * 
+ *
  * @example
  * // In a form with password input
  * const [password, setPassword] = useState('');
- * 
+ *
  * <Input
  *   type="password"
  *   value={password}
  *   onChange={(e) => setPassword(e.target.value)}
  * />
  * <PasswordStrength password={password} />
- * ============================================
- */
+ *
+*/
 function PasswordStrength({ password, className = '' }) {
   // Return null if password is empty
   if (!password) return null;
@@ -114,7 +106,7 @@ function PasswordStrength({ password, className = '' }) {
 
   return (
     <div className={['space-y-1', className].join(' ')}>
-      {/* ─── Progress Track + Filled Bar ─── */}
+      {/* ─── Progress Track + Filled Bar ───*/}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-dim">
         <div
           className={[
@@ -125,7 +117,7 @@ function PasswordStrength({ password, className = '' }) {
         />
       </div>
 
-      {/* ─── Strength Label ─── */}
+      {/* ─── Strength Label ───*/}
       <p className={['text-xs font-medium', level.text].join(' ')}>
         {level.label}
       </p>

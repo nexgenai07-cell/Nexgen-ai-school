@@ -1,3 +1,7 @@
+/**
+ * Create complaint modal view.
+ */
+
 import { getFieldErrors } from "@/hooks/useZodValidation";
 import { studentComplaintSchema } from "@/schemas/portal.schema";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -5,8 +9,11 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { MessageSquare, Send, X, Loader2 } from "lucide-react";
 
-// ─── Create Complaint Modal ────────────────────────────────────────────
+// ─── Create Complaint Modal
 
+/**
+ * Renders the create complaint modal component.
+ */
 function CreateComplaintModal({ isOpen, onClose, onSubmit, submitting }) {
   const [formData, setFormData] = useState({
     subject: "",
@@ -18,6 +25,9 @@ function CreateComplaintModal({ isOpen, onClose, onSubmit, submitting }) {
   });
   const [errors, setErrors] = useState({});
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = getFieldErrors(studentComplaintSchema, formData);
@@ -27,6 +37,9 @@ function CreateComplaintModal({ isOpen, onClose, onSubmit, submitting }) {
     onSubmit(formData);
   };
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -53,7 +66,7 @@ function CreateComplaintModal({ isOpen, onClose, onSubmit, submitting }) {
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Header*/}
         <div className="flex-shrink-0 bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -74,7 +87,7 @@ function CreateComplaintModal({ isOpen, onClose, onSubmit, submitting }) {
           </div>
         </div>
 
-        {/* Form */}
+        {/* Form*/}
         <form noValidate onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
           <div>
             <label className="text-sm font-medium text-gray-700">Subject *</label>

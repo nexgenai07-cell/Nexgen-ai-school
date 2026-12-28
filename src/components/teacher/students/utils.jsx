@@ -1,5 +1,12 @@
-// ─── Helper Functions ──────────────────────────────────────────────────
+/**
+ * Utils view.
+ */
 
+// ─── Helper Functions
+
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -8,6 +15,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -21,6 +31,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return "S";
   const parts = name.split(" ");
@@ -28,6 +41,9 @@ export const getInitials = (name) => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -42,6 +58,9 @@ export const getRandomColor = (id) => {
   return colors[id % colors.length] || colors[0];
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   const statusMap = {
     active: { label: "Active", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },

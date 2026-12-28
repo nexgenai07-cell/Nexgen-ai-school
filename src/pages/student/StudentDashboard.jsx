@@ -1,18 +1,15 @@
-// src/modules/student/pages/StudentDashboard.jsx
 
 /**
- * ============================================
  * STUDENT DASHBOARD - ENHANCED ATTENDANCE GRAPH
- * ============================================
- * 
+ *
  * Features:
  * - Enhanced attendance graph with filters
  * - Filter by: All, Present, Absent, Late
  * - Interactive bar chart with hover details
  * - Monthly view with statistics
  * - Smooth animations
- * ============================================
- */
+ *
+*/
 
 import { EmptyState } from "@/components/shared/ListState";
 import { useRef, useState, useEffect, useMemo, useCallback } from "react";
@@ -46,7 +43,7 @@ import QuickAction from "@/components/student/dashboard/QuickAction";
 import RecentActivityItem from "@/components/student/dashboard/RecentActivityItem";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
@@ -70,7 +67,7 @@ export default function StudentDashboard() {
     gpa: 0,
   });
 
-  // ─── Load Data ──────────────────────────────────────────────────────
+  // ─── Load Data
   const loadData = useCallback(async () => {
     try {
       await Promise.all([
@@ -95,7 +92,7 @@ export default function StudentDashboard() {
     loadData();
   }, [loadData]);
 
-  // ─── Refresh ──────────────────────────────────────────────────────
+  // ─── Refresh
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -103,7 +100,7 @@ export default function StudentDashboard() {
     setToast({ message: "Dashboard refreshed", type: "info" });
   };
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading) return;
 
@@ -121,7 +118,7 @@ export default function StudentDashboard() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Extract Data ──────────────────────────────────────────────────
+  // ─── Extract Data
   const attendanceData = useMemo(() => {
     let data = [];
     if (Array.isArray(attendanceState)) {
@@ -146,9 +143,9 @@ export default function StudentDashboard() {
     return data;
   }, [resultsState]);
 
-  // ─── Calculate Stats ──────────────────────────────────────────────
+  // ─── Calculate Stats
   const stats = useMemo(() => {
-    // ─── Attendance ────────────────────────────────────────────────
+    // ─── Attendance
     const totalDays = attendanceData.length || 0;
     const presentDays = attendanceData.filter(a => 
       a.status === 'present' || a.status === 'Present'
@@ -193,7 +190,7 @@ export default function StudentDashboard() {
       };
     });
 
-    // ─── Results ────────────────────────────────────────────────────
+    // ─── Results
     const subjects = resultsData.map(r => ({
       name: r.exam?.name || r.exam_name || r.subject_name || "Exam",
       marks: r.marks_obtained || 0,
@@ -203,7 +200,7 @@ export default function StudentDashboard() {
     const totalPossible = subjects.reduce((sum, s) => sum + s.total_marks, 0);
     const gpa = totalPossible > 0 ? Number(((totalMarks / totalPossible) * 4).toFixed(2)) : 0;
 
-    // ─── Assignments ────────────────────────────────────────────────
+    // ─── Assignments
     const assignmentList = Array.isArray(assignments) ? assignments : [];
     const submittedCount = assignmentList.filter(a => 
       a.status === 'submitted' || a.status === 'graded' || a.status === 'completed'
@@ -212,7 +209,7 @@ export default function StudentDashboard() {
       a.status === 'pending' || a.status === 'active' || !a.status
     ).length;
 
-    // ─── Fees ──────────────────────────────────────────────────────
+    // ─── Fees
     const feeList = Array.isArray(fees) ? fees : [];
     const paidFees = feeList.filter(f => f.status === 'paid' || f.status === 'Paid').length;
     const totalFees = feeList.length;
@@ -220,7 +217,7 @@ export default function StudentDashboard() {
     const paidFeeAmount = feeList.filter(f => f.status === 'paid' || f.status === 'Paid')
       .reduce((sum, f) => sum + (parseFloat(f.amount) || 0), 0);
 
-    // ─── Books ──────────────────────────────────────────────────────
+    // ─── Books
     const bookList = Array.isArray(bookIssues) ? bookIssues : [];
     const issuedBooks = bookList.filter(b => b.status === 'issued' || b.status === 'Issued').length;
     const overdueBooks = bookList.filter(b => {
@@ -228,7 +225,7 @@ export default function StudentDashboard() {
       return new Date(b.due_date) < new Date();
     }).length;
 
-    // ─── Events ─────────────────────────────────────────────────────
+    // ─── Events
     const participationList = Array.isArray(participations) ? participations : [];
     const notificationList = Array.isArray(notifications) ? notifications : [];
 
@@ -257,13 +254,13 @@ export default function StudentDashboard() {
     };
   }, [attendanceData, resultsData, assignments, fees, bookIssues, participations, notifications]);
 
-  // ─── Get student info ──────────────────────────────────────────────
+  // ─── Get student info
   const studentName = getUserName(profile) || "Student";
   const firstName = studentName.split(' ')[0] || "Student";
   const classDisplay = getClassName(profile) || "Class";
   const parentName = getParentName(profile);
 
-  // ─── Recent Activity ──────────────────────────────────────────────
+  // ─── Recent Activity
   const recentItems = useMemo(() => {
     const items = [];
     
@@ -291,7 +288,7 @@ export default function StudentDashboard() {
     return items.slice(0, 5);
   }, [assignments, notifications, participations]);
 
-  // ─── Animate Stats ────────────────────────────────────────────────
+  // ─── Animate Stats
   useEffect(() => {
     if (loading) return;
     
@@ -320,7 +317,7 @@ export default function StudentDashboard() {
     }
   }, [loading, stats.attendancePercent, stats.gpa]);
 
-  // ─── Quick Actions ──────────────────────────────────────────────
+  // ─── Quick Actions
   const quickActions = [
     { icon: BookOpen, label: 'My Classes', color: 'indigo', path: '/student/timetable' },
     { icon: CalendarDays, label: 'Timetable', color: 'purple', path: '/student/timetable' },
@@ -330,7 +327,7 @@ export default function StudentDashboard() {
     { icon: Library, label: 'Library', color: 'rose', path: '/student/library' },
   ];
 
-  // ─── Loading State ──────────────────────────────────────────────
+  // ─── Loading State
   if (loading && !profile) {
     return <DashboardSkeleton />;
   }
@@ -343,7 +340,7 @@ export default function StudentDashboard() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ──────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Dashboard"
           subtitle={`Welcome back, ${firstName}! Here's your academic overview`}
@@ -373,7 +370,7 @@ export default function StudentDashboard() {
           }
         />
 
-        {/* ─── Stats Row ────────────────────────────────────────────── */}
+        {/* ─── Stats Row*/}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Attendance"
@@ -417,9 +414,9 @@ export default function StudentDashboard() {
           />
         </div>
 
-        {/* ─── Charts Row ────────────────────────────────────────────── */}
+        {/* ─── Charts Row*/}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Enhanced Attendance Chart - 2 columns */}
+          {/* Enhanced Attendance Chart - 2 columns*/}
           <div className="lg:col-span-2 animate-section bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <div className="flex items-center justify-between mb-2">
               <div>
@@ -442,7 +439,7 @@ export default function StudentDashboard() {
             />
           </div>
 
-          {/* Quick Overview - 1 column */}
+          {/* Quick Overview - 1 column*/}
           <div className="animate-section bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-gray-700">Quick Overview</p>
@@ -523,7 +520,7 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        {/* ─── Grade Chart & Recent Activity ────────────────────────── */}
+        {/* ─── Grade Chart & Recent Activity*/}
         <div className="animate-section grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <GradeChart subjects={stats.subjects || []} />
@@ -551,7 +548,7 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        {/* ─── Quick Actions ────────────────────────────────────────── */}
+        {/* ─── Quick Actions*/}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -577,7 +574,7 @@ export default function StudentDashboard() {
           </div>
         </motion.div>
 
-        {/* ─── Footer ────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

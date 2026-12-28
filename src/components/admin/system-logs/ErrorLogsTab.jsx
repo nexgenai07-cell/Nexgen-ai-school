@@ -1,3 +1,7 @@
+/**
+ * Error logs tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Clock, X, AlertCircle, Bug } from "lucide-react";
@@ -6,6 +10,9 @@ import Card from "@/components/ui/Card";
 import Pagination from "@/components/admin/common/TablePagination";
 import { formatDateTime } from "./utils";
 
+/**
+ * Renders the error logs tab component.
+ */
 const ErrorLogsTab = ({ 
   logs, loading, error, errorMessage,
   searchTerm, setSearchTerm,
@@ -101,7 +108,7 @@ const ErrorLogsTab = ({
             <EmptyState icon={Bug} title="No error logs found" description="Error logs will appear here when errors occur" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block md:hidden">
                 <div className="divide-y divide-gray-100">
                   {pageItems.map((log) => (
@@ -127,7 +134,7 @@ const ErrorLogsTab = ({
                 </div>
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full">
                   <thead>

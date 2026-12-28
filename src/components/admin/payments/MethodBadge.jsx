@@ -1,6 +1,13 @@
+/**
+ * Method badge view.
+ */
+
 import { Badge } from "@/components/ui/Badge";
 import { PAYMENT_METHOD_ICONS, PAYMENT_METHOD_LABELS } from "./constants";
 
+/**
+ * Renders the method badge component.
+ */
 const MethodBadge = ({ method }) => {
   if (!method) return <Badge className="bg-gray-100 text-gray-700 text-xs">—</Badge>;
   return (

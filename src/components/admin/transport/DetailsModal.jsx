@@ -1,11 +1,21 @@
+/**
+ * Details modal view.
+ */
+
 import { Bus, MapPin, Users, X, StopCircle, CalendarDays } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { BUS_STATUS } from "./constants";
 import { formatDate, formatDateTime, formatTime, getStatusBadge } from "./utils";
 
+/**
+ * Renders the details modal component.
+ */
 const DetailsModal = ({ isOpen, onClose, data, type }) => {
   if (!isOpen || !data) return null;
 
+  /**
+   * Helper that handles render content.
+   */
   const renderContent = () => {
     switch (type) {
       case "bus":

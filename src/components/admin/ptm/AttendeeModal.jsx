@@ -1,9 +1,16 @@
+/**
+ * Attendee modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { attendeeSchema } from "@/schemas/admin-forms.schema";
 import { X, RefreshCw, UserPlus } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the attendee modal component.
+ */
 const AttendeeModal = ({ isOpen, onClose, formData, setFormData, onSave, loading, meetings, parents }) => {
   const { errors, validate } = useZodValidation(attendeeSchema, formData, isOpen);
 

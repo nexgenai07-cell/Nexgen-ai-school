@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Predictions.jsx
+/**
+ * Predictions view.
+ *
+ * Data comes from: @/api/analytics.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -32,14 +37,14 @@ import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import api from "@/lib/axiosInstance";
 import * as analyticsEndpoints from "@/api/analytics.api";
 
-// ─── API Endpoints ──────────────────────────────────────────────────
+// ─── API Endpoints
 const PREDICTIONS_API = "/analytics/predictions/";
 const STUDENT_GOALS_API = "/analytics/student-goals/";
 const STUDENT_SKILLS_API = "/analytics/student-skills/";
 const RECOMMENDATIONS_API = "/analytics/recommendations/";
 const SKILL_MAPPING_API = "/analytics/skill-mapping/";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -53,6 +58,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads risk color.
+ */
 const getRiskColor = (score) => {
   const numScore = Number(score);
   if (numScore >= 70) return "bg-red-50 text-red-700 border-red-200";
@@ -60,6 +68,9 @@ const getRiskColor = (score) => {
   return "bg-emerald-50 text-emerald-700 border-emerald-200";
 };
 
+/**
+ * Loads risk label.
+ */
 const getRiskLabel = (score) => {
   const numScore = Number(score);
   if (numScore >= 70) return "High Risk";
@@ -67,6 +78,9 @@ const getRiskLabel = (score) => {
   return "Low Risk";
 };
 
+/**
+ * Loads risk icon.
+ */
 const getRiskIcon = (score) => {
   const numScore = Number(score);
   if (numScore >= 70) return <AlertTriangle className="w-3.5 h-3.5" />;
@@ -74,6 +88,9 @@ const getRiskIcon = (score) => {
   return <Shield className="w-3.5 h-3.5" />;
 };
 
+/**
+ * Loads status color.
+ */
 const getStatusColor = (status) => {
   switch(status?.toLowerCase()) {
     case 'active':
@@ -89,6 +106,9 @@ const getStatusColor = (status) => {
   }
 };
 
+/**
+ * Loads prediction type label.
+ */
 const getPredictionTypeLabel = (type) => {
   const labels = {
     performance: "Performance",
@@ -101,7 +121,7 @@ const getPredictionTypeLabel = (type) => {
   return labels[type?.toLowerCase()] || type || "—";
 };
 
-// ─── Stats Card Component ──────────────────────────────────────────────
+// ─── Stats Card Component
 const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, subtitle, trend, trendLabel }) => (
   <Card className="p-3 md:p-4 hover:shadow-md transition-shadow duration-200 border-l-4 border-l-blue-500">
     <div className="flex items-center justify-between gap-2">
@@ -132,7 +152,7 @@ const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, subtitle, tren
   </Card>
 );
 
-// ─── Safe Fetch Helper ──────────────────────────────────────────────────
+// ─── Safe Fetch Helper
 const safeFetch = async (url, fallbackData = []) => {
   try {
     const response = await api.get(url);
@@ -143,22 +163,22 @@ const safeFetch = async (url, fallbackData = []) => {
   }
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Predictions = () => {
-  // ─── State ──────────────────────────────────────────────────────────
+  // ─── State
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
 
-  // ─── Data State ──────────────────────────────────────────────────────
+  // ─── Data State
   const [predictions, setPredictions] = useState([]);
   const [studentGoals, setStudentGoals] = useState([]);
   const [studentSkills, setStudentSkills] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [, setSkillMapping] = useState([]);
 
-  // ─── Filter State ────────────────────────────────────────────────────
+  // ─── Filter State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterType, setFilterType] = useState("all");
@@ -166,7 +186,7 @@ const Predictions = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  // ─── Modal State ────────────────────────────────────────────────────
+  // ─── Modal State
   const [selectedPrediction, setSelectedPrediction] = useState(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [deletingItem, setDeletingItem] = useState(null);
@@ -181,13 +201,13 @@ const Predictions = () => {
     details: "",
   });
 
-  // ─── Toast Helper ──────────────────────────────────────────────────
+  // ─── Toast Helper
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch All Data ──────────────────────────────────────────────────
+  // ─── Fetch All Data
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -229,14 +249,14 @@ const Predictions = () => {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Refresh Handler ─────────────────────────────────────────────────
+  // ─── Refresh Handler
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchAllData();
     showToast("Data refreshed", "success");
   }, [fetchAllData, showToast]);
 
-  // ─── CRUD Operations ──────────────────────────────────────────────────
+  // ─── CRUD Operations
   const handleAddPrediction = useCallback(async () => {
     if (!formData.student || !formData.value) {
       showToast("Please fill in all required fields", "error");
@@ -289,7 +309,7 @@ const Predictions = () => {
     }
   }, [deletingItem, showToast]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const totalPredictions = predictions.length;
     const highRisk = predictions.filter(p => Number(p.risk_score) >= 70).length;
@@ -314,7 +334,7 @@ const Predictions = () => {
     };
   }, [predictions, studentGoals, studentSkills, recommendations]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredPredictions = useMemo(() => {
     let filtered = predictions;
 
@@ -356,7 +376,7 @@ const Predictions = () => {
     setCurrentPage(1);
   }, []);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -375,7 +395,7 @@ const Predictions = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -416,7 +436,7 @@ const Predictions = () => {
           </div>
         )}
 
-        {/* ─── Stats Row 1: Prediction Overview ────────────────────────── */}
+        {/* ─── Stats Row 1: Prediction Overview*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <StatsCard
             label="Total Predictions"
@@ -452,7 +472,7 @@ const Predictions = () => {
           />
         </div>
 
-        {/* ─── Stats Row 2: Goals & Skills ──────────────────────────────── */}
+        {/* ─── Stats Row 2: Goals & Skills*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <StatsCard
             label="Student Goals"
@@ -488,9 +508,9 @@ const Predictions = () => {
           />
         </div>
 
-        {/* ─── Main Card ────────────────────────────────────────────────── */}
+        {/* ─── Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
-          {/* ─── Filters ────────────────────────────────────────────────────── */}
+          {/* ─── Filters*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
@@ -538,7 +558,7 @@ const Predictions = () => {
             </div>
           </div>
 
-          {/* ─── Predictions Table / Mobile Cards ────────────────────────── */}
+          {/* ─── Predictions Table / Mobile Cards*/}
           <div className="overflow-x-auto">
             {predictions.length === 0 ? (
               <EmptyState icon={Brain} title="No Predictions Found" description="Add a prediction to start analyzing student outcomes." />
@@ -546,7 +566,7 @@ const Predictions = () => {
               <EmptyState icon={Search} title="No predictions match your filters" description="Try adjusting your search or filters" />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((prediction) => (
@@ -598,7 +618,7 @@ const Predictions = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -681,7 +701,7 @@ const Predictions = () => {
           )}
         </Card>
 
-        {/* ─── Recommendations Section ───────────────────────────────────── */}
+        {/* ─── Recommendations Section*/}
         {recommendations.length > 0 && (
           <Card className="p-0 overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
             <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
@@ -721,7 +741,7 @@ const Predictions = () => {
           </Card>
         )}
 
-        {/* ─── Coming Soon: Detailed Analytics ───────────────────────────── */}
+        {/* ─── Coming Soon: Detailed Analytics*/}
         <Card className="p-4 sm:p-6 md:p-8 text-center border-2 border-dashed border-gray-200 hover:border-blue-300 transition-all duration-300">
           <div className="flex flex-col items-center justify-center py-6 md:py-8">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-purple-50 flex items-center justify-center mb-3 md:mb-4">
@@ -741,7 +761,7 @@ const Predictions = () => {
         </Card>
       </div>
 
-      {/* ─── Add Prediction Modal ────────────────────────────────────────── */}
+      {/* ─── Add Prediction Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setModalOpen(false)} aria-hidden="true" />
@@ -831,7 +851,7 @@ const Predictions = () => {
         </div>
       )}
 
-      {/* ─── Detail Modal ────────────────────────────────────────────────── */}
+      {/* ─── Detail Modal*/}
       {detailModalOpen && selectedPrediction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setDetailModalOpen(false)} aria-hidden="true" />
@@ -883,7 +903,7 @@ const Predictions = () => {
         </div>
       )}
 
-      {/* ─── Delete Confirmation ─────────────────────────────────────────── */}
+      {/* ─── Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}
@@ -896,7 +916,7 @@ const Predictions = () => {
         />
       )}
 
-      {/* ─── Toast ───────────────────────────────────────────────────────── */}
+      {/* ─── Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

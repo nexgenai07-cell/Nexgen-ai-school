@@ -1,8 +1,18 @@
+/**
+ * Attendance detail modal view.
+ */
+
 import { Edit, X } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { STATUS_BADGE, STATUS_ICON, STATUS_LABELS } from "./constants";
 
+/**
+ * Renders the attendance detail modal component.
+ */
 const AttendanceDetailModal = ({ record, onClose, onEdit }) => {
+  /**
+   * Loads student name.
+   */
   const getStudentName = (student) => {
     if (!student) return "—";
     return String(student);

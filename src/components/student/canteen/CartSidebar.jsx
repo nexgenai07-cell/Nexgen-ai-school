@@ -1,12 +1,22 @@
+/**
+ * Cart sidebar view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, Plus, Minus, Trash2, ShoppingBag, XCircle } from "lucide-react";
 import { getCategoryIcon } from "./utils";
 
-// ─── Cart Sidebar ──────────────────────────────────────────────────────
+// ─── Cart Sidebar
 
+/**
+ * Renders the cart sidebar component.
+ */
 function CartSidebar({ cart, onUpdateQuantity, onRemoveItem, onCheckout, isOpen, onClose, submitting }) {
+  /**
+   * Helper that handles format price.
+   */
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',

@@ -1,10 +1,14 @@
+/**
+ * Order modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { orderSchema } from "@/schemas/admin-forms.schema";
 import { ShoppingCart, X, RefreshCw } from "lucide-react";
 import { formatCurrency } from "./utils";
 
-// --- Order Modal --------------------------------------------------------
+// --- Order Modal
 const OrderModal = ({ isOpen, onClose, formData, setFormData, onSave, loading, menuItems }) => {
   const { errors, validate } = useZodValidation(orderSchema, formData, isOpen);
 

@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherLeaves.jsx
 
 /**
- * ============================================
- * TEACHER LEAVES PAGE - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER LEAVES PAGE - COMPLETE
+ *
  * Purpose: View and manage teacher leaves
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View leave history with real API data
  * - Submit new leave requests
@@ -17,19 +14,19 @@
  * - Responsive design
  * - Toast notifications
  * - Loading states
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - employee_name instead of employee?.name (from /api/hr/leaves/)
  * - changed_by_name for leave history (nullable)
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/hr/leaves/ - Get leaves
  * - POST /api/hr/leaves/ - Create leave
  * - PATCH /api/hr/leaves/{id}/ - Update leave
  * - DELETE /api/hr/leaves/{id}/ - Delete leave
  * - GET /api/hr/leave-history/ - Get leave history (with employee_name, changed_by_name)
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { confirmDialog } from "@/utils/confirmDialog";
@@ -43,7 +40,7 @@ import { Calendar, Clock, CheckCircle, XCircle, AlertCircle, RefreshCw, Plus, Se
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchLeaves,
   createLeave,
@@ -58,20 +55,20 @@ import LeaveDetailModal from "@/components/teacher/leaves/LeaveDetailModal";
 import LeaveFormModal from "@/components/teacher/leaves/LeaveFormModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherLeaves() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const leaves = useSelector(selectTeacherLeaves);
   const loading = useSelector(selectTeacherLoading);
   const submitting = useSelector(selectTeacherSubmitting);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -89,7 +86,7 @@ export default function TeacherLeaves() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -109,7 +106,7 @@ export default function TeacherLeaves() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -125,7 +122,7 @@ export default function TeacherLeaves() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredLeaves = useMemo(() => {
     let filtered = Array.isArray(leaves) ? [...leaves] : [];
@@ -136,7 +133,7 @@ export default function TeacherLeaves() {
         l.leave_type?.toLowerCase().includes(search) ||
         l.reason?.toLowerCase().includes(search) ||
         l.status?.toLowerCase().includes(search) ||
-        // ✅ Search in employee_name too
+        //  Search in employee_name too
         (l.employee_name || "").toLowerCase().includes(search)
       );
     }
@@ -152,13 +149,13 @@ export default function TeacherLeaves() {
     return filtered;
   }, [leaves, debouncedSearchTerm, filterStatus, filterType]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredLeaves.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredLeaves.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const leavesArray = Array.isArray(leaves) ? leaves : [];
@@ -169,7 +166,7 @@ export default function TeacherLeaves() {
     const rejected = leavesArray.filter(l => l.status === 'rejected').length;
     const cancelled = leavesArray.filter(l => l.status === 'cancelled').length;
 
-    // ✅ Calculate total days using the helper
+    //  Calculate total days using the helper
     let totalDays = 0;
     leavesArray.forEach(l => {
       if (l.start_date && l.end_date) {
@@ -190,23 +187,36 @@ export default function TeacherLeaves() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterType !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view leave.
+   */
   const handleViewLeave = (leave) => {
     setSelectedLeave(leave);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for new leave.
+   */
   const handleNewLeave = () => {
     setLeaveToEdit(null);
     setIsFormOpen(true);
   };
 
+  /**
+   * Event handler for edit leave.
+   */
   const handleEditLeave = (leave) => {
     setLeaveToEdit(leave);
     setIsFormOpen(true);
   };
 
+  /**
+   * Event handler for save leave.
+   * Dispatches: updateLeave, createLeave.
+   */
   const handleSaveLeave = async (data) => {
     try {
       if (leaveToEdit) {
@@ -224,6 +234,10 @@ export default function TeacherLeaves() {
     }
   };
 
+  /**
+   * Event handler for delete leave.
+   * Dispatches: deleteLeave.
+   */
   const handleDeleteLeave = async (id) => {
     setActionLoading(true);
     try {
@@ -237,6 +251,9 @@ export default function TeacherLeaves() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -245,6 +262,9 @@ export default function TeacherLeaves() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -253,7 +273,7 @@ export default function TeacherLeaves() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && leaves.length === 0) {
     return (
@@ -266,12 +286,12 @@ export default function TeacherLeaves() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Leave Management"
         subtitle="View and manage your leave requests"
@@ -299,7 +319,7 @@ export default function TeacherLeaves() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -322,7 +342,7 @@ export default function TeacherLeaves() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Total Leaves"
@@ -361,11 +381,11 @@ export default function TeacherLeaves() {
         />
       </div>
 
-      {/* ─── Filter Bar ──────────────────────────────────────────────── */}
+      {/* ─── Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -385,7 +405,7 @@ export default function TeacherLeaves() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -407,7 +427,7 @@ export default function TeacherLeaves() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -427,7 +447,7 @@ export default function TeacherLeaves() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -438,7 +458,7 @@ export default function TeacherLeaves() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -458,7 +478,7 @@ export default function TeacherLeaves() {
                     </div>
                   </div>
 
-                  {/* Leave Type Filter */}
+                  {/* Leave Type Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Leave Type</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -479,7 +499,7 @@ export default function TeacherLeaves() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -497,7 +517,7 @@ export default function TeacherLeaves() {
         </div>
       </div>
 
-      {/* ─── Results Summary ─────────────────────────────────────────── */}
+      {/* ─── Results Summary*/}
       {filteredLeaves.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -533,7 +553,7 @@ export default function TeacherLeaves() {
         </motion.div>
       )}
 
-      {/* ─── Leaves List ────────────────────────────────────────────── */}
+      {/* ─── Leaves List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -569,7 +589,7 @@ export default function TeacherLeaves() {
           )}
         </div>
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -579,9 +599,9 @@ export default function TeacherLeaves() {
           {pageItems.map((leave) => {
             const colorClass = getRandomColor(leave.id || 0);
             const isPending = leave.status === 'pending';
-            // ✅ Use new API field: employee_name
+            //  Use API fields: employee_name
             const employeeName = leave.employee_name || leave.employee?.name || null;
-            // ✅ Calculate duration if not provided
+            //  Calculate duration if not provided
             const duration = leave.duration || calculateDuration(leave.start_date, leave.end_date) || '—';
             
             return (
@@ -666,7 +686,7 @@ export default function TeacherLeaves() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -683,9 +703,9 @@ export default function TeacherLeaves() {
               <tbody className="divide-y divide-gray-100">
                 {pageItems.map((leave) => {
                   const isPending = leave.status === 'pending';
-                  // ✅ Use new API field: employee_name
+                  //  Use API fields: employee_name
                   const employeeName = leave.employee_name || leave.employee?.name || '—';
-                  // ✅ Calculate duration if not provided
+                  //  Calculate duration if not provided
                   const duration = leave.duration || calculateDuration(leave.start_date, leave.end_date) || '—';
                   
                   return (
@@ -761,7 +781,7 @@ export default function TeacherLeaves() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -812,7 +832,7 @@ export default function TeacherLeaves() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Leave Management Module</p>
         <p className="mt-1">
@@ -822,7 +842,7 @@ export default function TeacherLeaves() {
         </p>
       </div>
 
-      {/* ─── Leave Detail Modal ────────────────────────────────────── */}
+      {/* ─── Leave Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedLeave && (
           <LeaveDetailModal
@@ -839,7 +859,7 @@ export default function TeacherLeaves() {
         )}
       </AnimatePresence>
 
-      {/* ─── Leave Form Modal ───────────────────────────────────────── */}
+      {/* ─── Leave Form Modal*/}
       <AnimatePresence>
         {isFormOpen && (
           <LeaveFormModal

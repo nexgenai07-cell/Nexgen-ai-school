@@ -1,4 +1,7 @@
-// src/components/admin/Inventory/InventoryDrawer.jsx
+/**
+ * Inventory drawer view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { inventorySchema } from "@/schemas/admin-forms.schema";

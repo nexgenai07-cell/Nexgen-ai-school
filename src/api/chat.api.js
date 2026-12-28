@@ -1,3 +1,7 @@
+/**
+ * API requests for the chat feature.
+ */
+
 import api from '@/lib/axiosInstance';
 
 // Chat session management
@@ -6,16 +10,28 @@ export const createSession = async (data) => {
   return response.data;
 };
 
+/**
+ * Loads sessions.
+ * Endpoint: GET /chat/sessions/
+ */
 export const fetchSessions = async () => {
   const response = await api.get('/chat/sessions/');
   return response.data.results || response.data || [];
 };
 
+/**
+ * Handles the load session messages operation.
+ * Endpoint: GET /chat/sessions/' + sessionId + '/messages/
+ */
 export const loadSessionMessages = async (sessionId) => {
   const response = await api.get('/chat/sessions/' + sessionId + '/messages/');
   return response.data.results || response.data || [];
 };
 
+/**
+ * Deletes session.
+ * Endpoint: DELETE /chat/sessions/' + sessionId + '/
+ */
 export const deleteSession = async (sessionId) => {
   await api.delete('/chat/sessions/' + sessionId + '/');
   return sessionId;
@@ -26,6 +42,9 @@ let socket = null;
 let messageListeners = [];
 let pendingMessages = {};
 
+/**
+ * Starts chat socket.
+ */
 export const startChatSocket = (sessionId, token) => {
   return new Promise((resolve, reject) => {
     try {
@@ -81,6 +100,9 @@ export const startChatSocket = (sessionId, token) => {
   });
 };
 
+/**
+ * Sends message over socket.
+ */
 export const sendMessageOverSocket = (content) => {
   return new Promise((resolve, reject) => {
     if (!socket || socket.readyState !== WebSocket.OPEN) {
@@ -110,6 +132,9 @@ export const sendMessageOverSocket = (content) => {
   });
 };
 
+/**
+ * Handles the close chat socket operation.
+ */
 export const closeChatSocket = () => {
   if (socket) {
     socket.close();
@@ -119,12 +144,18 @@ export const closeChatSocket = () => {
   messageListeners = [];
 };
 
+/**
+ * Adds message listener.
+ */
 export const addMessageListener = (listener) => {
   if (typeof listener === 'function') {
     messageListeners.push(listener);
   }
 };
 
+/**
+ * Removes message listener.
+ */
 export const removeMessageListener = (listener) => {
   messageListeners = messageListeners.filter(l => l !== listener);
 };

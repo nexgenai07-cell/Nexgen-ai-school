@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Expenses.jsx
+/**
+ * Expenses view.
+ *
+ * Data comes from: @/api/finance.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -36,7 +41,7 @@ import Pagination from "@/components/admin/common/TablePagination";
 import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as financeEndpoints from "@/api/finance.api";
 
-// ---------- Constants ----------
+//  Constants
 const CATEGORY_ICONS = {
   utilities: <Wrench className="w-4 h-4" />,
   salary: <Users className="w-4 h-4" />,
@@ -70,7 +75,7 @@ const CATEGORY_STYLES = {
   other: "bg-gray-50 text-gray-700 border-gray-200",
 };
 
-// ---------- Helpers ----------
+//  Helpers
 const formatCurrency = (amount) => {
   const numAmount = Number(amount);
   if (isNaN(numAmount) || numAmount === 0) {
@@ -87,6 +92,9 @@ const formatCurrency = (amount) => {
   }).format(numAmount);
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -96,12 +104,15 @@ const formatDate = (dateString) => {
   });
 };
 
+/**
+ * Helper that handles truncate text.
+ */
 const truncateText = (text, maxLen = 40) => {
   if (!text) return "—";
   return text.length > maxLen ? text.slice(0, maxLen) + "..." : text;
 };
 
-// ---------- Sub-components ----------
+//  Sub-components
 const CategoryBadge = ({ category }) => {
   if (!category) return <Badge className="bg-gray-100 text-gray-700 text-xs">—</Badge>;
   return (
@@ -112,7 +123,7 @@ const CategoryBadge = ({ category }) => {
   );
 };
 
-// ---------- Main Component ----------
+//  Main Component
 const Expenses = () => {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -133,7 +144,7 @@ const Expenses = () => {
   const [deletingExpense, setDeletingExpense] = useState(null);
   const pageSize = 10;
 
-  // ---------- Effects ----------
+  //  Effects
   useEffect(() => { fetchExpenses(); }, []);
 
   useEffect(() => {
@@ -143,12 +154,15 @@ const Expenses = () => {
 
   useEffect(() => { setCurrentPage(1); }, [searchTerm, filterCategory, dateFrom, dateTo]);
 
-  // ---------- API ----------
+  //  API
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
+  /**
+   * Loads expenses.
+   */
   const fetchExpenses = async () => {
     setLoading(true);
     setErrored(false);
@@ -166,13 +180,16 @@ const Expenses = () => {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchExpenses();
     setRefreshing(false);
   };
 
-  // ---------- Stats ----------
+  //  Stats
   const stats = useMemo(() => {
     const total = expenses.reduce((sum, curr) => sum + Number(curr.amount || 0), 0);
     const now = new Date();
@@ -190,7 +207,7 @@ const Expenses = () => {
     return { total, thisMonth, avg, categories, topCategory, count: expenses.length };
   }, [expenses]);
 
-  // ---------- Filtering ----------
+  //  Filtering
   const filtered = useMemo(() => {
     let rows = expenses.filter(exp => {
       if (filterCategory !== "all" && exp.category !== filterCategory) return false;
@@ -210,6 +227,9 @@ const Expenses = () => {
   const pageItems = filtered.slice(startIndex, startIndex + pageSize);
   const hasActiveFilters = filterCategory !== "all" || dateFrom || dateTo || searchTerm;
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchInput("");
     setFilterCategory("all");
@@ -217,7 +237,7 @@ const Expenses = () => {
     setDateTo("");
   };
 
-  // ---------- Actions ----------
+  //  Actions
   const handleExport = () => {
     if (filtered.length === 0) { showToast("Nothing to export", "error"); return; }
     const headers = ["Description", "Category", "Amount", "Date"];
@@ -240,14 +260,29 @@ const Expenses = () => {
     showToast(`Exported ${filtered.length} expenses`, "success");
   };
 
+  /**
+   * Helper that handles open add.
+   */
   const openAdd = () => setModal({
     mode: "add",
     expense: { description: "", category: "other", amount: "", date: new Date().toISOString().slice(0, 10) },
   });
+  /**
+   * Helper that handles open view.
+   */
   const openView = (expense) => setModal({ mode: "view", expense });
+  /**
+   * Helper that handles open edit.
+   */
   const openEdit = (expense) => setModal({ mode: "edit", expense: { ...expense } });
+  /**
+   * Helper that handles close modal.
+   */
   const closeModal = () => setModal({ mode: null, expense: null });
 
+  /**
+   * Event handler for add expense.
+   */
   const handleAddExpense = async () => {
     const { expense } = modal;
     if (!expense) return;
@@ -270,6 +305,9 @@ const Expenses = () => {
     }
   };
 
+  /**
+   * Event handler for save edit.
+   */
   const handleSaveEdit = async () => {
     const { expense } = modal;
     if (!expense) return;
@@ -292,6 +330,9 @@ const Expenses = () => {
     }
   };
 
+  /**
+   * Event handler for confirm delete.
+   */
   const handleConfirmDelete = async () => {
     if (!deletingExpense) return;
     setSaving(true);
@@ -307,7 +348,7 @@ const Expenses = () => {
     }
   };
 
-  // ---------- Render ----------
+  //  Render
   return (
     <FadeIn>
       <div className="space-y-6 px-4 sm:px-6 lg:px-8">
@@ -351,7 +392,7 @@ const Expenses = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card className="p-4 border-l-4 border-l-blue-500">
             <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Expenses</p>
@@ -377,7 +418,7 @@ const Expenses = () => {
           </Card>
         </div>
 
-        {/* Category Breakdown */}
+        {/* Category Breakdown*/}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {Object.entries(stats.categories).slice(0, 4).map(([cat, amount]) => (
             <Card key={cat} className="p-3 bg-gray-50/50 border border-gray-100">
@@ -392,9 +433,9 @@ const Expenses = () => {
           ))}
         </div>
 
-        {/* Main Table Card */}
+        {/* Main Table Card*/}
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100">
-          {/* Filters */}
+          {/* Filters*/}
           <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1 relative">
@@ -442,7 +483,7 @@ const Expenses = () => {
               </div>
             </div>
 
-            {/* Expanded Filters */}
+            {/* Expanded Filters*/}
             {showFilters && (
               <div className="flex flex-wrap items-end gap-4 mt-4 pt-4 border-t border-gray-200/50">
                 <div>
@@ -473,7 +514,7 @@ const Expenses = () => {
             )}
           </div>
 
-          {/* Table */}
+          {/* Table*/}
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center h-64">
@@ -551,7 +592,7 @@ const Expenses = () => {
             )}
           </div>
 
-          {/* Pagination */}
+          {/* Pagination*/}
           {filtered.length > 0 && (
             <div className="border-t border-gray-100 px-4">
               <Pagination
@@ -567,7 +608,7 @@ const Expenses = () => {
         </Card>
       </div>
 
-      {/* Add Expense Modal */}
+      {/* Add Expense Modal*/}
       {modal.mode === "add" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -641,7 +682,7 @@ const Expenses = () => {
         </div>
       )}
 
-      {/* View Modal */}
+      {/* View Modal*/}
       {modal.mode === "view" && modal.expense && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -676,7 +717,7 @@ const Expenses = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
+      {/* Edit Modal*/}
       {modal.mode === "edit" && modal.expense && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} />
@@ -748,7 +789,7 @@ const Expenses = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingExpense && (
         <ConfirmDialog
           open={true}
@@ -761,7 +802,7 @@ const Expenses = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : toast.type === "error" ? "bg-red-600" : "bg-blue-600"} text-white text-sm px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4" />}

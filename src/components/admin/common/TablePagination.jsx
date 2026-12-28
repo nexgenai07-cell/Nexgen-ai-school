@@ -1,6 +1,12 @@
-// src/components/admin/Pagination.jsx
+/**
+ * Table pagination view.
+ */
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+/**
+ * Renders the pagination component.
+ */
 const Pagination = ({
   currentPage,
   totalPages,
@@ -11,6 +17,9 @@ const Pagination = ({
 }) => {
   if (totalPages <= 1) return null;
 
+  /**
+   * Loads page numbers.
+   */
   const getPageNumbers = () => {
     const pages = [];
     const maxVisible = 5;

@@ -1,13 +1,10 @@
-// src/modules/student/pages/Analytics.jsx
 
 /**
- * ============================================
  * STUDENT ANALYTICS COMPONENT - IMPROVED UI/UX
- * ============================================
- * 
+ *
  * Purpose: Displays student's analytics, predictions, and recommendations
  * Used by: Student module routes
- * 
+ *
  * Features:
  * - Predictions overview with better visual hierarchy
  * - Recommendations list with priority indicators
@@ -17,8 +14,8 @@
  * - Fully responsive
  * - Improved spacing and padding
  * - Better visual feedback
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -53,8 +50,11 @@ import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import studentService from "@/api/roles/student.api";
 
-// ─── Toast Notification ───────────────────────────────────────────────
+// ─── Toast Notification
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -86,8 +86,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Premium Stat Card ─────────────────────────────────────────────────
+// ─── Premium Stat Card
 
+/**
+ * Renders the premium stat card component.
+ */
 function PremiumStatCard({ label, value, subtext, icon: Icon, color, delay, trend }) {
   const colorMap = {
     student: { bg: "bg-gradient-to-br from-student-light to-student-light/30", text: "text-student-dark", ring: "ring-student-light/40", hover: "hover:shadow-student-light/20" },
@@ -140,9 +143,15 @@ function PremiumStatCard({ label, value, subtext, icon: Icon, color, delay, tren
   );
 }
 
-// ─── Prediction Card ──────────────────────────────────────────────────
+// ─── Prediction Card
 
+/**
+ * Renders the prediction card component.
+ */
 function PredictionCard({ prediction }) {
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -156,6 +165,9 @@ function PredictionCard({ prediction }) {
     }
   };
 
+  /**
+   * Loads risk color.
+   */
   const getRiskColor = (score) => {
     const numScore = parseFloat(score);
     if (numScore < 30) return "bg-emerald-100 text-emerald-700 border-emerald-200";
@@ -226,9 +238,15 @@ function PredictionCard({ prediction }) {
   );
 }
 
-// ─── Recommendation Card ─────────────────────────────────────────────
+// ─── Recommendation Card
 
+/**
+ * Renders the recommendation card component.
+ */
 function RecommendationCard({ recommendation }) {
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       pending: { color: "bg-yellow-50 text-yellow-700 border-yellow-200", icon: Clock, label: "Pending" },
@@ -296,9 +314,15 @@ function RecommendationCard({ recommendation }) {
   );
 }
 
-// ─── Goal Card ────────────────────────────────────────────────────────
+// ─── Goal Card
 
+/**
+ * Renders the goal card component.
+ */
 function GoalCard({ goal }) {
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -312,6 +336,9 @@ function GoalCard({ goal }) {
     }
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       active: { color: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: Target, label: "Active" },
@@ -388,9 +415,15 @@ function GoalCard({ goal }) {
   );
 }
 
-// ─── Skill Card ───────────────────────────────────────────────────────
+// ─── Skill Card
 
+/**
+ * Renders the skill card component.
+ */
 function SkillCard({ skill }) {
+  /**
+   * Loads proficiency level.
+   */
   const getProficiencyLevel = (level) => {
     const map = {
       beginner: { color: "bg-blue-100 text-blue-700 border-blue-200", label: "Beginner", icon: StarIcon },
@@ -436,8 +469,11 @@ function SkillCard({ skill }) {
   );
 }
 
-// ─── Empty State ───────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the premium empty state component.
+ */
 function PremiumEmptyState({ icon: Icon, title, description, action }) {
   return (
     <motion.div
@@ -469,8 +505,12 @@ function PremiumEmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the analytics component.
+ * Uses studentService.getPredictions, studentService.getRecommendations, studentService.getStudentGoals, studentService.getStudentSkills.
+ */
 function Analytics() {
   const [toast, setToast] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -485,6 +525,10 @@ function Analytics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  /**
+   * Loads data.
+   * Uses studentService.getPredictions, studentService.getRecommendations, studentService.getStudentGoals, studentService.getStudentSkills.
+   */
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -580,6 +624,9 @@ function Analytics() {
   }, [studentSkills, debouncedSearchTerm]);
   const skillsPages = usePagination(filteredSkills);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await fetchData();
@@ -650,7 +697,7 @@ function Analytics() {
         </button>
       </PageHeader>
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <PremiumStatCard
           label="Predictions"
@@ -686,7 +733,7 @@ function Analytics() {
         />
       </div>
 
-      {/* Status Banner */}
+      {/* Status Banner*/}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -712,7 +759,7 @@ function Analytics() {
         </div>
       </motion.div>
 
-      {/* Search */}
+      {/* Search*/}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex-1 relative group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-text-secondary group-focus-within:text-student-dark transition-colors" />
@@ -734,7 +781,7 @@ function Analytics() {
         </div>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs*/}
       <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-4">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -761,9 +808,9 @@ function Analytics() {
         })}
       </div>
 
-      {/* Content */}
+      {/* Content*/}
       <div className="space-y-4">
-        {/* Predictions */}
+        {/* Predictions*/}
         {activeTab === "predictions" && (
           <>
             <div className="flex items-center justify-between">
@@ -796,7 +843,7 @@ function Analytics() {
           </>
         )}
 
-        {/* Recommendations */}
+        {/* Recommendations*/}
         {activeTab === "recommendations" && (
           <>
             <div className="flex items-center justify-between">
@@ -829,7 +876,7 @@ function Analytics() {
           </>
         )}
 
-        {/* Goals */}
+        {/* Goals*/}
         {activeTab === "goals" && (
           <>
             <div className="flex items-center justify-between">
@@ -862,7 +909,7 @@ function Analytics() {
           </>
         )}
 
-        {/* Skills */}
+        {/* Skills*/}
         {activeTab === "skills" && (
           <>
             <div className="flex items-center justify-between">
@@ -896,7 +943,7 @@ function Analytics() {
         )}
       </div>
 
-      {/* Footer with extra spacing */}
+      {/* Footer with extra spacing*/}
       <div className="text-center text-xs text-text-secondary/60 py-8 border-t border-gray-100">
         <p>© 2024 Smart School Management System • Analytics Module</p>
       </div>

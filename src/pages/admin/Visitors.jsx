@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Visitors.jsx
+/**
+ * Visitors view.
+ *
+ * Data comes from: @/api/security.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -31,7 +36,7 @@ import * as securityEndpoints from "@/api/security.api";
 import * as usersEndpoints from "@/api/users.api";
 
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -45,6 +50,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -61,7 +69,7 @@ const formatDateTime = (dateString) => {
 };
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Visitors = () => {
   const [visitors, setVisitors] = useState([]);
   const [users, setUsers] = useState([]);
@@ -89,13 +97,13 @@ const Visitors = () => {
   });
   const itemsPerPage = 10;
 
-  // ─── Toast ──────────────────────────────────────────────────────────
+  // ─── Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────
+  // ─── Fetch Data
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -129,14 +137,14 @@ const Visitors = () => {
     fetchData();
   }, [fetchData]);
 
-  // ─── Refresh Handler ──────────────────────────────────────────────
+  // ─── Refresh Handler
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchData();
     showToast("Visitors refreshed", "success");
   }, [fetchData, showToast]);
 
-  // ─── Helper Functions ──────────────────────────────────────────────
+  // ─── Helper Functions
   const getUserName = useCallback((userId) => {
     if (!userId) return "—";
     const user = users.find(u => u.id === userId);
@@ -159,7 +167,7 @@ const Visitors = () => {
     return { label: "Pending", color: "bg-amber-50 text-amber-700 border-amber-200" };
   }, []);
 
-  // ─── Filter Logic ──────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredVisitors = useMemo(() => {
     return visitors.filter(visitor => {
       if (filterStatus !== "all") {
@@ -178,12 +186,12 @@ const Visitors = () => {
     });
   }, [visitors, debouncedSearchTerm, filterStatus, getVisitorStatus]);
 
-  // ─── Pagination ────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredVisitors.length / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = filteredVisitors.slice(startIndex, startIndex + itemsPerPage);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = visitors.length;
     const pending = visitors.filter(v => !v.approved_by && !v.rejected).length;
@@ -194,7 +202,7 @@ const Visitors = () => {
     return { total, pending, approved, checkedIn, checkedOut, rejected };
   }, [visitors]);
 
-  // ─── CRUD Operations ──────────────────────────────────────────────
+  // ─── CRUD Operations
   const { errors, validate } = useZodValidation(visitorSchema, formData);
 
   const handleSaveVisitor = useCallback(async () => {
@@ -283,14 +291,14 @@ const Visitors = () => {
     }
   }, [deletingVisitor, showToast]);
 
-  // ─── Clear Filters ──────────────────────────────────────────────
+  // ─── Clear Filters
   const clearFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("all");
     setCurrentPage(1);
   }, []);
 
-  // ─── Modal Handlers ──────────────────────────────────────────────
+  // ─── Modal Handlers
   const openAddModal = useCallback(() => {
     setModalMode("add");
     setFormData({ name: "", phone: "", purpose: "", in_time: "", approved_by: "", notes: "" });
@@ -326,7 +334,7 @@ const Visitors = () => {
     setSelectedVisitor(null);
   }, []);
 
-  // ─── Loading State ──────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -345,7 +353,7 @@ const Visitors = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -378,7 +386,7 @@ const Visitors = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -454,7 +462,7 @@ const Visitors = () => {
               <EmptyState icon={Search} title="No visitors match your filters" description="Try adjusting your search or filters" />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((visitor) => {
@@ -509,7 +517,7 @@ const Visitors = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -587,7 +595,7 @@ const Visitors = () => {
         </Card>
       </div>
 
-      {/* Add/Edit Modal */}
+      {/* Add/Edit Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} aria-hidden="true" />
@@ -680,7 +688,7 @@ const Visitors = () => {
         </div>
       )}
 
-      {/* Details Modal */}
+      {/* Details Modal*/}
       {detailsModalOpen && selectedVisitor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailsModal} aria-hidden="true" />
@@ -754,7 +762,7 @@ const Visitors = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

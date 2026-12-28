@@ -1,4 +1,9 @@
-﻿// src/layouts/DashboardLayout.jsx
+/**
+ * Dashboard layout view.
+ *
+ * Data comes from: @/store/auth/authSlice
+ */
+
 import { Suspense } from "react";
 import PageLoader from "@/components/shared/PageLoader";
 import LoadErrorBanner from "@/components/shared/LoadErrorBanner";
@@ -11,7 +16,7 @@ import Navbar from "@/components/layouts/Navbar";
 import Sidebar from "@/components/layouts/Sidebar";
 import { logout } from "@/store/auth/authSlice";
 
-// --- Import routes from dashboardRoutes ------------------------------
+// --- Import routes from dashboardRoutes
 import {
   adminRoutes,
   teacherRoutes,
@@ -53,7 +58,7 @@ const defaultConfig = {
   notificationsPath: "/notifications",
 };
 
-// --- Map roles to routes ----------------------------------------------
+// --- Map roles to routes
 const routesMap = {
   admin: adminRoutes,
   teacher: teacherRoutes,
@@ -63,13 +68,17 @@ const routesMap = {
 
 const SCROLL_TOP_THRESHOLD = 20;
 
+/**
+ * Renders the dashboard layout component.
+ * Dispatches: logout.
+ */
 function DashboardLayout() {
   const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // --- Detect role properly --------------------------------------
+  // --- Detect role properly
   const role = useMemo(() => {
     const roleFromUser = user?.role || user?.role_name || user?.user_type || '';
     const roleFromStorage = localStorage.getItem('user_role') || '';
@@ -82,20 +91,20 @@ function DashboardLayout() {
   const config = useMemo(() => rolePortalConfig[role] || defaultConfig, [role]);
   const sidebarItems = useMemo(() => routesMap[role] || [], [role]);
 
-  // --- Notification count --------------------------------------------
+  // --- Notification count
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     setUnreadCount(0);
   }, []);
 
-  // --- Logout handler -------------------------------------------------
+  // --- Logout handler
   const handleLogout = useCallback(() => {
     dispatch(logout());
     navigate('/login');
   }, [dispatch, navigate]);
 
-  // --- Navigation handlers --------------------------------------------
+  // --- Navigation handlers
   const handleSettings = useCallback(() => {
     navigate(config.settingsPath);
   }, [navigate, config.settingsPath]);
@@ -104,15 +113,18 @@ function DashboardLayout() {
     navigate(config.notificationsPath);
   }, [navigate, config.notificationsPath]);
 
-  // --- State and refs -------------------------------------------------
+  // --- State and refs
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const mainRef = useRef(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
-  // --- Detect mobile screen -------------------------------------------
+  // --- Detect mobile screen
   useEffect(() => {
+    /**
+     * Event handler for resize.
+     */
     const handleResize = () => {
       setIsMobile(window.innerWidth < 1024);
     };
@@ -122,16 +134,19 @@ function DashboardLayout() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // --- Auto-close sidebar on route change (mobile) --------------------
+  // --- Auto-close sidebar on route change (mobile)
   useEffect(() => {
     setIsMobileSidebarOpen(false);
   }, [location.pathname]);
 
-  // --- Scroll handler ------------------------------------------------
+  // --- Scroll handler
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
 
+    /**
+     * Event handler for scroll.
+     */
     const handleScroll = () => {
       setShowScrollTop(el.scrollTop > SCROLL_TOP_THRESHOLD);
     };
@@ -146,7 +161,7 @@ function DashboardLayout() {
     mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // --- Toggle sidebar ------------------------------------------------
+  // --- Toggle sidebar
   const toggleMobileSidebar = useCallback(() => {
     setIsMobileSidebarOpen(prev => !prev);
   }, []);
@@ -155,7 +170,7 @@ function DashboardLayout() {
     setIsMobileSidebarOpen(false);
   }, []);
 
-  // --- Prevent body scroll when sidebar is open on mobile ------------
+  // --- Prevent body scroll when sidebar is open on mobile
   useEffect(() => {
     if (isMobile && isMobileSidebarOpen) {
       document.body.classList.add("overflow-hidden");
@@ -167,10 +182,10 @@ function DashboardLayout() {
     };
   }, [isMobile, isMobileSidebarOpen]);
 
-  // --- Render --------------------------------------------------------
+  // --- Render
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">
-      {/* Mobile Sidebar Overlay */}
+      {/* Mobile Sidebar Overlay*/}
       {isMobile && isMobileSidebarOpen && (
         <div 
           className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
@@ -186,7 +201,7 @@ function DashboardLayout() {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar*/}
       <div 
         className={`
           fixed inset-y-0 left-0 lg:static z-50 transition-transform duration-300 ease-in-out
@@ -203,9 +218,9 @@ function DashboardLayout() {
         />
       </div>
 
-      {/* Main Content Area - REMOVED padding to eliminate space between sidebar and content */}
+      {/* Main Content Area - REMOVED padding to eliminate space between sidebar and content*/}
       <div className="flex flex-col flex-1 min-w-0 h-full">
-        {/* Navbar */}
+        {/* Navbar*/}
         <Navbar
           userName={user?.full_name || user?.name || 'User'}
           userRole={role}
@@ -217,18 +232,18 @@ function DashboardLayout() {
           isMobile={isMobile}
         />
 
-        {/* Main content with proper scrolling - REMOVED padding */}
+        {/* Main content with proper scrolling - REMOVED padding*/}
         <main
           ref={mainRef}
           className="flex-1 overflow-y-auto bg-gray-50"
         >
-          {/* Content wrapper with NO padding - sidebar sits flush */}
+          {/* Content wrapper with NO padding - sidebar sits flush*/}
           <div className="w-full min-h-full">
             <LoadErrorBanner onRetry={() => setRetryCount((count) => count + 1)} /><ErrorBoundary key={`${location.pathname}:${retryCount}`}><Suspense fallback={<PageLoader />}><Outlet /></Suspense></ErrorBoundary>
           </div>
         </main>
 
-        {/* Scroll to Top Button */}
+        {/* Scroll to Top Button*/}
         {showScrollTop && (
           <button
             onClick={scrollToTop}

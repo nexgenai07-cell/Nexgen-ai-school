@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Canteen.jsx
+/**
+ * Canteen view.
+ *
+ * Data comes from: @/api/canteen.api
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -20,9 +25,9 @@ import ViewDetailsModal from "@/components/admin/canteen/ViewDetailsModal";
 import UpdateOrderStatusModal from "@/components/admin/canteen/UpdateOrderStatusModal";
 
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const Canteen = () => {
-  // --- State --------------------------------------------------------------
+  // --- State
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -55,7 +60,7 @@ const Canteen = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch Data ----------------------------------------------------------
+  // --- Fetch Data
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -98,7 +103,7 @@ const Canteen = () => {
     showToast("Canteen data refreshed", "success");
   }, [fetchData, showToast]);
 
-  // --- Helper Functions ---------------------------------------------------
+  // --- Helper Functions
   const getCategoryName = useCallback((category) => {
     if (!category) return "—";
     if (typeof category === 'string') return category;
@@ -117,7 +122,7 @@ const Canteen = () => {
     return ORDER_STATUS[status] || { label: status || "Unknown", color: "bg-gray-50 text-gray-700 border-gray-200" };
   }, []);
 
-  // --- Filter Logic ------------------------------------------------------
+  // --- Filter Logic
   const filteredMenuItems = useMemo(() => {
     if (!debouncedSearchTerm) return menuItems;
     const search = debouncedSearchTerm.toLowerCase();
@@ -154,7 +159,7 @@ const Canteen = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = currentItems.slice(startIndex, startIndex + itemsPerPage);
 
-  // --- Stats -------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const totalItems = menuItems.length;
     const availableItems = menuItems.filter(i => i.is_available !== false).length;
@@ -165,7 +170,7 @@ const Canteen = () => {
     return { totalItems, availableItems, lowStockItems, totalOrders, pendingOrders, totalRevenue, totalCategories: categories.length };
   }, [menuItems, orders, categories]);
 
-  // --- CRUD Operations ----------------------------------------------------
+  // --- CRUD Operations
   const handleSaveCategory = async () => {
     if (!categoryFormData.name) { 
       showToast("Please enter a category name", "error"); 
@@ -197,6 +202,9 @@ const Canteen = () => {
     }
   };
 
+  /**
+   * Event handler for save menu item.
+   */
   const handleSaveMenuItem = async () => {
     if (!menuFormData.name || !menuFormData.category || !menuFormData.price) {
       showToast("Please fill in all required fields", "error");
@@ -231,6 +239,9 @@ const Canteen = () => {
     }
   };
 
+  /**
+   * Event handler for add order.
+   */
   const handleAddOrder = async () => {
     if (!orderFormData.menu_item || !orderFormData.quantity) {
       showToast("Please select a menu item and quantity", "error");
@@ -256,6 +267,9 @@ const Canteen = () => {
     }
   };
 
+  /**
+   * Event handler for update order status.
+   */
   const handleUpdateOrderStatus = async (orderId, status) => {
     setSaving(true);
     try {
@@ -271,6 +285,10 @@ const Canteen = () => {
     }
   };
 
+  /**
+   * Event handler for delete.
+   * Endpoint: DELETE {apiUrl}{deletingItem}/
+   */
   const handleDelete = async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -296,14 +314,14 @@ const Canteen = () => {
   };
 
 
-  // --- Tabs -------------------------------------------------------------
+  // --- Tabs
   const tabs = [
     { id: "menu", label: "Menu Items", icon: <Utensils className="w-3 h-3 sm:w-4 sm:h-4" />, count: menuItems.length },
     { id: "orders", label: "Orders", icon: <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4" />, count: orders.length },
     { id: "categories", label: "Categories", icon: <Tag className="w-3 h-3 sm:w-4 sm:h-4" />, count: categories.length },
   ];
 
-  // --- Loading State ----------------------------------------------------
+  // --- Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -322,7 +340,7 @@ const Canteen = () => {
     );
   }
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -375,7 +393,7 @@ const Canteen = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Menu Items</p>
@@ -399,7 +417,7 @@ const Canteen = () => {
           </Card>
         </div>
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="-mb-px flex gap-3 sm:gap-6 min-w-max">
             {tabs.map((tab) => {
@@ -422,7 +440,7 @@ const Canteen = () => {
           </nav>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="p-3 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
@@ -490,7 +508,7 @@ const Canteen = () => {
               </div>
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((item) => {
@@ -609,7 +627,7 @@ const Canteen = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -778,7 +796,7 @@ const Canteen = () => {
         </Card>
       </div>
 
-      {/* Modals */}
+      {/* Modals*/}
       <CategoryModal 
         isOpen={categoryModalOpen} 
         onClose={() => { setCategoryModalOpen(false); setSelectedCategory(null); }} 
@@ -821,7 +839,7 @@ const Canteen = () => {
         loading={saving} 
       />
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog 
           open={true} 
@@ -838,7 +856,7 @@ const Canteen = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

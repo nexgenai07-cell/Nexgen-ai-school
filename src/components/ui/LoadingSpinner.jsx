@@ -1,8 +1,6 @@
 /**
- * ============================================
  * LOADING SPINNER COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Reusable loading spinner indicator
  * Features:
  * - Multiple size options (sm, md, lg)
@@ -11,53 +9,49 @@
  * - Blue accent color
  * - Custom className support
  * - Consistent styling across the app
- * 
+ *
  * Dependencies:
  * - React
- * 
+ *
  * Usage:
  * <LoadingSpinner size="lg" />
  * <LoadingSpinner size="sm" className="mt-4 px-4 sm:px-6 lg:px-8" />
- * ============================================
- */
+ *
+*/
 
 
 /**
- * ============================================
  * LOADING SPINNER COMPONENT
- * ============================================
- * 
+ *
  * Renders an animated loading spinner
- * 
+ *
  * @param {Object} props - Component props
  * @param {string} props.size - Spinner size (sm, md, lg) (default: 'md')
  * @param {string} props.className - Additional CSS classes
  * @returns {JSX.Element} Loading spinner UI
- * 
+ *
  * @example
  * // Large spinner
  * <LoadingSpinner size="lg" />
- * 
+ *
  * // Small spinner with custom class
  * <LoadingSpinner size="sm" className="mt-8 px-4 sm:px-6 lg:px-8" />
- * 
+ *
  * // Default medium spinner
  * <LoadingSpinner />
- * ============================================
- */
+ *
+*/
 export const LoadingSpinner = ({ size = 'md', className }) => {
   /**
-   * ============================================
    * SIZE CLASSES
-   * ============================================
-   * 
+   *
    * Maps size prop to Tailwind width/height classes
-   * 
+   *
    * @constant {Object} sizeClasses
    * @property {string} sm - Small (16px)
    * @property {string} md - Medium (32px)
    * @property {string} lg - Large (48px)
-   */
+*/
   const sizeClasses = {
     sm: 'w-4 h-4',
     md: 'w-8 h-8',

@@ -1,7 +1,17 @@
+/**
+ * Definitions and helpers for admin-forms.schema.
+ */
+
 import { z } from "zod";
 
+/**
+ * Helper that handles choose.
+ */
 const choose = (message) => z.coerce.string({ error: message }).min(1, message);
 
+/**
+ * Helper that handles text.
+ */
 const text = (label, max = 150) =>
   z.coerce
     .string({ error: `${label} is required` })
@@ -9,16 +19,28 @@ const text = (label, max = 150) =>
     .min(1, `${label} is required`)
     .max(max, `${label} must be ${max} characters or fewer`);
 
+/**
+ * Helper that handles note.
+ */
 const note = (label) => z.coerce.string().max(1000, `${label} must be 1000 characters or fewer`).optional();
 
+/**
+ * Helper that handles whole.
+ */
 const whole = (label) =>
   z.coerce
     .string()
     .refine((value) => /^\d+$/.test(value) && Number(value) > 0, `${label} must be a whole number above 0`);
 
+/**
+ * Helper that handles positive.
+ */
 const positive = (label) =>
   z.coerce.string().refine((value) => Number(value) > 0, `${label} must be more than 0`);
 
+/**
+ * Ends after start.
+ */
 const endAfterStart = (start, end) => [
   (values) => !values[start] || !values[end] || values[end] > values[start],
   { message: "End time must be after the start time", path: [end] },

@@ -1,7 +1,14 @@
+/**
+ * Loading state view.
+ */
+
 import { Loader2 } from "lucide-react";
 
-// ─── Loading State ─────────────────────────────────────────────────────
+// ─── Loading State
 
+/**
+ * Renders the loading state component.
+ */
 function LoadingState() {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">

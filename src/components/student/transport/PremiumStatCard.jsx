@@ -1,7 +1,14 @@
+/**
+ * Premium stat card view.
+ */
+
 import { motion } from "framer-motion";
 
-// ─── Premium Stat Card ─────────────────────────────────────────────────
+// ─── Premium Stat Card
 
+/**
+ * Renders the premium stat card component.
+ */
 function PremiumStatCard({ label, value, subtext, icon: Icon, color, delay }) {
   const colorMap = {
     indigo: { bg: "from-indigo-50 to-indigo-100/30", text: "text-indigo-600", ring: "ring-indigo-400/30" },

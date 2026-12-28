@@ -1,17 +1,30 @@
+/**
+ * Mobile attendance card view.
+ */
+
 import { Edit, Trash2, Calendar, Clock, User } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { STATUS_BADGE, STATUS_ICON, STATUS_LABELS } from "./constants";
 
+/**
+ * Renders the mobile attendance card component.
+ */
 const MobileAttendanceCard = ({ record, onView, onEdit, onDelete }) => {
   const statusBadge = STATUS_BADGE[record.status] || "bg-gray-50 text-gray-700 border-gray-200";
   const statusIcon = STATUS_ICON[record.status];
   const statusLabel = STATUS_LABELS[record.status] || record.status || "Unknown";
   
+  /**
+   * Loads student name.
+   */
   const getStudentName = (student) => {
     if (!student) return "—";
     return String(student);
   };
 
+  /**
+   * Loads student initial.
+   */
   const getStudentInitial = (student) => {
     if (!student) return "S";
     const name = String(student);

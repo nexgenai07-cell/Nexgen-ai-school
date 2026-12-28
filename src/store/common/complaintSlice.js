@@ -1,4 +1,7 @@
-// src/store/complaints/complaintSlice.js
+/**
+ * Redux slice that holds the complaint state and updates it as requests progress.
+ */
+
 
 import { createSlice } from "@reduxjs/toolkit";
 import {
@@ -18,21 +21,34 @@ const complaintSlice = createSlice({
   name: "complaints",
   initialState,
   reducers: {
+    /**
+     * Clears selected complaint.
+     *
+     * @param state The state value used by this request.
+     */
     clearSelectedComplaint: (state) => {
       state.selectedComplaint = null;
     },
 
+    /**
+     * Clears complaint error.
+     *
+     * @param state The state value used by this request.
+     */
     clearComplaintError: (state) => {
       state.error = null;
     },
   },
 
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     builder
 
-      // ==========================
       // Fetch Complaints
-      // ==========================
       .addCase(fetchComplaints.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -46,9 +62,7 @@ const complaintSlice = createSlice({
         state.error = action.payload;
       })
 
-      // ==========================
       // Fetch Complaint By Id
-      // ==========================
       .addCase(fetchComplaintById.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -62,9 +76,7 @@ const complaintSlice = createSlice({
         state.error = action.payload;
       })
 
-      // ==========================
       // Create Complaint
-      // ==========================
       .addCase(createComplaint.pending, (state) => {
         state.loading = true;
         state.error = null;

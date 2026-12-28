@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherAssignments.jsx
 
 /**
- * ============================================
  * TEACHER ASSIGNMENTS - COMPLETE (REAL API DATA)
- * ============================================
- * 
+ *
  * Purpose: Create and manage assignments
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - Create assignments with API
  * - View assignments list
@@ -24,8 +21,8 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { confirmDialog } from "@/utils/confirmDialog";
@@ -39,7 +36,7 @@ import { NotebookPen, Plus, Search, Edit, Trash2, ChevronDown, CheckCircle, XCir
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchAssignments,
   fetchSubmissions,
@@ -59,13 +56,13 @@ import AssignmentDrawer from "@/components/teacher/assignments/AssignmentDrawer"
 import GradeSubmissionsDrawer from "@/components/teacher/assignments/GradeSubmissionsDrawer";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherAssignments() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const assignments = useSelector(selectTeacherAssignments);
   const submissions = useSelector(selectTeacherSubmissions);
   const classes = useSelector(selectTeacherClasses);
@@ -74,7 +71,7 @@ export default function TeacherAssignments() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -103,7 +100,7 @@ export default function TeacherAssignments() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -128,7 +125,7 @@ export default function TeacherAssignments() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -152,12 +149,12 @@ export default function TeacherAssignments() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [assignments, submissions, classes, subjects]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -173,7 +170,7 @@ export default function TeacherAssignments() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
 
   const filteredAssignments = useMemo(() => {
     let filtered = Array.isArray(assignments) ? [...assignments] : [];
@@ -208,13 +205,13 @@ export default function TeacherAssignments() {
     return filtered;
   }, [assignments, debouncedSearchTerm, filterStatus, filterClass, filterSubject]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredAssignments.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredAssignments.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const assignmentsArray = Array.isArray(assignments) ? assignments : [];
@@ -232,8 +229,11 @@ export default function TeacherAssignments() {
     };
   }, [assignments, submissions]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for create open.
+   */
   const handleCreateOpen = () => {
     setDrawerMode("add");
     setFormData({
@@ -248,6 +248,9 @@ export default function TeacherAssignments() {
     setIsDrawerOpen(true);
   };
 
+  /**
+   * Event handler for edit open.
+   */
   const handleEditOpen = (assignment) => {
     setDrawerMode("edit");
     setFormData({
@@ -263,6 +266,10 @@ export default function TeacherAssignments() {
     setIsDrawerOpen(true);
   };
 
+  /**
+   * Event handler for save assignment.
+   * Dispatches: updateAssignment, createAssignment.
+   */
   const handleSaveAssignment = async () => {
     if (!formData.title || !formData.description || !formData.class_obj || !formData.subject || !formData.due_date || !formData.total_marks) {
       toast.error("Please fill in all required fields");
@@ -292,6 +299,10 @@ export default function TeacherAssignments() {
     }
   };
 
+  /**
+   * Event handler for delete assignment.
+   * Dispatches: deleteAssignment.
+   */
   const handleDeleteAssignment = async (id) => {
     if (!await confirmDialog("Are you sure you want to delete this assignment?")) return;
     
@@ -304,11 +315,18 @@ export default function TeacherAssignments() {
     }
   };
 
+  /**
+   * Event handler for open grade drawer.
+   */
   const handleOpenGradeDrawer = (assignment) => {
     setSelectedAssignment(assignment);
     setIsGradeDrawerOpen(true);
   };
 
+  /**
+   * Event handler for grade submission.
+   * Dispatches: gradeSubmission.
+   */
   const handleGradeSubmission = async ({ submissionId, marks_obtained, feedback }) => {
     setGrading(true);
     try {
@@ -322,6 +340,9 @@ export default function TeacherAssignments() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -330,6 +351,9 @@ export default function TeacherAssignments() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -341,8 +365,11 @@ export default function TeacherAssignments() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterClass || filterSubject;
 
-  // ─── Get Submissions for Assignment ──────────────────────────────────
+  // ─── Get Submissions for Assignment
 
+  /**
+   * Loads submissions for assignment.
+   */
   const getSubmissionsForAssignment = (assignmentId) => {
     return Array.isArray(submissions) ? submissions.filter(s => {
       const assignment = s.assignment || s.assignment_id;
@@ -350,7 +377,7 @@ export default function TeacherAssignments() {
     }) : [];
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && assignments.length === 0) {
     return (
@@ -363,12 +390,12 @@ export default function TeacherAssignments() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Assignments"
         subtitle="Create and manage assignments for your students"
@@ -395,7 +422,7 @@ export default function TeacherAssignments() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -418,7 +445,7 @@ export default function TeacherAssignments() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         <StatCard
           title="Total"
@@ -464,11 +491,11 @@ export default function TeacherAssignments() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -488,7 +515,7 @@ export default function TeacherAssignments() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -510,7 +537,7 @@ export default function TeacherAssignments() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -530,7 +557,7 @@ export default function TeacherAssignments() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -541,7 +568,7 @@ export default function TeacherAssignments() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -571,7 +598,7 @@ export default function TeacherAssignments() {
                     </div>
                   </div>
 
-                  {/* Class Filter */}
+                  {/* Class Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Class</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -601,7 +628,7 @@ export default function TeacherAssignments() {
                     </div>
                   </div>
 
-                  {/* Subject Filter */}
+                  {/* Subject Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -632,7 +659,7 @@ export default function TeacherAssignments() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -650,7 +677,7 @@ export default function TeacherAssignments() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredAssignments.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -685,7 +712,7 @@ export default function TeacherAssignments() {
         </motion.div>
       )}
 
-      {/* ─── Assignments Grid ─────────────────────────────────────────── */}
+      {/* ─── Assignments Grid*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -721,7 +748,7 @@ export default function TeacherAssignments() {
           )}
         </div>
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -810,7 +837,7 @@ export default function TeacherAssignments() {
           })}
         </motion.div>
       ) : (
-        // ─── List View ──────────────────────────────────────────────
+        // ─── List View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -887,7 +914,7 @@ export default function TeacherAssignments() {
         </motion.div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -938,7 +965,7 @@ export default function TeacherAssignments() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Assignments Module</p>
         <p className="mt-1">
@@ -950,7 +977,7 @@ export default function TeacherAssignments() {
         </p>
       </div>
 
-      {/* ─── Assignment Drawer ────────────────────────────────────────── */}
+      {/* ─── Assignment Drawer*/}
       <AssignmentDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
@@ -963,7 +990,7 @@ export default function TeacherAssignments() {
         subjectOptions={Array.isArray(subjects) ? subjects.map(s => ({ value: s.id, label: s.name })) : []}
       />
 
-      {/* ─── Grade Submissions Drawer ────────────────────────────────── */}
+      {/* ─── Grade Submissions Drawer*/}
       <GradeSubmissionsDrawer
         isOpen={isGradeDrawerOpen}
         onClose={() => setIsGradeDrawerOpen(false)}

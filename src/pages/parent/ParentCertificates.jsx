@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT CERTIFICATES COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View child certificates and achievements
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering by child
@@ -14,14 +12,14 @@
  * - View certificate details
  * - Download certificate
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/documents/documents/ - Get certificates
- * 
+ *
  * Usage:
  * <Route path="/parent/certificates" element={<ParentCertificates />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -61,6 +59,9 @@ import {
 
 const ITEMS_PER_PAGE = 10;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -74,6 +75,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   const config = {
     active: { color: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle },
@@ -93,8 +97,11 @@ const getStatusBadge = (status) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -117,8 +124,11 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Certificate Detail Drawer ──────────────────────────────────────────
+// ─── Certificate Detail Drawer
 
+/**
+ * Renders the certificate detail drawer component.
+ */
 const CertificateDetailDrawer = ({ isOpen, onClose, certificate }) => {
   if (!isOpen || !certificate) return null;
 
@@ -191,12 +201,16 @@ const CertificateDetailDrawer = ({ isOpen, onClose, certificate }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent certificates component.
+ * Dispatches: fetchParentLinks, fetchDocuments.
+ */
 const ParentCertificates = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectCertificates doesn't exist
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
@@ -204,7 +218,7 @@ const ParentCertificates = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -214,16 +228,16 @@ const ParentCertificates = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchDocuments());
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredCertificates = useMemo(() => {
     let filtered = documents;
 
@@ -252,19 +266,19 @@ const ParentCertificates = () => {
     return filtered;
   }, [documents, selectedChild, debouncedSearchTerm, filterStatus, filterType]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredCertificates.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredCertificates.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: documents.length,
     active: documents.filter(c => c.status === "active" || c.status === "approved").length,
     pending: documents.filter(c => c.status === "pending" || c.status === "submitted").length,
   }), [documents]);
 
-  // ─── Get unique document types for filter ────────────────────────────
+  // ─── Get unique document types for filter
   const documentTypes = useMemo(() => {
     const types = new Set();
     documents.forEach(doc => {
@@ -274,25 +288,37 @@ const ParentCertificates = () => {
     return Array.from(types);
   }, [documents]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for view certificate.
+   */
   const handleViewCertificate = (cert) => {
     setSelectedCert(cert);
     setIsDrawerOpen(true);
   };
 
+  /**
+   * Event handler for download.
+   */
   const handleDownload = (cert) => {
     showToast("Downloading certificate...", "info");
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -302,7 +328,7 @@ const ParentCertificates = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterType !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && documents.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -315,10 +341,10 @@ const ParentCertificates = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -337,7 +363,7 @@ const ParentCertificates = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Certificates"
@@ -360,7 +386,7 @@ const ParentCertificates = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -373,7 +399,7 @@ const ParentCertificates = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-3 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -398,7 +424,7 @@ const ParentCertificates = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -438,14 +464,14 @@ const ParentCertificates = () => {
         </div>
       </Card>
 
-      {/* Certificates List */}
+      {/* Certificates List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
           {pageItems.length === 0 ? (
             <EmptyState icon={Award} title="No certificates found" description={hasActiveFilters ? 'Try adjusting your filters' : 'Certificates will appear here'} />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((cert) => (
                   <div key={cert.id} className="p-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
@@ -475,7 +501,7 @@ const ParentCertificates = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full">
                   <thead>
@@ -541,7 +567,7 @@ const ParentCertificates = () => {
         )}
       </Card>
 
-      {/* Certificate Detail Drawer */}
+      {/* Certificate Detail Drawer*/}
       <CertificateDetailDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

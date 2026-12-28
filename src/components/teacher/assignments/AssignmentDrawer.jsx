@@ -1,15 +1,25 @@
+/**
+ * Assignment drawer view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { teacherAssignmentSchema } from "@/schemas/teacher.schema";
 import { NotebookPen, X, Save, Loader2 } from "lucide-react";
 
-// ─── Create/Edit Assignment Drawer ─────────────────────────────────────
+// ─── Create/Edit Assignment Drawer
 
+/**
+ * Renders the assignment drawer component.
+ */
 const AssignmentDrawer = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, classOptions, subjectOptions }) => {
   const { errors, validate } = useZodValidation(teacherAssignmentSchema, formData, isOpen);
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
   };

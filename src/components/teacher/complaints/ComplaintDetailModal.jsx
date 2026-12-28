@@ -1,10 +1,17 @@
+/**
+ * Complaint detail modal view.
+ */
+
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MessageSquare, Loader2, X, Save } from "lucide-react";
 import { formatDateTime, getTypeBadge } from "./utils";
 
-// ─── Complaint Detail Modal ────────────────────────────────────────────
+// ─── Complaint Detail Modal
 
+/**
+ * Renders the complaint detail modal component.
+ */
 const ComplaintDetailModal = ({ isOpen, complaint, onClose, onUpdate, loading }) => {
   const [status, setStatus] = useState("");
   const [resolutionNotes, setResolutionNotes] = useState("");
@@ -18,6 +25,9 @@ const ComplaintDetailModal = ({ isOpen, complaint, onClose, onUpdate, loading })
 
   if (!isOpen || !complaint) return null;
 
+  /**
+   * Event handler for update.
+   */
   const handleUpdate = () => {
     onUpdate({
       id: complaint.id,
@@ -28,7 +38,7 @@ const ComplaintDetailModal = ({ isOpen, complaint, onClose, onUpdate, loading })
     });
   };
 
-  // ✅ Use new API field: student_name
+  //  Use API fields: student_name
   const studentName = complaint.student_name || complaint.student?.name || "—";
 
   return (

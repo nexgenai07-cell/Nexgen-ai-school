@@ -1,3 +1,7 @@
+/**
+ * Typing indicator view.
+ */
+
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 // Same palette as ChatCompact / ChatArea / PromptCards / MessageBubble — keep these in sync.

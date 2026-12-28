@@ -1,3 +1,7 @@
+/**
+ * Definitions and helpers for user.schema.
+ */
+
 import { z } from "zod";
 
 const userFields = {

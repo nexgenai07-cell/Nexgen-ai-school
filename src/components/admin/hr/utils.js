@@ -1,3 +1,6 @@
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -11,6 +14,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -26,6 +32,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format currency.
+ */
 export const formatCurrency = (amount) => {
   if (amount === null || amount === undefined || isNaN(amount)) return "PKR 0";
   return new Intl.NumberFormat("en-PK", {
@@ -36,6 +45,9 @@ export const formatCurrency = (amount) => {
   }).format(amount);
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return "U";
   return name.charAt(0).toUpperCase();

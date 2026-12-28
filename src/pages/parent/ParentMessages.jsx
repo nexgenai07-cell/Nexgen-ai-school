@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT MESSAGES COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View and send messages
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Message statistics
@@ -17,16 +15,16 @@
  * - Search conversations
  * - Filter by status
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/communication/messages/ - Get messages
  * - POST /api/communication/messages/ - Send message
  * - PATCH /api/communication/messages/{id}/ - Update message
- * 
+ *
  * Usage:
  * <Route path="/parent/messages" element={<ParentMessages />} />
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -66,6 +64,9 @@ import {
   selectParentError,
 } from "@/store/parent/parentSlice";
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -81,6 +82,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads time ago.
+ */
 const getTimeAgo = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -100,8 +104,11 @@ const getTimeAgo = (dateString) => {
   }
 };
 
-// ─── Send Message Modal ────────────────────────────────────────────────
+// ─── Send Message Modal
 
+/**
+ * Renders the send message modal component.
+ */
 const SendMessageModal = ({ isOpen, onClose, onSubmit, loading }) => {
   const [formData, setFormData] = useState({
     receiver: "",
@@ -121,6 +128,9 @@ const SendMessageModal = ({ isOpen, onClose, onSubmit, loading }) => {
     }
   }, [isOpen]);
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
     if (errors[field]) {
@@ -128,6 +138,9 @@ const SendMessageModal = ({ isOpen, onClose, onSubmit, loading }) => {
     }
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = getFieldErrors(parentMessageSchema, formData);
@@ -211,8 +224,11 @@ const SendMessageModal = ({ isOpen, onClose, onSubmit, loading }) => {
   );
 };
 
-// ─── Message Detail Drawer ─────────────────────────────────────────────
+// ─── Message Detail Drawer
 
+/**
+ * Renders the message detail drawer component.
+ */
 const MessageDetailDrawer = ({ isOpen, onClose, message }) => {
   if (!isOpen || !message) return null;
 
@@ -284,18 +300,22 @@ const MessageDetailDrawer = ({ isOpen, onClose, message }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent messages component.
+ * Dispatches: fetchMessages, sendMessage.
+ */
 const ParentMessages = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectMessages doesn't exist
   const messages = useSelector((state) => state.parent.messages || []);
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -305,15 +325,15 @@ const ParentMessages = () => {
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchMessages());
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredMessages = useMemo(() => {
     let filtered = messages;
 
@@ -337,14 +357,14 @@ const ParentMessages = () => {
   }, [messages, debouncedSearchTerm, filterStatus]);
   const messagesPages = usePagination(filteredMessages);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: messages.length,
     unread: messages.filter(m => !m.is_read).length,
     read: messages.filter(m => m.is_read).length,
   }), [messages]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleSendMessage = async (data) => {
     setSending(true);
     try {
@@ -358,16 +378,25 @@ const ParentMessages = () => {
     }
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (message) => {
     setSelectedMessage(message);
     setIsDetailDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -375,7 +404,7 @@ const ParentMessages = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && messages.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -388,10 +417,10 @@ const ParentMessages = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -410,7 +439,7 @@ const ParentMessages = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Messages"
@@ -433,7 +462,7 @@ const ParentMessages = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -446,7 +475,7 @@ const ParentMessages = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-3 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -471,7 +500,7 @@ const ParentMessages = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <div className="flex-1 relative">
@@ -507,14 +536,14 @@ const ParentMessages = () => {
         </div>
       </Card>
 
-      {/* Messages List */}
+      {/* Messages List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
           {filteredMessages.length === 0 ? (
             <EmptyState icon={Mail} title="No messages found" description={hasActiveFilters ? 'Try adjusting your filters' : 'Messages will appear here'} />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {messagesPages.pageItems.map((message) => (
                   <div
@@ -549,7 +578,7 @@ const ParentMessages = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full">
                   <thead>
@@ -609,7 +638,7 @@ const ParentMessages = () => {
 <Pagination {...messagesPages} />
       </Card>
 
-      {/* Send Message Modal */}
+      {/* Send Message Modal*/}
       <SendMessageModal
         isOpen={isSendModalOpen}
         onClose={() => setIsSendModalOpen(false)}
@@ -617,7 +646,7 @@ const ParentMessages = () => {
         loading={sending}
       />
 
-      {/* Message Detail Drawer */}
+      {/* Message Detail Drawer*/}
       <MessageDetailDrawer
         isOpen={isDetailDrawerOpen}
         onClose={() => setIsDetailDrawerOpen(false)}

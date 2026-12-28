@@ -1,5 +1,12 @@
+/**
+ * Utils view.
+ */
+
 import { CheckCircle, XCircle, AlertTriangle, Info, Bug } from "lucide-react";
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -16,6 +23,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads level badge.
+ */
 export const getLevelBadge = (level) => {
   switch(level?.toLowerCase()) {
     case 'info':
@@ -33,6 +43,9 @@ export const getLevelBadge = (level) => {
   }
 };
 
+/**
+ * Loads level icon.
+ */
 export const getLevelIcon = (level) => {
   switch(level?.toLowerCase()) {
     case 'info':
@@ -50,6 +63,9 @@ export const getLevelIcon = (level) => {
   }
 };
 
+/**
+ * Loads level label.
+ */
 export const getLevelLabel = (level) => {
   if (!level) return "Unknown";
   return level.charAt(0).toUpperCase() + level.slice(1);

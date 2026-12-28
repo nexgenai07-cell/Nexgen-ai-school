@@ -1,6 +1,10 @@
+/**
+ * Event filters view.
+ */
+
 import { Search } from "lucide-react";
 
-// --- Event Filters Component ------------------------------------------
+// --- Event Filters Component
 const EventFilters = ({ search, setSearch, filterStatus, setFilterStatus }) => {
   const statusOptions = [
     { value: 'all', label: 'All Status' },

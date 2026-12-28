@@ -1,14 +1,24 @@
+/**
+ * Load error banner view.
+ */
+
 import { useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { AlertCircle, RefreshCw, X } from "lucide-react";
 import { clearLoadError, getFailedPath, subscribeToLoadErrors } from "@/utils/loadErrors";
 
+/**
+ * Renders the load error banner component.
+ */
 function LoadErrorBanner({ onRetry }) {
   const { pathname } = useLocation();
   const failedPath = useSyncExternalStore(subscribeToLoadErrors, getFailedPath);
 
   if (failedPath !== pathname) return null;
 
+  /**
+   * Helper that handles retry.
+   */
   const retry = () => {
     clearLoadError();
     onRetry();

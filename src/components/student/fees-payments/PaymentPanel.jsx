@@ -1,9 +1,19 @@
+/**
+ * Payment panel view.
+ */
+
 import { CreditCard, CheckCircle, AlertCircle, Receipt, User } from "lucide-react";
 import { getStudentName, getFeeTitle } from "./utils";
 
-// ─── Payment Panel ─────────────────────────────────────────────────────
+// ─── Payment Panel
 
+/**
+ * Renders the payment panel component.
+ */
 function PaymentPanel({ selectedFee, loading, onPay }) {
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -13,6 +23,9 @@ function PaymentPanel({ selectedFee, loading, onPay }) {
     }).format(amount || 0);
   };
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {

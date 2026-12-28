@@ -1,10 +1,8 @@
-// src/routes/TeacherRoutes.jsx
 
 /**
- * ============================================
  * TEACHER ROUTES - COMPLETE
- * ============================================
- */
+ *
+*/
 
 import { lazy } from "react";
 import { Route } from "react-router-dom";
@@ -31,18 +29,15 @@ const TeacherPayroll = lazy(() => import("@/pages/teacher/TeacherPayroll"));
 const TeacherPredictions = lazy(() => import("@/pages/teacher/TeacherPredictions"));
 const TeacherRecommendations = lazy(() => import("@/pages/teacher/TeacherRecommendations"));
 
-// ─── Existing Teacher Pages ────────────────────────────────────────────
+// ─── Existing Teacher Pages
 
-// ─── New Teacher Pages ──────────────────────────────────────────────────
+// ─── New Teacher Pages
 
-// ─── Placeholder Components for Missing Pages ──────────────────────────
+// ─── Placeholder Components for Missing Pages
 
 
 // Placeholders for pages not yet created
-// ✅ REMOVED: const TeacherLeaves = () => <PlaceholderPage title="Leave Management" />;
-// const TeacherPayroll = () => <PlaceholderPage title="Payroll" />;
-// const TeacherPredictions = () => <PlaceholderPage title="Predictions" />;
-// const TeacherRecommendations = () => <PlaceholderPage title="Recommendations" />;
+//  REMOVED: const TeacherLeaves = () => <PlaceholderPage title="Leave Management" />;
 
 const TeacherRoutes = (
   <Route
@@ -50,10 +45,10 @@ const TeacherRoutes = (
       <RoleRoute allowedRoles={["Teacher"]} />
     }
   >
-    {/* ─── Dashboard ────────────────────────────────────────────────── */}
+    {/* ─── Dashboard*/}
     <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
 
-    {/* ─── Academic Management ────────────────────────────────────── */}
+    {/* ─── Academic Management*/}
     <Route path="/teacher/attendance" element={<TeacherAttendance />} />
     <Route path="/teacher/assignments" element={<TeacherAssignments />} />
     <Route path="/teacher/marks-entry" element={<TeacherGrades />} />
@@ -63,26 +58,26 @@ const TeacherRoutes = (
     <Route path="/teacher/behavior-logs" element={<TeacherBehaviorLogs />} />
     <Route path="/teacher/ptm" element={<TeacherPTM />} />
 
-    {/* ─── Submissions ────────────────────────────────────────────── */}
+    {/* ─── Submissions*/}
     <Route path="/teacher/submissions" element={<TeacherSubmissions />} />
 
-    {/* ─── Communication ────────────────────────────────────────────── */}
+    {/* ─── Communication*/}
     <Route path="/teacher/complaints" element={<TeacherComplaints />} />
     <Route path="/teacher/messages" element={<TeacherMessages />} />
     <Route path="/teacher/notifications" element={<TeacherNotifications />} />
 
-    {/* ─── Events ────────────────────────────────────────────────────── */}
+    {/* ─── Events*/}
     <Route path="/teacher/events" element={<TeacherEvents />} />
 
-    {/* ─── HR ────────────────────────────────────────────────────────── */}
+    {/* ─── HR*/}
     <Route path="/teacher/leaves" element={<TeacherLeaves />} />
     <Route path="/teacher/payroll" element={<TeacherPayroll />} />
 
-    {/* ─── Analytics ────────────────────────────────────────────────── */}
+    {/* ─── Analytics*/}
     <Route path="/teacher/predictions" element={<TeacherPredictions />} />
     <Route path="/teacher/recommendations" element={<TeacherRecommendations />} />
 
-    {/* ─── Profile & Settings ────────────────────────────────────── */}
+    {/* ─── Profile & Settings*/}
     <Route path="/teacher/profile" element={<TeacherProfile />} />
     <Route path="/teacher/settings" element={<TeacherSettings />} />
   </Route>

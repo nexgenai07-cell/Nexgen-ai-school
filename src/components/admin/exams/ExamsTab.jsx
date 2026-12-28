@@ -1,3 +1,7 @@
+/**
+ * Exams tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Edit, Trash2, Calendar, Eye, X, AlertCircle, Loader2, GraduationCap, User, ChevronDown, Filter } from "lucide-react";
@@ -8,7 +12,7 @@ import Pagination from "@/components/admin/common/TablePagination";
 import { STATUS_STYLES, STATUS_ICONS, STATUS_LABELS, EXAM_TYPES } from "./constants";
 import { formatDate } from "./utils";
 
-// ============= TAB COMPONENTS =============
+//  TAB COMPONENTS
 
 // 1. Exams Tab
 const ExamsTab = ({
@@ -60,7 +64,7 @@ const ExamsTab = ({
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <Card className="p-4 border-l-4 border-l-blue-500">
           <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -90,7 +94,7 @@ const ExamsTab = ({
       </div>
 
       <Card className="p-0 overflow-hidden shadow-sm border border-gray-100">
-        {/* Filters */}
+        {/* Filters*/}
         <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">

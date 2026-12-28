@@ -1,7 +1,14 @@
+/**
+ * Stat card view.
+ */
+
 import { motion } from "framer-motion";
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 function StatCard({ label, value, icon: Icon, color = "indigo", delay = 0, isLoading = false }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600",

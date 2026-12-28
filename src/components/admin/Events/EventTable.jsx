@@ -1,10 +1,14 @@
+/**
+ * Event table view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { CheckCircle, Calendar, Users, Clock, Edit, Trash2, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import Pagination from "@/components/admin/common/TablePagination";
 import { formatDate, getStatus } from "./utils";
 
-// --- Event Table Component ---------------------------------------------
+// --- Event Table Component
 const EventTable = ({ 
   data, currentPage, totalPages, totalItems, onPageChange, 
   onEdit, onDelete, onViewParticipants 

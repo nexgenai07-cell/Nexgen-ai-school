@@ -1,12 +1,14 @@
+/**
+ * Asynchronous Redux actions for the setting feature.
+ */
+
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import settingsService from "@/api/setting.api"
 
 /**
- * ===========================================
  * Fetch Profile
  * GET /auth/profile
- * ===========================================
- */
+*/
 export const fetchProfile = createAsyncThunk(
   "settings/fetchProfile",
   async (role, { rejectWithValue }) => {
@@ -22,11 +24,9 @@ export const fetchProfile = createAsyncThunk(
 );
 
 /**
- * ===========================================
  * Update Profile
  * PATCH /auth/profile
- * ===========================================
- */
+*/
 export const updateProfile = createAsyncThunk(
   "settings/updateProfile",
   async (profileData, { rejectWithValue }) => {
@@ -43,11 +43,9 @@ export const updateProfile = createAsyncThunk(
 );
 
 /**
- * ===========================================
  * Replace Profile
  * PUT /auth/profile
- * ===========================================
- */
+*/
 export const replaceProfile = createAsyncThunk(
   "settings/replaceProfile",
   async ({ role, profileData }, { rejectWithValue }) => {
@@ -65,11 +63,9 @@ export const replaceProfile = createAsyncThunk(
 );
 
 /**
- * ===========================================
  * Change Password
  * PUT /auth/change-password
- * ===========================================
- */
+*/
 export const changePassword = createAsyncThunk(
   "settings/changePassword",
   async (passwordData, { rejectWithValue }) => {

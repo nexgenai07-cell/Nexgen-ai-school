@@ -1,3 +1,7 @@
+/**
+ * Definitions and helpers for constants.
+ */
+
 import { Building2, Users, Calendar, DollarSign, TrendingUp } from "lucide-react";
 
 

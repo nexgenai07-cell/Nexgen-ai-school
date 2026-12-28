@@ -1,12 +1,21 @@
+/**
+ * Custom hook: use behavior actions.
+ *
+ * Data comes from: @/api/attendance.api
+ */
+
 import { useState } from "react";
 import * as attendanceEndpoints from "@/api/attendance.api";
 
+/**
+ * Custom hook for behavior actions.
+ */
 export function useBehaviorActions({ refetch, showToast }) {
   const [selectedLog, setSelectedLog] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
-  // --- View Detail --------------------------------------------------
+  // --- View Detail
   const handleView = async (log) => {
     setLoadingDetail(true);
     try {
@@ -23,7 +32,7 @@ export function useBehaviorActions({ refetch, showToast }) {
     }
   };
 
-  // --- Export CSV --------------------------------------------------
+  // --- Export CSV
   const exportCSV = (logs) => {
     if (!logs || logs.length === 0) {
       showToast("No data to export.", "error");

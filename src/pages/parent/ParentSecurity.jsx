@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT SECURITY PAGE
- * ============================================
- * 
+ *
  * Purpose: Security monitoring for parents
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Child entry/exit logs
  * - Access logs tracking
@@ -13,7 +11,7 @@
  * - Real-time security monitoring
  * - Date filtering
  * - Security status indicators
- * 
+ *
  * Dependencies:
  * - react for component
  * - react-redux for state management
@@ -21,11 +19,11 @@
  * - @/components/ui/Card for containers
  * - @/components/ui/Badge for status indicators
  * - @/modules/parent/store/parentThunks for data fetching
- * 
+ *
  * Usage:
  * <Route path="/parent/security" element={<ParentSecurity />} />
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -55,6 +53,10 @@ import {
 } from "@/store/parent/parentThunks";
 import { selectSelectedChild } from "@/store/parent/parentSlice";
 
+/**
+ * Renders the parent security component.
+ * Dispatches: fetchEntryExitLogs, fetchAccessLogs, fetchVisitors.
+ */
 const ParentSecurity = () => {
   const dispatch = useDispatch();
   const selectedChild = useSelector(selectSelectedChild);
@@ -72,6 +74,9 @@ const ParentSecurity = () => {
     }
   }, [dispatch, selectedChild]);
 
+  /**
+   * Loads status badge.
+   */
   const getStatusBadge = (status) => {
     switch (status?.toLowerCase()) {
       case "entry":
@@ -89,6 +94,9 @@ const ParentSecurity = () => {
     }
   };
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (date) => {
     if (!date) return "N/A";
     const d = new Date(date);
@@ -99,6 +107,9 @@ const ParentSecurity = () => {
     });
   };
 
+  /**
+   * Helper that handles format time.
+   */
   const formatTime = (date) => {
     if (!date) return "N/A";
     const d = new Date(date);
@@ -108,6 +119,9 @@ const ParentSecurity = () => {
     });
   };
 
+  /**
+   * Helper that handles filter by date.
+   */
   const filterByDate = (items) => {
     if (dateFilter === "today") {
       const today = new Date().toDateString();
@@ -135,6 +149,9 @@ const ParentSecurity = () => {
     return items;
   };
 
+  /**
+   * Helper that handles filter by search.
+   */
   const filterBySearch = (items) => {
     if (!searchTerm) return items;
     const term = searchTerm.toLowerCase();
@@ -173,7 +190,7 @@ const ParentSecurity = () => {
         bgColor="bg-parent-light"
       />
 
-      {/* ─── Stats Overview ────────────────────────────────────────────── */}
+      {/* ─── Stats Overview*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <Card className="p-4 text-center">
           <div className="flex items-center justify-center gap-2 text-blue-600">
@@ -212,7 +229,7 @@ const ParentSecurity = () => {
         </Card>
       </div>
 
-      {/* ─── Filters ────────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <Card>
         <div className="p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -253,7 +270,7 @@ const ParentSecurity = () => {
         </div>
       </Card>
 
-      {/* ─── Tab Navigation ────────────────────────────────────────────── */}
+      {/* ─── Tab Navigation*/}
       <div className="flex flex-wrap gap-2 border-b border-gray-200">
         <button
           onClick={() => setActiveTab("entry-exit")}
@@ -296,9 +313,9 @@ const ParentSecurity = () => {
         </button>
       </div>
 
-      {/* ─── Tab Content ────────────────────────────────────────────────── */}
+      {/* ─── Tab Content*/}
 
-      {/* Entry/Exit Logs */}
+      {/* Entry/Exit Logs*/}
       {activeTab === "entry-exit" && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -364,7 +381,7 @@ const ParentSecurity = () => {
         </Card>
       )}
 
-      {/* Access Logs */}
+      {/* Access Logs*/}
       {activeTab === "access" && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -413,7 +430,7 @@ const ParentSecurity = () => {
         </Card>
       )}
 
-      {/* Visitors */}
+      {/* Visitors*/}
       {activeTab === "visitors" && (
         <Card>
           <div className="p-4 sm:p-6">

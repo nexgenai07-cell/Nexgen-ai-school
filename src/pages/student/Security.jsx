@@ -1,28 +1,25 @@
-// src/modules/student/pages/Security.jsx
 
 /**
- * ============================================
  * STUDENT SECURITY & BEHAVIOR LOGS - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Displays student's behavior logs and security settings
  * Used by: Student module routes
- * 
+ *
  * Based on Postman Collection:
  * - GET /api/attendance/behavior-logs/ - List behavior logs
  * - GET /api/attendance/behavior-logs/{id}/ - Retrieve behavior log
  * - POST /api/auth/change-password/ - Change password
  * - POST /api/auth/logout-all/ - Logout from all devices
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from behavior logs (read-only)
  * - teacher_name from behavior logs (read-only)
  * - user_name from profile (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -66,11 +63,14 @@ import * as authEndpoints from "@/api/auth.api";
 import { fetchProfile } from "@/store/student/studentThunks";
 import { selectStudentProfile } from "@/store/student/studentSlice";
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads student name.
+ */
 const getStudentName = (log) => {
   if (!log) return null;
-  // ✅ 1. PRIORITY: Use student_name from API (new field!)
+  //  1. PRIORITY: Use student_name from API (new field!)
   if (log.student_name && log.student_name !== 'null') return log.student_name;
   // 2. FALLBACK: Use student object
   if (log.student) {
@@ -81,9 +81,12 @@ const getStudentName = (log) => {
   return null;
 };
 
+/**
+ * Loads teacher name.
+ */
 const getTeacherName = (log) => {
   if (!log) return null;
-  // ✅ 1. PRIORITY: Use teacher_name from API (new field!)
+  //  1. PRIORITY: Use teacher_name from API (new field!)
   if (log.teacher_name && log.teacher_name !== 'null') return log.teacher_name;
   // 2. FALLBACK: Use teacher object
   if (log.teacher) {
@@ -94,6 +97,9 @@ const getTeacherName = (log) => {
   return null;
 };
 
+/**
+ * Loads user name.
+ */
 const getUserName = (profile) => {
   if (!profile) return null;
   if (profile.user_name && profile.user_name !== 'null') return profile.user_name;
@@ -106,8 +112,11 @@ const getUserName = (profile) => {
   return null;
 };
 
-// ─── Toast Notification ───────────────────────────────────────────────
+// ─── Toast Notification
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -139,8 +148,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Premium Stat Card ─────────────────────────────────────────────────
+// ─── Premium Stat Card
 
+/**
+ * Renders the premium stat card component.
+ */
 function PremiumStatCard({ label, value, subtext, icon: Icon, color, delay }) {
   const colorMap = {
     student: { bg: "from-indigo-50 to-indigo-100/30", text: "text-indigo-600", ring: "ring-indigo-400/30" },
@@ -187,9 +199,15 @@ function PremiumStatCard({ label, value, subtext, icon: Icon, color, delay }) {
   );
 }
 
-// ─── Behavior Log Card ───────────────────────────────────────────────
+// ─── Behavior Log Card
 
+/**
+ * Renders the behavior log card component.
+ */
 function BehaviorLogCard({ log, index }) {
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -212,6 +230,9 @@ function BehaviorLogCard({ log, index }) {
     }
   };
 
+  /**
+   * Loads type config.
+   */
   const getTypeConfig = (type) => {
     const map = {
       positive: { color: "bg-emerald-100 text-emerald-700", icon: ThumbsUp, label: "Positive" },
@@ -221,6 +242,9 @@ function BehaviorLogCard({ log, index }) {
     return map[type?.toLowerCase()] || map.neutral;
   };
 
+  /**
+   * Loads severity config.
+   */
   const getSeverityConfig = (severity) => {
     const map = {
       low: { color: "bg-blue-100 text-blue-700", label: "Low" },
@@ -297,8 +321,11 @@ function BehaviorLogCard({ log, index }) {
   );
 }
 
-// ─── Password Change Modal ────────────────────────────────────────────
+// ─── Password Change Modal
 
+/**
+ * Renders the password change modal component.
+ */
 function PasswordChangeModal({ isOpen, onClose, onSubmit, loading }) {
   const [formData, setFormData] = useState({
     current_password: "",
@@ -312,6 +339,9 @@ function PasswordChangeModal({ isOpen, onClose, onSubmit, loading }) {
   });
   const [errors, setErrors] = useState({});
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = getFieldErrors(passwordChangeSchema, formData);
@@ -321,6 +351,9 @@ function PasswordChangeModal({ isOpen, onClose, onSubmit, loading }) {
     await onSubmit(formData);
   };
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -329,6 +362,9 @@ function PasswordChangeModal({ isOpen, onClose, onSubmit, loading }) {
     }
   };
 
+  /**
+   * Toggles password.
+   */
   const togglePassword = (field) => {
     setShowPasswords(prev => ({ ...prev, [field]: !prev[field] }));
   };
@@ -479,8 +515,11 @@ function PasswordChangeModal({ isOpen, onClose, onSubmit, loading }) {
   );
 }
 
-// ─── Empty State ───────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the premium empty state component.
+ */
 function PremiumEmptyState({ icon: Icon, title, description, action }) {
   return (
     <motion.div
@@ -512,8 +551,12 @@ function PremiumEmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the security component.
+ * Dispatches: fetchProfile.
+ */
 function Security() {
   const dispatch = useDispatch();
   const profile = useSelector(selectStudentProfile);
@@ -527,14 +570,14 @@ function Security() {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isPasswordSubmitting, setIsPasswordSubmitting] = useState(false);
 
-  // ─── State ──────────────────────────────────────────────────────────
+  // ─── State
   const [behaviorLogs, setBehaviorLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [, setError] = useState(null);
 
   const containerRef = useRef(null);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────
+  // ─── Fetch Data
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -547,7 +590,7 @@ function Security() {
       const data = logsResponse.data?.results || logsResponse.data || [];
       setBehaviorLogs(data);
       
-      // Debug: Check for new API fields
+      // Debug: Check for API fields
       if (data.length > 0) {
       }
     } catch (err) {
@@ -566,7 +609,7 @@ function Security() {
     fetchData();
   }, []);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading) return;
 
@@ -585,7 +628,7 @@ function Security() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = behaviorLogs?.length || 0;
     const positive = behaviorLogs?.filter((l) => l.type?.toLowerCase() === "positive").length || 0;
@@ -595,7 +638,7 @@ function Security() {
     return { total, positive, negative, neutral };
   }, [behaviorLogs]);
 
-  // ─── Filter logs ──────────────────────────────────────────────
+  // ─── Filter logs
   const filteredLogs = useMemo(() => {
     if (!behaviorLogs) return [];
     
@@ -617,8 +660,11 @@ function Security() {
   }, [behaviorLogs, filterType, debouncedSearchTerm]);
   const logsPages = usePagination(filteredLogs);
 
-  // ─── Handlers ──────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await fetchData();
@@ -626,6 +672,9 @@ function Security() {
     setToast({ message: "Behavior logs refreshed", type: "info" });
   };
 
+  /**
+   * Event handler for change password.
+   */
   const handleChangePassword = async (data) => {
     setIsPasswordSubmitting(true);
     try {
@@ -641,6 +690,9 @@ function Security() {
     }
   };
 
+  /**
+   * Event handler for logout all.
+   */
   const handleLogoutAll = async () => {
     if (await confirmDialog("Are you sure you want to log out from all devices?")) {
       try {
@@ -652,7 +704,7 @@ function Security() {
     }
   };
 
-  // ─── Types for filter ──────────────────────────────────────────
+  // ─── Types for filter
   const typeOptions = useMemo(() => {
     const types = new Set();
     behaviorLogs?.forEach((log) => {
@@ -681,7 +733,7 @@ function Security() {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Security & Behavior"
         subtitle="Monitor your behavior logs and account security"
@@ -723,7 +775,7 @@ function Security() {
 
       <div className="mt-6" />
 
-      {/* ─── Stats ────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="stat-card-animate">
           <PremiumStatCard
@@ -767,7 +819,7 @@ function Security() {
         </div>
       </div>
 
-      {/* ─── Security Status Banner ────────────────────────────────── */}
+      {/* ─── Security Status Banner*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -802,7 +854,7 @@ function Security() {
         </div>
       </motion.div>
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -850,7 +902,7 @@ function Security() {
           </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Filter Chips*/}
         <AnimatePresence>
           {showFilters && (
             <motion.div
@@ -898,7 +950,7 @@ function Security() {
         </AnimatePresence>
       </motion.div>
 
-      {/* ─── Behavior Logs ────────────────────────────────────────────── */}
+      {/* ─── Behavior Logs*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -943,7 +995,7 @@ function Security() {
         )}
       </motion.div>
 
-      {/* ─── Password Change Modal ──────────────────────────────────── */}
+      {/* ─── Password Change Modal*/}
       <AnimatePresence>
         {isPasswordModalOpen && (
           <PasswordChangeModal
@@ -955,7 +1007,7 @@ function Security() {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Security & Behavior Module</p>
       </div>

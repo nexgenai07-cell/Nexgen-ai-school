@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT PTM COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View and manage PTM meetings
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering by child
@@ -15,16 +13,16 @@
  * - Mark attendance
  * - View meeting details
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/ptm/ptm/ - Get PTM events
  * - GET /api/ptm/ptm-meetings/ - Get meetings
  * - GET /api/ptm/ptm-attendees/ - Get attendees
- * 
+ *
  * Usage:
  * <Route path="/parent/ptm" element={<ParentPTM />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -67,6 +65,9 @@ import {
 
 const ITEMS_PER_PAGE = 10;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -81,6 +82,9 @@ const formatDate = (dateString) => {
 };
 
 
+/**
+ * Loads meeting status badge.
+ */
 const getMeetingStatusBadge = (status) => {
   const config = {
     scheduled: { color: "bg-blue-50 text-blue-700 border-blue-200", icon: Clock },
@@ -99,8 +103,11 @@ const getMeetingStatusBadge = (status) => {
 };
 
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -123,8 +130,11 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Meeting Detail Drawer ──────────────────────────────────────────────
+// ─── Meeting Detail Drawer
 
+/**
+ * Renders the meeting detail drawer component.
+ */
 const MeetingDetailDrawer = ({ isOpen, onClose, meeting }) => {
   if (!isOpen || !meeting) return null;
 
@@ -220,12 +230,16 @@ const MeetingDetailDrawer = ({ isOpen, onClose, meeting }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent ptm component.
+ * Dispatches: fetchParentLinks, fetchPTM, fetchPTMMeetings, fetchPTMAttendees.
+ */
 const ParentPTM = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectPTM, selectPTMMeetings, selectPTMAttendees don't exist
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
@@ -235,7 +249,7 @@ const ParentPTM = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -244,10 +258,10 @@ const ParentPTM = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchPTM());
@@ -255,7 +269,7 @@ const ParentPTM = () => {
     dispatch(fetchPTMAttendees());
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredMeetings = useMemo(() => {
     let filtered = meetings;
 
@@ -279,12 +293,12 @@ const ParentPTM = () => {
     return filtered;
   }, [meetings, selectedChild, debouncedSearchTerm, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredMeetings.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredMeetings.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     totalPTM: ptm.length,
     totalMeetings: meetings.length,
@@ -293,11 +307,14 @@ const ParentPTM = () => {
     attended: attendees.filter(a => a.attended).length,
   }), [ptm, meetings, attendees]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for view meeting.
+   */
   const handleViewMeeting = (meeting) => {
     setSelectedMeeting(meeting);
     setIsDrawerOpen(true);
@@ -305,6 +322,9 @@ const ParentPTM = () => {
 
 
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -313,7 +333,7 @@ const ParentPTM = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && meetings.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -326,10 +346,10 @@ const ParentPTM = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -348,7 +368,7 @@ const ParentPTM = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="PTM"
@@ -371,7 +391,7 @@ const ParentPTM = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -384,7 +404,7 @@ const ParentPTM = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -416,7 +436,7 @@ const ParentPTM = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -445,14 +465,14 @@ const ParentPTM = () => {
         </div>
       </Card>
 
-      {/* Meetings List */}
+      {/* Meetings List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
           {pageItems.length === 0 ? (
             <EmptyState icon={Calendar} title="No meetings found" description={hasActiveFilters ? 'Try adjusting your filters' : 'Meetings will appear here'} />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((meeting) => (
                   <div key={meeting.id} className="p-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
@@ -474,7 +494,7 @@ const ParentPTM = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full">
                   <thead>
@@ -536,7 +556,7 @@ const ParentPTM = () => {
         )}
       </Card>
 
-      {/* Meeting Detail Drawer */}
+      {/* Meeting Detail Drawer*/}
       <MeetingDetailDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

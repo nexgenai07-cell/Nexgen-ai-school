@@ -1,25 +1,22 @@
-// src/modules/parent/pages/ParentComplaint.jsx
 
 /**
- * ============================================
  * PARENT COMPLAINT COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Parent complaint page for submitting and tracking complaints
  * Used by: Parent module routes
- * 
+ *
  * API Endpoints:
  * - GET /api/communication/messages/ - Fetch complaints (messages)
  * - POST /api/communication/messages/ - Create complaint
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - sender_name from messages (read-only)
  * - receiver_name from messages (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -53,19 +50,23 @@ import CreateComplaintModal from "@/components/parent/complaint/CreateComplaintM
 import ComplaintDetailDrawer from "@/components/parent/complaint/ComplaintDetailDrawer";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent complaint component.
+ * Dispatches: fetchParentLinks, fetchComplaints, setSelectedChild, createComplaint.
+ */
 const ParentComplaint = () => {
   const dispatch = useDispatch();
   
-  // ─── Redux State ──────────────────────────────────────────────────
+  // ─── Redux State
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
   const complaints = useSelector(selectComplaints);
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -79,7 +80,7 @@ const ParentComplaint = () => {
   const [toast, setToast] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // ─── Data Fetching ────────────────────────────────────────────────
+  // ─── Data Fetching
   const loadData = async () => {
     try {
       await Promise.all([
@@ -96,7 +97,7 @@ const ParentComplaint = () => {
     loadData();
   }, [dispatch]);
 
-  // ─── Stats ────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = complaints?.length || 0;
     const pending = complaints?.filter(c => c.status?.toLowerCase() === "pending").length || 0;
@@ -107,7 +108,7 @@ const ParentComplaint = () => {
     return { total, pending, inProgress, resolved, rejected };
   }, [complaints]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredComplaints = useMemo(() => {
     let filtered = complaints || [];
 
@@ -147,17 +148,21 @@ const ParentComplaint = () => {
     return filtered;
   }, [complaints, selectedChild, debouncedSearchTerm, filterStatus, filterType, filterSeverity]);
 
-  // ─── Pagination ──────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredComplaints.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredComplaints.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Handlers ────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     dispatch(setSelectedChild(childId));
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for create complaint.
+   * Dispatches: createComplaint.
+   */
   const handleCreateComplaint = async (data) => {
     setCreating(true);
     try {
@@ -181,11 +186,17 @@ const ParentComplaint = () => {
     }
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (complaint) => {
     setSelectedComplaint(complaint);
     setIsDetailDrawerOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -193,6 +204,9 @@ const ParentComplaint = () => {
     setToast({ message: "Complaints refreshed", type: "info" });
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -203,7 +217,7 @@ const ParentComplaint = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterType !== "all" || filterSeverity !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && complaints.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50/50 p-4 lg:p-6">
@@ -221,7 +235,7 @@ const ParentComplaint = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="min-h-screen bg-gray-50/50 p-4 lg:p-6">
       <AnimatePresence>
@@ -234,7 +248,7 @@ const ParentComplaint = () => {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Complaints"
         subtitle="Submit and track your complaints"
@@ -261,7 +275,7 @@ const ParentComplaint = () => {
         }
       />
 
-      {/* ─── Error State ──────────────────────────────────────────────── */}
+      {/* ─── Error State*/}
       {error && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -279,7 +293,7 @@ const ParentComplaint = () => {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -330,7 +344,7 @@ const ParentComplaint = () => {
         </motion.div>
       </div>
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -400,7 +414,7 @@ const ParentComplaint = () => {
         </div>
       </motion.div>
 
-      {/* ─── Complaint List ────────────────────────────────────────────── */}
+      {/* ─── Complaint List*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -411,7 +425,7 @@ const ParentComplaint = () => {
           <EmptyState icon={MessageSquare} title="No complaints found" description={hasActiveFilters || selectedChild ? 'Try adjusting your filters' : 'Submit a new complaint to get started'} />
         ) : (
           <>
-            {/* Mobile Card View */}
+            {/* Mobile Card View*/}
             <div className="block sm:hidden">
               {pageItems.map((complaint) => (
                 <div key={complaint.id} className="p-4 hover:bg-indigo-50/30 transition-colors border-b border-gray-100">
@@ -437,7 +451,7 @@ const ParentComplaint = () => {
               ))}
             </div>
 
-            {/* Desktop Table View */}
+            {/* Desktop Table View*/}
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full min-w-[800px]">
                 <thead>
@@ -492,7 +506,7 @@ const ParentComplaint = () => {
               </table>
             </div>
 
-            {/* Pagination */}
+            {/* Pagination*/}
             <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm">
               <span className="text-xs text-gray-500">
                 Showing {startIndex + 1} to {Math.min(startIndex + ITEMS_PER_PAGE, filteredComplaints.length)} of {filteredComplaints.length} entries
@@ -521,14 +535,14 @@ const ParentComplaint = () => {
         )}
       </motion.div>
 
-      {/* ─── Create Complaint Modal ──────────────────────────────────── */}
+      {/* ─── Create Complaint Modal*/}
       <AnimatePresence>
         {isCreateModalOpen && (
           <CreateComplaintModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onSubmit={handleCreateComplaint} loading={creating}>{children}</CreateComplaintModal>
         )}
       </AnimatePresence>
 
-      {/* ─── Complaint Detail Drawer ──────────────────────────────────── */}
+      {/* ─── Complaint Detail Drawer*/}
       <AnimatePresence>
         {isDetailDrawerOpen && selectedComplaint && (
           <ComplaintDetailDrawer
@@ -542,7 +556,7 @@ const ParentComplaint = () => {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Complaints Module</p>
       </div>

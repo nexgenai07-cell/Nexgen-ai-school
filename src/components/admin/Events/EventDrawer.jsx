@@ -1,3 +1,7 @@
+/**
+ * Event drawer view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { eventSchema } from "@/schemas/admin-forms.schema";
@@ -5,7 +9,7 @@ import { useState, useEffect } from "react";
 import { X, RefreshCw, CheckCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-// --- Event Drawer ------------------------------------------------------
+// --- Event Drawer
 const EventDrawer = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(eventSchema, formData, isOpen);
 
@@ -27,6 +31,9 @@ const EventDrawer = ({ isOpen, onClose, mode, formData, setFormData, onSave, loa
     }
   }, [isOpen, formData.event_date]);
 
+  /**
+   * Event handler for date change.
+   */
   const handleDateChange = (e) => {
     const newDate = e.target.value;
     setDate(newDate);
@@ -41,6 +48,9 @@ const EventDrawer = ({ isOpen, onClose, mode, formData, setFormData, onSave, loa
     }
   };
 
+  /**
+   * Event handler for time change.
+   */
   const handleTimeChange = (e) => {
     const newTime = e.target.value;
     setTime(newTime);

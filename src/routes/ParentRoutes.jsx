@@ -1,8 +1,7 @@
 /**
- * ============================================
- * PARENT ROUTES - UPDATED WITH COMBINED PAGES
- * ============================================
- */
+ * PARENT ROUTES
+ *
+*/
 
 import { lazy } from "react";
 import { Route } from "react-router-dom";
@@ -32,7 +31,7 @@ const ParentCertificates = lazy(() => import("@/pages/parent/ParentCertificates"
 const ParentSubmissions = lazy(() => import("@/pages/parent/ParentSubmissions"));
 const ParentChat = lazy(() => import("@/pages/parent/ParentChat"));
 
-// ─── Parent Pages ──────────────────────────────────────────────────────
+// ─── Parent Pages
 // Core Pages
 
 // Combined Pages (New)
@@ -45,56 +44,56 @@ const ParentRoutes = (
       <RoleRoute allowedRoles={["Parent"]} />
     }
   >
-    {/* ─── Dashboard ────────────────────────────────────────────────── */}
+    {/* ─── Dashboard*/}
     <Route path="/parent/dashboard" element={<ParentDashboard />} />
 
-    {/* ─── Child Management ────────────────────────────────────────── */}
+    {/* ─── Child Management*/}
     <Route path="/parent/attendance" element={<Attendance />} />
     <Route path="/parent/grades" element={<Grades />} />
     <Route path="/parent/behavior-logs" element={<BehaviorLogs />} />
     <Route path="/parent/student-details" element={<ParentStudentDetails />} />
 
-    {/* ─── Communication ────────────────────────────────────────────── */}
+    {/* ─── Communication*/}
     <Route path="/parent/complaints" element={<ParentComplaint />} />
     <Route path="/parent/notifications" element={<ParentNotification />} />
     <Route path="/parent/messages" element={<ParentMessages />} />
 
-    {/* ─── Financial ────────────────────────────────────────────────── */}
+    {/* ─── Financial*/}
     <Route path="/parent/fees" element={<FeesPayments />} />
     <Route path="/parent/finance" element={<ParentFinance />} />
 
-    {/* ─── Security ────────────────────────────────────────────────── */}
+    {/* ─── Security*/}
     <Route path="/parent/security" element={<ParentSecurity />} />
 
-    {/* ─── Analytics ────────────────────────────────────────────────── */}
+    {/* ─── Analytics*/}
     <Route path="/parent/analytics" element={<ParentAnalytics />} />
 
-    {/* ─── Events ────────────────────────────────────────────────────── */}
+    {/* ─── Events*/}
     <Route path="/parent/events" element={<Events />} />
     <Route path="/parent/calendar" element={<ParentCalendar />} />
 
-    {/* ─── Transport ────────────────────────────────────────────────── */}
+    {/* ─── Transport*/}
     <Route path="/parent/transport" element={<ParentTransport />} />
 
-    {/* ─── Library ──────────────────────────────────────────────────── */}
+    {/* ─── Library*/}
     <Route path="/parent/library" element={<ParentLibrary />} />
 
-    {/* ─── Canteen ────────────────────────────────────────────────── */}
+    {/* ─── Canteen*/}
     <Route path="/parent/canteen" element={<ParentCanteen />} />
 
-    {/* ─── PTM ────────────────────────────────────────────────────── */}
+    {/* ─── PTM*/}
     <Route path="/parent/ptm" element={<ParentPTM />} />
 
-    {/* ─── Certificates ────────────────────────────────────────────── */}
+    {/* ─── Certificates*/}
     <Route path="/parent/certificates" element={<ParentCertificates />} />
 
-    {/* ─── Submissions ────────────────────────────────────────────── */}
+    {/* ─── Submissions*/}
     <Route path="/parent/submissions" element={<ParentSubmissions />} />
 
-    {/* ─── Chat ────────────────────────────────────────────────────── */}
+    {/* ─── Chat*/}
     <Route path="/parent/chat" element={<ParentChat />} />
 
-    {/* ─── Profile & Settings ────────────────────────────────────── */}
+    {/* ─── Profile & Settings*/}
     <Route path="/parent/profile" element={<ParentProfile />} />
     <Route path="/parent/settings" element={<ParentSettings />} />
   </Route>

@@ -1,5 +1,12 @@
-// ─── Info Item ─────────────────────────────────────────────────────────
+/**
+ * Info item view.
+ */
 
+// ─── Info Item
+
+/**
+ * Renders the info item component.
+ */
 function InfoItem({ label, value, icon: Icon, isEditing, name, onChange, type = "text", placeholder }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b border-gray-50 last:border-0 gap-2 sm:gap-4">

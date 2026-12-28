@@ -1,8 +1,14 @@
-// src/components/admin/Inventory/InventoryFilters.jsx
+/**
+ * Inventory filters view.
+ */
+
 import { Search, Filter, ChevronDown, X } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the inventory filters component.
+ */
 const InventoryFilters = ({
   searchTerm,
   setSearchTerm,

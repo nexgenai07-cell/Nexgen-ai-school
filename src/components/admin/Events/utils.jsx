@@ -1,8 +1,12 @@
+/**
+ * Utils view.
+ */
+
 import { AlertCircle, CheckCircle, Calendar, Trophy, Clock } from "lucide-react";
 
-// --- API Endpoints ------------------------------------------------------
+// --- API Endpoints
 
-// --- Helper Functions --------------------------------------------------
+// --- Helper Functions
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -12,6 +16,9 @@ export const formatDate = (dateString) => {
   });
 };
 
+/**
+ * Loads status.
+ */
 export const getStatus = (dateString) => {
   if (!dateString) return { label: "Upcoming", color: "bg-blue-50 text-blue-700 border-blue-200" };
   const eventDate = new Date(dateString);
@@ -23,6 +30,9 @@ export const getStatus = (dateString) => {
   return { label: "Scheduled", color: "bg-blue-50 text-blue-700 border-blue-200" };
 };
 
+/**
+ * Loads status color.
+ */
 export const getStatusColor = (status) => {
   const colors = {
     upcoming: "bg-blue-50 text-blue-700 border-blue-200",
@@ -34,6 +44,9 @@ export const getStatusColor = (status) => {
   return colors[status] || "bg-gray-50 text-gray-700 border-gray-200";
 };
 
+/**
+ * Loads status icon.
+ */
 export const getStatusIcon = (status) => {
   const icons = {
     upcoming: <Clock className="w-3 h-3" />,
@@ -45,6 +58,9 @@ export const getStatusIcon = (status) => {
   return icons[status] || null;
 };
 
+/**
+ * Loads status label.
+ */
 export const getStatusLabel = (status) => {
   const labels = {
     upcoming: "Upcoming",

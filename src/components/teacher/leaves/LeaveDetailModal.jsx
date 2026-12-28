@@ -1,19 +1,26 @@
+/**
+ * Leave detail modal view.
+ */
+
 import { confirmDialog } from "@/utils/confirmDialog";
 import { motion } from "framer-motion";
 import { Trash2, Edit, FileText, CalendarDays, X, Users } from "lucide-react";
 import { formatDate, formatDateTime, calculateDuration, getStatusBadge, getLeaveTypeLabel } from "./utils";
 
-// ─── Leave Detail Modal ──────────────────────────────────────────────
+// ─── Leave Detail Modal
 
+/**
+ * Renders the leave detail modal component.
+ */
 const LeaveDetailModal = ({ isOpen, leave, onClose, onDelete, onEdit, loading }) => {
   if (!isOpen || !leave) return null;
 
   const status = leave.status || 'pending';
   const isPending = status === 'pending';
   
-  // ✅ Use new API field: employee_name
+  //  Use API fields: employee_name
   const employeeName = leave.employee_name || leave.employee?.name || 'You';
-  // ✅ Calculate duration if not provided
+  //  Calculate duration if not provided
   const duration = leave.duration || calculateDuration(leave.start_date, leave.end_date) || '—';
 
   return (
@@ -53,7 +60,7 @@ const LeaveDetailModal = ({ isOpen, leave, onClose, onDelete, onEdit, loading })
           </div>
 
           <div className="space-y-3">
-            {/* ✅ Show employee name if available */}
+            {/*  Show employee name if available*/}
             {employeeName && (
               <div className="flex items-start gap-3">
                 <Users className="w-4 h-4 text-gray-400 mt-0.5" />

@@ -1,11 +1,9 @@
 /**
- * ============================================
  * MODAL COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Reusable popup/dialog component
  * Used across: All dashboards for confirmations, forms, details
- * 
+ *
  * Features:
  * - Backdrop overlay with blur
  * - Close on outside click
@@ -13,28 +11,28 @@
  * - Custom title, body, and footer
  * - Scrollable body
  * - Close button in header
- * 
+ *
  * Structure:
- * ┌─────────────────────────────────────────┐
+ * ┌┐
  * │ ██████████████████████████████████████ │ ← Backdrop overlay
- * │  ┌─────────────────────────────────┐    │
+ * │  ┌┐    │
  * │  │ Title              [✕]          │    │ ← Header
- * │  ├─────────────────────────────────┤    │
+ * │  ├┤    │
  * │  │                                 │    │
  * │  │  Main Content (children)        │    │ ← Body (scrollable)
  * │  │                                 │    │
- * │  ├─────────────────────────────────┤    │
+ * │  ├┤    │
  * │  │  [Cancel]  [Confirm]           │    │ ← Footer (optional)
- * │  └─────────────────────────────────┘    │
- * └─────────────────────────────────────────┘
- * ============================================
- */
+ * │  └┘    │
+ * └┘
+ *
+*/
 
 import { X } from "lucide-react";
 
 /**
  * Modal Component
- * 
+ *
  * @component
  * @param {Object} props
  * @param {boolean} props.open - Controls modal visibility (true = visible)
@@ -44,13 +42,13 @@ import { X } from "lucide-react";
  * @param {ReactNode} props.footer - Optional footer with action buttons
  * @param {string} props.size - Modal width: 'sm' | 'md' | 'lg' | 'xl' (default: 'md')
  * @returns {JSX.Element} Rendered modal or null if closed
- * 
+ *
  * @example
  * // Basic modal
  * <Modal open={open} onClose={() => setOpen(false)} title="Student Details">
  *   <p>Student information goes here.</p>
  * </Modal>
- * 
+ *
  * @example
  * // Modal with footer buttons
  * <Modal
@@ -66,13 +64,13 @@ import { X } from "lucide-react";
  * >
  *   <p>Are you sure you want to delete this student?</p>
  * </Modal>
- * 
+ *
  * @example
  * // Large modal for forms/tables
  * <Modal open={open} onClose={() => setOpen(false)} title="Attendance Report" size="lg">
  *   <AttendanceTable />
  * </Modal>
- */
+*/
 function Modal({
   open,
   onClose,
@@ -103,7 +101,7 @@ function Modal({
         p-4 backdrop-blur-sm"
       onClick={onClose}
     >
-      {/* Modal Container */}
+      {/* Modal Container*/}
       <div
         className={`
           relative
@@ -120,7 +118,7 @@ function Modal({
         // Prevent closing when clicking inside modal
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header: Title + Close Button */}
+        {/* Header: Title + Close Button*/}
         <div
           className="
             flex items-center justify-between
@@ -131,7 +129,7 @@ function Modal({
             {title}
           </h2>
 
-          {/* Close Button */}
+          {/* Close Button*/}
           <button
             onClick={onClose}
             className="
@@ -145,12 +143,12 @@ function Modal({
           </button>
         </div>
 
-        {/* Body: Main content with scroll */}
+        {/* Body: Main content with scroll*/}
         <div className="max-h-[70vh] overflow-y-auto p-6">
           {children}
         </div>
 
-        {/* Footer: Optional action buttons */}
+        {/* Footer: Optional action buttons*/}
         {footer && (
           <div
             className="

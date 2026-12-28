@@ -1,10 +1,7 @@
-// src/modules/student/pages/Exams.jsx
 
 /**
- * ============================================
  * STUDENT EXAMS - COMPLETE WITH RESULTS
- * ============================================
- * 
+ *
  * Features:
  * - View all exams with status (Upcoming/Today/Completed)
  * - View results with marks, percentage, grade, GPA
@@ -16,18 +13,18 @@
  * - Print results
  * - Real-time progress bars
  * - Premium UI/UX
- * 
+ *
  * API Endpoints:
  * - GET /api/exams/exams/ - List exams
  * - GET /api/exams/results/ - List results
  * - GET /api/exams/grade-scale/ - List grade scale
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - class_name, subject_name, teacher_name (exams)
  * - student_name, exam_name (results)
  * - grade, percentage, gpa (results)
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -52,8 +49,12 @@ import ExamDetailsModal from "@/components/student/exams/ExamDetailsModal";
 import EmptyState from "@/components/student/exams/EmptyState";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the exams component.
+ * Dispatches: fetchExams, fetchResults, fetchGradeScale.
+ */
 function Exams() {
   const dispatch = useDispatch();
   const exams = useSelector(selectStudentExams);
@@ -73,11 +74,15 @@ function Exams() {
   const [showFilters, setShowFilters] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Load Data ──────────────────────────────────────────────────────
+  // ─── Load Data
   useEffect(() => {
     loadData();
   }, [dispatch]);
 
+  /**
+   * Helper that handles load data.
+   * Dispatches: fetchExams, fetchResults, fetchGradeScale.
+   */
   const loadData = async () => {
     try {
       await Promise.all([
@@ -91,6 +96,9 @@ function Exams() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -98,7 +106,7 @@ function Exams() {
     setToast({ message: "Exams refreshed", type: "info" });
   };
 
-  // ─── Stats ──────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = exams?.length || 0;
     const completed = exams?.filter((e) => getExamStatus(e).label === "Completed").length || 0;
@@ -111,14 +119,14 @@ function Exams() {
     return { total, completed, upcoming, today, withResults, avgScore };
   }, [exams, results]);
 
-  // ─── Get Result for Exam ──────────────────────────────────────────
+  // ─── Get Result for Exam
   const getResultForExam = (examId) => {
     if (!examId) return null;
     const result = results?.find((r) => r.exam === examId);
     return result || null;
   };
 
-  // ─── Filter & Sort ─────────────────────────────────────────────────
+  // ─── Filter & Sort
   const filteredExams = useMemo(() => {
     if (!exams || exams.length === 0) return [];
     
@@ -159,7 +167,7 @@ function Exams() {
   }, [exams, filterStatus, filterType, debouncedSearchTerm, sortBy, sortOrder]);
   const examsPages = usePagination(filteredExams);
 
-  // ─── Type Options ──────────────────────────────────────────────────
+  // ─── Type Options
   const examTypes = useMemo(() => {
     const types = new Set();
     exams?.forEach(e => {
@@ -168,16 +176,22 @@ function Exams() {
     return Array.from(types);
   }, [exams]);
 
-  // ─── Handlers ──────────────────────────────────────────────────────
+  // ─── Handlers
   const handleViewDetails = (exam) => {
     setSelectedExam(exam);
     setShowDetailsModal(true);
   };
 
+  /**
+   * Event handler for print.
+   */
   const handlePrint = () => {
     window.print();
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -187,14 +201,14 @@ function Exams() {
     setShowFilters(false);
   };
 
-  // ─── Loading ────────────────────────────────────────────────────────
+  // ─── Loading
   if (loading && !exams?.length) {
     return (
       <LoadingState label="Loading exams..." />
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="min-h-screen bg-gray-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -202,7 +216,7 @@ function Exams() {
           {toast && <Toast {...toast} onClose={() => setToast(null)} />}
         </AnimatePresence>
 
-        {/* ─── Page Header ────────────────────────────────────────────── */}
+        {/* ─── Page Header*/}
         <PageHeader
           title="Exams"
           subtitle="View your exam schedule and results"
@@ -222,7 +236,7 @@ function Exams() {
 
         <div className="mt-6" />
 
-        {/* ─── Stats ──────────────────────────────────────────────────── */}
+        {/* ─── Stats*/}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
           <StatCard label="Total Exams" value={stats.total} icon={BookOpen} color="purple" delay={0.05} />
           <StatCard label="Completed" value={stats.completed} icon={CheckCircle} color="emerald" delay={0.1} />
@@ -238,7 +252,7 @@ function Exams() {
           />
         </div>
 
-        {/* ─── Results Summary Banner ────────────────────────────────── */}
+        {/* ─── Results Summary Banner*/}
         {stats.withResults > 0 && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -267,10 +281,10 @@ function Exams() {
           </motion.div>
         )}
 
-        {/* ─── Filters ────────────────────────────────────────────────── */}
+        {/* ─── Filters*/}
         <div className="bg-white rounded-xl border border-gray-100 p-4 mb-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -290,7 +304,7 @@ function Exams() {
               )}
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all ${
@@ -310,7 +324,7 @@ function Exams() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -402,7 +416,7 @@ function Exams() {
           </AnimatePresence>
         </div>
 
-        {/* ─── Results Count ──────────────────────────────────────────── */}
+        {/* ─── Results Count*/}
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-gray-500">
             {filteredExams.length} exam{filteredExams.length !== 1 ? 's' : ''}
@@ -410,7 +424,7 @@ function Exams() {
           </p>
         </div>
 
-        {/* ─── Exams List ────────────────────────────────────────────── */}
+        {/* ─── Exams List*/}
         {filteredExams.length === 0 ? (
           <EmptyState
             icon={BookOpen}
@@ -442,12 +456,12 @@ function Exams() {
 </>
         )}
 
-        {/* ─── Footer ────────────────────────────────────────────────── */}
+        {/* ─── Footer*/}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Exams Module</p>
         </div>
 
-        {/* ─── Details Modal ───────────────────────────────────────────── */}
+        {/* ─── Details Modal*/}
         <AnimatePresence>
           {showDetailsModal && selectedExam && (
             <ExamDetailsModal

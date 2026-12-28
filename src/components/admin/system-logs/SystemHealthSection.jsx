@@ -1,9 +1,16 @@
+/**
+ * System health section view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { useMemo } from "react";
 import { Database, CheckCircle, XCircle, RefreshCw, AlertTriangle, Wifi, WifiOff, Gauge, Cpu as CpuIcon, HardDrive as HardDriveIcon, Power } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 
+/**
+ * Renders the system health section component.
+ */
 const SystemHealthSection = ({ stats, loading, onRefresh }) => {
   const overallHealth = useMemo(() => {
     const healthyItems = [
@@ -95,7 +102,7 @@ const SystemHealthSection = ({ stats, loading, onRefresh }) => {
 
   return (
     <div className="space-y-3 md:space-y-4">
-      {/* Overall Status Banner */}
+      {/* Overall Status Banner*/}
       <div className={`rounded-xl p-3 sm:p-4 md:p-5 border ${overallHealth.border} ${overallHealth.bg} flex flex-col sm:flex-row items-center justify-between gap-3`}>
         <div className="flex items-center gap-3">
           <div className={`p-2 rounded-full ${overallHealth.bg} border ${overallHealth.border}`}>
@@ -122,7 +129,7 @@ const SystemHealthSection = ({ stats, loading, onRefresh }) => {
         </div>
       </div>
 
-      {/* Health Metrics Grid */}
+      {/* Health Metrics Grid*/}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
         {healthMetrics.map((metric) => (
           <Card key={metric.id} className="p-3 md:p-4 hover:shadow-md transition-all duration-200">

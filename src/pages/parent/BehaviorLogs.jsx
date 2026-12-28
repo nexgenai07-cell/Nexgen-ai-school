@@ -1,24 +1,21 @@
-// src/modules/parent/pages/BehaviorLogs.jsx
 
 /**
- * ============================================
  * PARENT BEHAVIOR LOGS COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View child behavior records and feedback
  * Used by: Parent module routes
- * 
+ *
  * API Endpoints:
  * - GET /api/attendance/behavior-logs/ - Get behavior logs
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from behavior logs (read-only)
  * - teacher_name from behavior logs (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -59,12 +56,15 @@ import {
 
 import { setSelectedChild } from "@/store/parent/parentSlice";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 const ITEMS_PER_PAGE = 10;
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -85,6 +85,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -100,8 +103,11 @@ const formatDateTime = (dateString) => {
   }
 };
 
-// ─── Toast ─────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -129,8 +135,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Badge Components ──────────────────────────────────────────────────
+// ─── Badge Components
 
+/**
+ * Loads type badge.
+ */
 const getTypeBadge = (type) => {
   if (type === "positive" || type === "Positive") {
     return (
@@ -148,6 +157,9 @@ const getTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads severity badge.
+ */
 const getSeverityBadge = (severity) => {
   const config = {
     low: "bg-blue-100 text-blue-700",
@@ -162,8 +174,11 @@ const getSeverityBadge = (severity) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children, loading }) => {
   if (loading) {
     return (
@@ -200,8 +215,11 @@ const ChildSelector = ({ onSelect, selectedChild, children, loading }) => {
   );
 };
 
-// ─── Behavior Detail Drawer ─────────────────────────────────────────────
+// ─── Behavior Detail Drawer
 
+/**
+ * Renders the behavior detail drawer component.
+ */
 const BehaviorDetailDrawer = ({ isOpen, onClose, log }) => {
   if (!isOpen || !log) return null;
 
@@ -294,12 +312,16 @@ const BehaviorDetailDrawer = ({ isOpen, onClose, log }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the behavior logs component.
+ * Dispatches: fetchParentLinks, fetchBehaviorLogs, fetchBehaviorStats, setSelectedChild.
+ */
 const BehaviorLogs = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
   const logs = useSelector(selectBehaviorLogs);
@@ -307,7 +329,7 @@ const BehaviorLogs = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterType, setFilterType] = useState("all");
@@ -318,7 +340,7 @@ const BehaviorLogs = () => {
   const [toast, setToast] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   const loadData = async () => {
     try {
       await Promise.all([
@@ -336,7 +358,7 @@ const BehaviorLogs = () => {
     loadData();
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredLogs = useMemo(() => {
     let filtered = logs || [];
 
@@ -372,22 +394,28 @@ const BehaviorLogs = () => {
     return filtered;
   }, [logs, selectedChild, debouncedSearchTerm, filterType, filterSeverity]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredLogs.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     dispatch(setSelectedChild(childId));
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (log) => {
     setSelectedLog(log);
     setIsDrawerOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -395,6 +423,9 @@ const BehaviorLogs = () => {
     setToast({ message: "Behavior logs refreshed", type: "info" });
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterType("all");
@@ -404,7 +435,7 @@ const BehaviorLogs = () => {
 
   const hasActiveFilters = searchTerm || filterType !== "all" || filterSeverity !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && logs.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50/50 p-4 lg:p-6">
@@ -422,7 +453,7 @@ const BehaviorLogs = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="min-h-screen bg-gray-50/50 p-4 lg:p-6">
       <AnimatePresence>
@@ -435,7 +466,7 @@ const BehaviorLogs = () => {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Behavior Logs"
         subtitle="View your child's behavior records and feedback"
@@ -455,7 +486,7 @@ const BehaviorLogs = () => {
         }
       />
 
-      {/* ─── Error State ────────────────────────────────────────────── */}
+      {/* ─── Error State*/}
       {error && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -473,7 +504,7 @@ const BehaviorLogs = () => {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -512,7 +543,7 @@ const BehaviorLogs = () => {
         </motion.div>
       </div>
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -568,7 +599,7 @@ const BehaviorLogs = () => {
         </div>
       </motion.div>
 
-      {/* ─── Logs List ────────────────────────────────────────────────── */}
+      {/* ─── Logs List*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -579,7 +610,7 @@ const BehaviorLogs = () => {
           <EmptyState icon={MessageSquare} title="No behavior logs found" description={hasActiveFilters || selectedChild ? 'Try adjusting your filters' : 'Behavior records will appear here'} />
         ) : (
           <>
-            {/* Mobile Card View */}
+            {/* Mobile Card View*/}
             <div className="block sm:hidden">
               {pageItems.map((log) => (
                 <div key={log.id} className="p-4 hover:bg-indigo-50/30 transition-colors border-b border-gray-100">
@@ -606,7 +637,7 @@ const BehaviorLogs = () => {
               ))}
             </div>
 
-            {/* Desktop Table View */}
+            {/* Desktop Table View*/}
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full min-w-[800px]">
                 <thead>
@@ -656,7 +687,7 @@ const BehaviorLogs = () => {
               </table>
             </div>
 
-            {/* Pagination */}
+            {/* Pagination*/}
             <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between text-sm">
               <span className="text-xs text-gray-500">
                 Showing {startIndex + 1} to {Math.min(startIndex + ITEMS_PER_PAGE, filteredLogs.length)} of {filteredLogs.length} entries
@@ -685,7 +716,7 @@ const BehaviorLogs = () => {
         )}
       </motion.div>
 
-      {/* ─── Behavior Detail Drawer ──────────────────────────────────── */}
+      {/* ─── Behavior Detail Drawer*/}
       <AnimatePresence>
         {isDrawerOpen && selectedLog && (
           <BehaviorDetailDrawer
@@ -699,7 +730,7 @@ const BehaviorLogs = () => {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Behavior Logs Module</p>
       </div>

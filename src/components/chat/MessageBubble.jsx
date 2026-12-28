@@ -1,3 +1,7 @@
+/**
+ * Message bubble view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { useSelector } from "react-redux";
@@ -20,6 +24,9 @@ const ROLE_THEMES = {
 // Fallback (original indigo → blue) for unknown/missing roles.
 const DEFAULT_THEME = { primary: INDIGO, hover: BLUE };
 
+/**
+ * Renders the avatar component.
+ */
 function Avatar({ isUser, compact }) {
   // Responsive size classes based on compact prop and screen size
   const sizeClasses = compact

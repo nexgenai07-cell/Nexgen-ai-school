@@ -1,16 +1,23 @@
+/**
+ * Message detail modal view.
+ */
+
 import { confirmDialog } from "@/utils/confirmDialog";
 import { motion } from "framer-motion";
 import { MessageSquare, Reply, Trash2, MailOpen, Clock, X } from "lucide-react";
 import { formatDate, getStatusBadge, getInitials, getRandomColor } from "./utils";
 
-// ─── Message Detail Modal ──────────────────────────────────────────────
+// ─── Message Detail Modal
 
+/**
+ * Renders the message detail modal component.
+ */
 const MessageDetailModal = ({ isOpen, message, onClose, onReply, onDelete, onMarkRead, loading, getSenderName, getReceiverName }) => {
   if (!isOpen || !message) return null;
 
   const isRead = message.is_read === true || message.is_read === 'true';
   
-  // ✅ Use smart name resolvers that prioritize sender_name/receiver_name
+  //  Use smart name resolvers that prioritize sender_name/receiver_name
   const senderName = getSenderName(message);
   const receiverName = getReceiverName(message);
 

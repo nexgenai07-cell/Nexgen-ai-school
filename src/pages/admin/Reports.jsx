@@ -1,4 +1,7 @@
-// src/modules/admin/pages/Reports.jsx
+/**
+ * Reports view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -26,7 +29,7 @@ import { Badge } from "@/components/ui/Badge";
 import { FadeIn } from "@/components/admin/animations/index.jsx";
 import api from "@/lib/axiosInstance";
 
-// ─── API Endpoints ──────────────────────────────────────────────────
+// ─── API Endpoints
 const STUDENTS_API = "/users/students/";
 const TEACHERS_API = "/users/teachers/";
 const ATTENDANCE_API = "/attendance/attendance/";
@@ -38,7 +41,7 @@ const EVENTS_API = "/events/events/";
 const MESSAGES_API = "/communication/messages/";
 const NOTIFICATIONS_API = "/communication/notifications/";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatCurrency = (amount) => {
   const numAmount = Number(amount);
   if (isNaN(numAmount) || numAmount === 0) {
@@ -55,6 +58,9 @@ const formatCurrency = (amount) => {
   }).format(numAmount);
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -68,7 +74,7 @@ const formatDate = (dateString) => {
   }
 };
 
-// ─── Stats Card Component ──────────────────────────────────────────────
+// ─── Stats Card Component
 const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, subtitle }) => (
   <Card className="p-3 md:p-4 hover:shadow-md transition-shadow duration-200 border-l-4 border-l-blue-500">
     <div className="flex items-center justify-between gap-2">
@@ -84,7 +90,7 @@ const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, subtitle }) =>
   </Card>
 );
 
-// ─── Report Card Component ─────────────────────────────────────────────
+// ─── Report Card Component
 const ReportCard = ({ 
   title, 
   description, 
@@ -156,7 +162,7 @@ const ReportCard = ({
   );
 };
 
-// ─── Preview Modal Component ───────────────────────────────────────────
+// ─── Preview Modal Component
 const PreviewModal = ({ isOpen, onClose, reportType, data }) => {
   const handleExportPreview = useCallback(() => {
     if (data && data.length > 0) {
@@ -244,7 +250,7 @@ const PreviewModal = ({ isOpen, onClose, reportType, data }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Reports = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -255,7 +261,7 @@ const Reports = () => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewType, setPreviewType] = useState('');
 
-  // ─── Report Data State ──────────────────────────────────────────────
+  // ─── Report Data State
   const [reportData, setReportData] = useState({
     students: { total: 0, newThisMonth: 0, data: [] },
     teachers: { total: 0, active: 0, data: [] },
@@ -269,20 +275,20 @@ const Reports = () => {
     notifications: { total: 0, unread: 0, data: [] },
   });
 
-  // ─── Filter State ────────────────────────────────────────────────────
+  // ─── Filter State
   const [dateRange, setDateRange] = useState({
     from: "",
     to: "",
   });
   const [showFilters, setShowFilters] = useState(false);
 
-  // ─── Toast Helper ──────────────────────────────────────────────────
+  // ─── Toast Helper
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Safe Fetch Helper ──────────────────────────────────────────────
+  // ─── Safe Fetch Helper
   const safeFetch = useCallback(async (url, fallbackData = []) => {
     try {
       const response = await api.get(url);
@@ -293,7 +299,7 @@ const Reports = () => {
     }
   }, []);
 
-  // ─── Fetch All Data ──────────────────────────────────────────────────
+  // ─── Fetch All Data
   const fetchReportData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -496,14 +502,14 @@ const Reports = () => {
     fetchReportData();
   }, [fetchReportData]);
 
-  // ─── Refresh Handler ─────────────────────────────────────────────────
+  // ─── Refresh Handler
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchReportData();
     showToast("Reports refreshed successfully", "success");
   }, [fetchReportData, showToast]);
 
-  // ─── Report Generation Handlers ──────────────────────────────────────
+  // ─── Report Generation Handlers
   const generateReport = useCallback(async (type) => {
     setGenerating(type);
     try {
@@ -615,7 +621,7 @@ const Reports = () => {
     showToast('Filters cleared', 'info');
   }, [showToast]);
 
-  // ─── Report Definitions ──────────────────────────────────────────────
+  // ─── Report Definitions
   const reports = useMemo(() => [
     {
       id: "student",
@@ -673,7 +679,7 @@ const Reports = () => {
     },
   ], [reportData]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -692,7 +698,7 @@ const Reports = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -726,7 +732,7 @@ const Reports = () => {
           </div>
         )}
 
-        {/* ─── Stats Overview ────────────────────────────────────────────── */}
+        {/* ─── Stats Overview*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <StatsCard
             label="Total Students"
@@ -762,7 +768,7 @@ const Reports = () => {
           />
         </div>
 
-        {/* ─── Filters Section ────────────────────────────────────────────── */}
+        {/* ─── Filters Section*/}
         {showFilters && (
           <Card className="p-3 md:p-4 border-gray-100">
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 items-end">
@@ -791,7 +797,7 @@ const Reports = () => {
           </Card>
         )}
 
-        {/* ─── Reports Grid ────────────────────────────────────────────────── */}
+        {/* ─── Reports Grid*/}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
           {reports.map((report) => (
             <ReportCard
@@ -810,7 +816,7 @@ const Reports = () => {
           ))}
         </div>
 
-        {/* ─── Export Options ─────────────────────────────────────────────── */}
+        {/* ─── Export Options*/}
         <Card className="p-4 md:p-6 border-2 border-dashed border-gray-200 hover:border-blue-300 transition-all duration-300">
           <div className="flex flex-col items-center justify-center py-6 md:py-8">
             <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-amber-50 flex items-center justify-center mb-3 md:mb-4">
@@ -835,7 +841,7 @@ const Reports = () => {
           </div>
         </Card>
 
-        {/* ─── Preview Modal ───────────────────────────────────────────────── */}
+        {/* ─── Preview Modal*/}
         <PreviewModal
           isOpen={previewOpen}
           onClose={() => {
@@ -846,7 +852,7 @@ const Reports = () => {
           data={previewData}
         />
 
-        {/* ─── Toast ───────────────────────────────────────────────────────── */}
+        {/* ─── Toast*/}
         {toast && (
           <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
             toast.type === "success" ? "bg-emerald-600" : 

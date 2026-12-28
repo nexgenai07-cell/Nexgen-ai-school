@@ -1,3 +1,7 @@
+/**
+ * Create complaint modal view.
+ */
+
 import { getFieldErrors } from "@/hooks/useZodValidation";
 import { parentComplaintSchema } from "@/schemas/portal.schema";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -6,8 +10,11 @@ import { motion } from "framer-motion";
 import { X, AlertCircle, Send, Loader2 } from "lucide-react";
 import { COMPLAINT_TYPES, SEVERITY_LEVELS } from "./constants";
 
-// ─── Create Complaint Modal ──────────────────────────────────────────
+// ─── Create Complaint Modal
 
+/**
+ * Renders the create complaint modal component.
+ */
 const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) => {
   const [formData, setFormData] = useState({
     title: "",
@@ -33,6 +40,9 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
     }
   }, [isOpen]);
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
     if (errors[field]) {
@@ -40,6 +50,9 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
     }
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = getFieldErrors(parentComplaintSchema, formData);
@@ -77,7 +90,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Title */}
+          {/* Title*/}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Title <span className="text-red-500">*</span>
@@ -92,7 +105,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
             {errors.title && <p className="text-xs text-red-500 mt-1">{errors.title}</p>}
           </div>
 
-          {/* Complaint Type */}
+          {/* Complaint Type*/}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Complaint Type <span className="text-red-500">*</span>
@@ -110,7 +123,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
             {errors.complaint_type && <p className="text-xs text-red-500 mt-1">{errors.complaint_type}</p>}
           </div>
 
-          {/* Student/Child */}
+          {/* Student/Child*/}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Related Child <span className="text-red-500">*</span>
@@ -130,7 +143,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
             {errors.student_id && <p className="text-xs text-red-500 mt-1">{errors.student_id}</p>}
           </div>
 
-          {/* Severity */}
+          {/* Severity*/}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">Severity</label>
             <div className="grid grid-cols-3 gap-3">
@@ -151,7 +164,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
             </div>
           </div>
 
-          {/* Description */}
+          {/* Description*/}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Description <span className="text-red-500">*</span>
@@ -166,7 +179,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
             {errors.description && <p className="text-xs text-red-500 mt-1">{errors.description}</p>}
           </div>
 
-          {/* Against User (Optional) */}
+          {/* Against User (Optional)*/}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Against (Optional)
@@ -181,7 +194,7 @@ const CreateComplaintModal = ({ isOpen, onClose, onSubmit, loading, children }) 
 <FieldError message={errors.against_user} />
           </div>
 
-          {/* Buttons */}
+          {/* Buttons*/}
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
             <button
               type="button"

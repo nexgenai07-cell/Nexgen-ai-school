@@ -1,40 +1,46 @@
-// src/modules/parent/store/parentThunks.js
 
 /**
- * ============================================
  * PARENT THUNKS - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Async thunks for parent API calls
  * Used by: parentSlice
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from parent profile (read-only)
  * - student_name from parent links (read-only)
  * - class_name from student data (read-only)
  * - teacher_name from behavior logs (read-only)
  * - sender_name from notifications (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+*/
 
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import parentService from "@/api/roles/parent.api";
 
-// ─── Helper: Extract data safely ─────────────────────────────────────────────────────
+// Helper: Extract data safely
 
+/**
+ * Helper that handles extract data.
+ */
 const extractData = (response) => {
   return response.data?.results || response.data || [];
 };
 
+/**
+ * Returns a single record from the response.
+ */
 const extractSingle = (response) => {
   return response.data || response;
 };
 
-// ─── Profile ──────────────────────────────────────────────────────────────────────
+// Profile
 
+/**
+ * Loads profile.
+ * Uses parentService.getProfile.
+ */
 export const fetchProfile = createAsyncThunk(
   "parent/fetchProfile",
   async (_, { rejectWithValue }) => {
@@ -42,7 +48,6 @@ export const fetchProfile = createAsyncThunk(
       const response = await parentService.getProfile();
       const data = extractSingle(response);
       
-      // Debug: Check for new API fields
       
       return data;
     } catch (error) {
@@ -53,11 +58,15 @@ export const fetchProfile = createAsyncThunk(
   }
 );
 
+/**
+ * Updates profile.
+ * Uses parentService.updateProfile.
+ */
 export const updateProfile = createAsyncThunk(
   "parent/updateProfile",
   async (data, { rejectWithValue }) => {
     try {
-      // ⚠️ DO NOT send read-only fields like user_name, user, etc.
+      //  DO NOT send read-only fields like user_name, user, etc.
       const cleanData = { ...data };
       delete cleanData.user_name;
       delete cleanData.user;
@@ -74,6 +83,10 @@ export const updateProfile = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the change password operation.
+ * Uses parentService.changePassword.
+ */
 export const changePassword = createAsyncThunk(
   "parent/changePassword",
   async (data, { rejectWithValue }) => {
@@ -88,6 +101,10 @@ export const changePassword = createAsyncThunk(
   }
 );
 
+/**
+ * Handles the logout all operation.
+ * Uses parentService.logoutAll.
+ */
 export const logoutAll = createAsyncThunk(
   "parent/logoutAll",
   async (_, { rejectWithValue }) => {
@@ -102,8 +119,12 @@ export const logoutAll = createAsyncThunk(
   }
 );
 
-// ─── Parent Links ──────────────────────────────────────────────────────────────────
+// Parent Links
 
+/**
+ * Loads parent links.
+ * Uses parentService.getParentLinks.
+ */
 export const fetchParentLinks = createAsyncThunk(
   "parent/fetchParentLinks",
   async (_, { rejectWithValue }) => {
@@ -111,7 +132,6 @@ export const fetchParentLinks = createAsyncThunk(
       const response = await parentService.getParentLinks();
       const data = extractData(response);
       
-      // Debug: Check for new API fields
       if (data.length > 0) {
       }
       
@@ -124,6 +144,10 @@ export const fetchParentLinks = createAsyncThunk(
   }
 );
 
+/**
+ * Loads student by id.
+ * Uses parentService.getStudentById.
+ */
 export const fetchStudentById = createAsyncThunk(
   "parent/fetchStudentById",
   async (id, { rejectWithValue }) => {
@@ -131,7 +155,6 @@ export const fetchStudentById = createAsyncThunk(
       const response = await parentService.getStudentById(id);
       const data = extractSingle(response);
       
-      // Debug: Check for new API fields
       
       return { studentId: id, data };
     } catch (error) {
@@ -142,8 +165,12 @@ export const fetchStudentById = createAsyncThunk(
   }
 );
 
-// ─── Academics ──────────────────────────────────────────────────────────────────────
+// Academics
 
+/**
+ * Loads classes.
+ * Uses parentService.getClasses.
+ */
 export const fetchClasses = createAsyncThunk(
   "parent/fetchClasses",
   async (params = {}, { rejectWithValue }) => {
@@ -158,6 +185,10 @@ export const fetchClasses = createAsyncThunk(
   }
 );
 
+/**
+ * Loads sections.
+ * Uses parentService.getSections.
+ */
 export const fetchSections = createAsyncThunk(
   "parent/fetchSections",
   async (params = {}, { rejectWithValue }) => {
@@ -172,6 +203,10 @@ export const fetchSections = createAsyncThunk(
   }
 );
 
+/**
+ * Loads subjects.
+ * Uses parentService.getSubjects.
+ */
 export const fetchSubjects = createAsyncThunk(
   "parent/fetchSubjects",
   async (params = {}, { rejectWithValue }) => {
@@ -186,6 +221,10 @@ export const fetchSubjects = createAsyncThunk(
   }
 );
 
+/**
+ * Loads class subjects.
+ * Uses parentService.getClassSubjects.
+ */
 export const fetchClassSubjects = createAsyncThunk(
   "parent/fetchClassSubjects",
   async (params = {}, { rejectWithValue }) => {
@@ -205,6 +244,10 @@ export const fetchClassSubjects = createAsyncThunk(
   }
 );
 
+/**
+ * Loads timetable.
+ * Uses parentService.getTimetable.
+ */
 export const fetchTimetable = createAsyncThunk(
   "parent/fetchTimetable",
   async (params = {}, { rejectWithValue }) => {
@@ -224,6 +267,10 @@ export const fetchTimetable = createAsyncThunk(
   }
 );
 
+/**
+ * Loads rooms.
+ * Uses parentService.getRooms.
+ */
 export const fetchRooms = createAsyncThunk(
   "parent/fetchRooms",
   async (params = {}, { rejectWithValue }) => {
@@ -238,8 +285,12 @@ export const fetchRooms = createAsyncThunk(
   }
 );
 
-// ─── Attendance ────────────────────────────────────────────────────────────────────
+// Attendance
 
+/**
+ * Loads attendance.
+ * Uses parentService.getAttendance.
+ */
 export const fetchAttendance = createAsyncThunk(
   "parent/fetchAttendance",
   async (params = {}, { rejectWithValue }) => {
@@ -259,7 +310,7 @@ export const fetchAttendance = createAsyncThunk(
   }
 );
 
-// ✅ FIX: Export fetchAttendanceStats
+//  Export fetchAttendanceStats
 export const fetchAttendanceStats = createAsyncThunk(
   "parent/fetchAttendanceStats",
   async (params = {}, { rejectWithValue }) => {
@@ -294,6 +345,10 @@ export const fetchAttendanceStats = createAsyncThunk(
   }
 );
 
+/**
+ * Loads behavior logs.
+ * Uses parentService.getBehaviorLogs.
+ */
 export const fetchBehaviorLogs = createAsyncThunk(
   "parent/fetchBehaviorLogs",
   async (params = {}, { rejectWithValue }) => {
@@ -313,7 +368,7 @@ export const fetchBehaviorLogs = createAsyncThunk(
   }
 );
 
-// ✅ ADD THIS - fetchBehaviorStats
+//  ADD THIS - fetchBehaviorStats
 export const fetchBehaviorStats = createAsyncThunk(
   "parent/fetchBehaviorStats",
   async (params = {}, { rejectWithValue }) => {
@@ -350,8 +405,12 @@ export const fetchBehaviorStats = createAsyncThunk(
   }
 );
 
-// ─── Exams ─────────────────────────────────────────────────────────────────────────
+// Exams
 
+/**
+ * Loads exams.
+ * Uses parentService.getExams.
+ */
 export const fetchExams = createAsyncThunk(
   "parent/fetchExams",
   async (params = {}, { rejectWithValue }) => {
@@ -371,7 +430,7 @@ export const fetchExams = createAsyncThunk(
   }
 );
 
-// ✅ fetchResults - Main export
+//  fetchResults - Main export
 export const fetchResults = createAsyncThunk(
   "parent/fetchResults",
   async (params = {}, { rejectWithValue }) => {
@@ -390,6 +449,10 @@ export const fetchResults = createAsyncThunk(
     }
   }
 );
+/**
+ * Loads complaints.
+ * Uses parentService.getComplaints.
+ */
 export const fetchComplaints = createAsyncThunk(
   "parent/fetchComplaints",
   async (params = {}, { rejectWithValue }) => {
@@ -404,12 +467,12 @@ export const fetchComplaints = createAsyncThunk(
   }
 );
 
-// ✅ ADD THIS - createComplaint
+//  ADD THIS - createComplaint
 export const createComplaint = createAsyncThunk(
   "parent/createComplaint",
   async (data, { rejectWithValue }) => {
     try {
-      // ⚠️ DO NOT send read-only fields
+      //  DO NOT send read-only fields
       const cleanData = { ...data };
       delete cleanData.created_at;
       delete cleanData.updated_at;
@@ -424,9 +487,13 @@ export const createComplaint = createAsyncThunk(
     }
   }
 );
-// ✅ ADD THIS - fetchGrades alias for backward compatibility
+//  ADD THIS - fetchGrades alias for backward compatibility
 export const fetchGrades = fetchResults;
 
+/**
+ * Loads grade scale.
+ * Uses parentService.getGradeScale.
+ */
 export const fetchGradeScale = createAsyncThunk(
   "parent/fetchGradeScale",
   async (params = {}, { rejectWithValue }) => {
@@ -441,7 +508,7 @@ export const fetchGradeScale = createAsyncThunk(
   }
 );
 
-// ✅ fetchGradeSummary - Main export
+//  fetchGradeSummary - Main export
 export const fetchGradeSummary = createAsyncThunk(
   "parent/fetchGradeSummary",
   async (params = {}, { rejectWithValue }) => {
@@ -480,8 +547,12 @@ export const fetchGradeSummary = createAsyncThunk(
   }
 );
 
-// ─── Assignments ──────────────────────────────────────────────────────────────────
+// Assignments
 
+/**
+ * Loads assignments.
+ * Uses parentService.getAssignments.
+ */
 export const fetchAssignments = createAsyncThunk(
   "parent/fetchAssignments",
   async (params = {}, { rejectWithValue }) => {
@@ -501,6 +572,10 @@ export const fetchAssignments = createAsyncThunk(
   }
 );
 
+/**
+ * Loads submissions.
+ * Uses parentService.getSubmissions.
+ */
 export const fetchSubmissions = createAsyncThunk(
   "parent/fetchSubmissions",
   async (params = {}, { rejectWithValue }) => {
@@ -520,8 +595,12 @@ export const fetchSubmissions = createAsyncThunk(
   }
 );
 
-// ─── Finance ─────────────────────────────────────────────────────────────────────────
+// Finance
 
+/**
+ * Loads fee structures.
+ * Uses parentService.getFeeStructures.
+ */
 export const fetchFeeStructures = createAsyncThunk(
   "parent/fetchFeeStructures",
   async (params = {}, { rejectWithValue }) => {
@@ -541,6 +620,10 @@ export const fetchFeeStructures = createAsyncThunk(
   }
 );
 
+/**
+ * Loads fees.
+ * Uses parentService.getFees.
+ */
 export const fetchFees = createAsyncThunk(
   "parent/fetchFees",
   async (params = {}, { rejectWithValue }) => {
@@ -560,7 +643,7 @@ export const fetchFees = createAsyncThunk(
   }
 );
 
-// ✅ FIX: Export fetchFeeSummary
+//  Export fetchFeeSummary
 export const fetchFeeSummary = createAsyncThunk(
   "parent/fetchFeeSummary",
   async (params = {}, { rejectWithValue }) => {
@@ -594,6 +677,10 @@ export const fetchFeeSummary = createAsyncThunk(
   }
 );
 
+/**
+ * Loads payments.
+ * Uses parentService.getPayments.
+ */
 export const fetchPayments = createAsyncThunk(
   "parent/fetchPayments",
   async (params = {}, { rejectWithValue }) => {
@@ -613,6 +700,10 @@ export const fetchPayments = createAsyncThunk(
   }
 );
 
+/**
+ * Loads fee history.
+ * Uses parentService.getFeeHistory.
+ */
 export const fetchFeeHistory = createAsyncThunk(
   "parent/fetchFeeHistory",
   async (params = {}, { rejectWithValue }) => {
@@ -632,8 +723,12 @@ export const fetchFeeHistory = createAsyncThunk(
   }
 );
 
-// ─── Communication ──────────────────────────────────────────────────────────────────
+// Communication
 
+/**
+ * Loads messages.
+ * Uses parentService.getMessages.
+ */
 export const fetchMessages = createAsyncThunk(
   "parent/fetchMessages",
   async (params = {}, { rejectWithValue }) => {
@@ -653,11 +748,15 @@ export const fetchMessages = createAsyncThunk(
   }
 );
 
+/**
+ * Sends message.
+ * Uses parentService.sendMessage.
+ */
 export const sendMessage = createAsyncThunk(
   "parent/sendMessage",
   async (data, { rejectWithValue }) => {
     try {
-      // ⚠️ DO NOT send read-only fields like sender_name, receiver_name
+      //  DO NOT send read-only fields like sender_name, receiver_name
       const cleanData = { ...data };
       delete cleanData.sender_name;
       delete cleanData.receiver_name;
@@ -674,6 +773,10 @@ export const sendMessage = createAsyncThunk(
   }
 );
 
+/**
+ * Loads notifications.
+ * Uses parentService.getNotifications.
+ */
 export const fetchNotifications = createAsyncThunk(
   "parent/fetchNotifications",
   async (params = {}, { rejectWithValue }) => {
@@ -693,6 +796,10 @@ export const fetchNotifications = createAsyncThunk(
   }
 );
 
+/**
+ * Marks notification as read.
+ * Uses parentService.markNotificationAsRead.
+ */
 export const markNotificationAsRead = createAsyncThunk(
   "parent/markNotificationAsRead",
   async (id, { rejectWithValue }) => {
@@ -707,6 +814,10 @@ export const markNotificationAsRead = createAsyncThunk(
   }
 );
 
+/**
+ * Marks all notifications as read.
+ * Uses parentService.markAllNotificationsAsRead.
+ */
 export const markAllNotificationsAsRead = createAsyncThunk(
   "parent/markAllNotificationsAsRead",
   async (_, { rejectWithValue }) => {
@@ -721,8 +832,12 @@ export const markAllNotificationsAsRead = createAsyncThunk(
   }
 );
 
-// ─── PTM ────────────────────────────────────────────────────────────────────────────
+// PTM
 
+/**
+ * Loads ptm.
+ * Uses parentService.getPTM.
+ */
 export const fetchPTM = createAsyncThunk(
   "parent/fetchPTM",
   async (params = {}, { rejectWithValue }) => {
@@ -742,6 +857,10 @@ export const fetchPTM = createAsyncThunk(
   }
 );
 
+/**
+ * Loads ptmmeetings.
+ * Uses parentService.getPTMMeetings.
+ */
 export const fetchPTMMeetings = createAsyncThunk(
   "parent/fetchPTMMeetings",
   async (params = {}, { rejectWithValue }) => {
@@ -761,6 +880,10 @@ export const fetchPTMMeetings = createAsyncThunk(
   }
 );
 
+/**
+ * Loads ptmattendees.
+ * Uses parentService.getPTMAttendees.
+ */
 export const fetchPTMAttendees = createAsyncThunk(
   "parent/fetchPTMAttendees",
   async (params = {}, { rejectWithValue }) => {
@@ -780,11 +903,15 @@ export const fetchPTMAttendees = createAsyncThunk(
   }
 );
 
+/**
+ * Updates ptmattendee.
+ * Uses parentService.updatePTMAttendee.
+ */
 export const updatePTMAttendee = createAsyncThunk(
   "parent/updatePTMAttendee",
   async ({ id, data }, { rejectWithValue }) => {
     try {
-      // ⚠️ DO NOT send read-only fields like parent_name, meeting_label
+      //  DO NOT send read-only fields like parent_name, meeting_label
       const cleanData = { ...data };
       delete cleanData.parent_name;
       delete cleanData.meeting_label;
@@ -801,8 +928,12 @@ export const updatePTMAttendee = createAsyncThunk(
   }
 );
 
-// ─── Transport ──────────────────────────────────────────────────────────────────────
+// Transport
 
+/**
+ * Loads buses.
+ * Uses parentService.getBuses.
+ */
 export const fetchBuses = createAsyncThunk(
   "parent/fetchBuses",
   async (params = {}, { rejectWithValue }) => {
@@ -822,6 +953,10 @@ export const fetchBuses = createAsyncThunk(
   }
 );
 
+/**
+ * Loads routes.
+ * Uses parentService.getRoutes.
+ */
 export const fetchRoutes = createAsyncThunk(
   "parent/fetchRoutes",
   async (params = {}, { rejectWithValue }) => {
@@ -836,6 +971,10 @@ export const fetchRoutes = createAsyncThunk(
   }
 );
 
+/**
+ * Loads bus stops.
+ * Uses parentService.getBusStops.
+ */
 export const fetchBusStops = createAsyncThunk(
   "parent/fetchBusStops",
   async (params = {}, { rejectWithValue }) => {
@@ -855,6 +994,10 @@ export const fetchBusStops = createAsyncThunk(
   }
 );
 
+/**
+ * Loads bus students.
+ * Uses parentService.getBusStudents.
+ */
 export const fetchBusStudents = createAsyncThunk(
   "parent/fetchBusStudents",
   async (params = {}, { rejectWithValue }) => {
@@ -874,6 +1017,10 @@ export const fetchBusStudents = createAsyncThunk(
   }
 );
 
+/**
+ * Loads transport attendance.
+ * Uses parentService.getTransportAttendance.
+ */
 export const fetchTransportAttendance = createAsyncThunk(
   "parent/fetchTransportAttendance",
   async (params = {}, { rejectWithValue }) => {
@@ -893,8 +1040,12 @@ export const fetchTransportAttendance = createAsyncThunk(
   }
 );
 
-// ─── Library ────────────────────────────────────────────────────────────────────────
+// Library
 
+/**
+ * Loads books.
+ * Uses parentService.getBooks.
+ */
 export const fetchBooks = createAsyncThunk(
   "parent/fetchBooks",
   async (params = {}, { rejectWithValue }) => {
@@ -914,6 +1065,10 @@ export const fetchBooks = createAsyncThunk(
   }
 );
 
+/**
+ * Loads book issues.
+ * Uses parentService.getBookIssues.
+ */
 export const fetchBookIssues = createAsyncThunk(
   "parent/fetchBookIssues",
   async (params = {}, { rejectWithValue }) => {
@@ -933,6 +1088,10 @@ export const fetchBookIssues = createAsyncThunk(
   }
 );
 
+/**
+ * Loads book issue history.
+ * Uses parentService.getBookIssueHistory.
+ */
 export const fetchBookIssueHistory = createAsyncThunk(
   "parent/fetchBookIssueHistory",
   async (params = {}, { rejectWithValue }) => {
@@ -952,8 +1111,12 @@ export const fetchBookIssueHistory = createAsyncThunk(
   }
 );
 
-// ─── Canteen ────────────────────────────────────────────────────────────────────────
+// Canteen
 
+/**
+ * Loads categories.
+ * Uses parentService.getCategories.
+ */
 export const fetchCategories = createAsyncThunk(
   "parent/fetchCategories",
   async (params = {}, { rejectWithValue }) => {
@@ -968,6 +1131,10 @@ export const fetchCategories = createAsyncThunk(
   }
 );
 
+/**
+ * Loads menu items.
+ * Uses parentService.getMenuItems.
+ */
 export const fetchMenuItems = createAsyncThunk(
   "parent/fetchMenuItems",
   async (params = {}, { rejectWithValue }) => {
@@ -987,6 +1154,10 @@ export const fetchMenuItems = createAsyncThunk(
   }
 );
 
+/**
+ * Loads orders.
+ * Uses parentService.getOrders.
+ */
 export const fetchOrders = createAsyncThunk(
   "parent/fetchOrders",
   async (params = {}, { rejectWithValue }) => {
@@ -1006,8 +1177,12 @@ export const fetchOrders = createAsyncThunk(
   }
 );
 
-// ─── Security ───────────────────────────────────────────────────────────────────────
+// Security
 
+/**
+ * Loads visitors.
+ * Uses parentService.getVisitors.
+ */
 export const fetchVisitors = createAsyncThunk(
   "parent/fetchVisitors",
   async (params = {}, { rejectWithValue }) => {
@@ -1027,6 +1202,10 @@ export const fetchVisitors = createAsyncThunk(
   }
 );
 
+/**
+ * Loads access logs.
+ * Uses parentService.getAccessLogs.
+ */
 export const fetchAccessLogs = createAsyncThunk(
   "parent/fetchAccessLogs",
   async (params = {}, { rejectWithValue }) => {
@@ -1046,6 +1225,10 @@ export const fetchAccessLogs = createAsyncThunk(
   }
 );
 
+/**
+ * Loads entry exit logs.
+ * Uses parentService.getEntryExitLogs.
+ */
 export const fetchEntryExitLogs = createAsyncThunk(
   "parent/fetchEntryExitLogs",
   async (params = {}, { rejectWithValue }) => {
@@ -1065,8 +1248,12 @@ export const fetchEntryExitLogs = createAsyncThunk(
   }
 );
 
-// ─── Events ─────────────────────────────────────────────────────────────────────────
+// Events
 
+/**
+ * Loads events.
+ * Uses parentService.getEvents.
+ */
 export const fetchEvents = createAsyncThunk(
   "parent/fetchEvents",
   async (params = {}, { rejectWithValue }) => {
@@ -1086,6 +1273,10 @@ export const fetchEvents = createAsyncThunk(
   }
 );
 
+/**
+ * Loads event participations.
+ * Uses parentService.getEventParticipations.
+ */
 export const fetchEventParticipations = createAsyncThunk(
   "parent/fetchEventParticipations",
   async (params = {}, { rejectWithValue }) => {
@@ -1105,11 +1296,15 @@ export const fetchEventParticipations = createAsyncThunk(
   }
 );
 
+/**
+ * Creates event participation.
+ * Uses parentService.createEventParticipation.
+ */
 export const createEventParticipation = createAsyncThunk(
   "parent/createEventParticipation",
   async (data, { rejectWithValue }) => {
     try {
-      // ⚠️ DO NOT send read-only fields
+      //  DO NOT send read-only fields
       const cleanData = { ...data };
       delete cleanData.event_name;
       delete cleanData.student_name;
@@ -1126,8 +1321,12 @@ export const createEventParticipation = createAsyncThunk(
   }
 );
 
-// ─── Documents ──────────────────────────────────────────────────────────────────────
+// Documents
 
+/**
+ * Loads documents.
+ * Uses parentService.getDocuments.
+ */
 export const fetchDocuments = createAsyncThunk(
   "parent/fetchDocuments",
   async (params = {}, { rejectWithValue }) => {
@@ -1147,6 +1346,10 @@ export const fetchDocuments = createAsyncThunk(
   }
 );
 
+/**
+ * Loads document types.
+ * Uses parentService.getDocumentTypes.
+ */
 export const fetchDocumentTypes = createAsyncThunk(
   "parent/fetchDocumentTypes",
   async (params = {}, { rejectWithValue }) => {
@@ -1161,8 +1364,12 @@ export const fetchDocumentTypes = createAsyncThunk(
   }
 );
 
-// ─── Analytics ───────────────────────────────────────────────────────────────────────
+// Analytics
 
+/**
+ * Loads predictions.
+ * Uses parentService.getPredictions.
+ */
 export const fetchPredictions = createAsyncThunk(
   "parent/fetchPredictions",
   async (params = {}, { rejectWithValue }) => {
@@ -1182,6 +1389,10 @@ export const fetchPredictions = createAsyncThunk(
   }
 );
 
+/**
+ * Loads recommendations.
+ * Uses parentService.getRecommendations.
+ */
 export const fetchRecommendations = createAsyncThunk(
   "parent/fetchRecommendations",
   async (params = {}, { rejectWithValue }) => {
@@ -1201,6 +1412,10 @@ export const fetchRecommendations = createAsyncThunk(
   }
 );
 
+/**
+ * Loads student goals.
+ * Uses parentService.getStudentGoals.
+ */
 export const fetchStudentGoals = createAsyncThunk(
   "parent/fetchStudentGoals",
   async (params = {}, { rejectWithValue }) => {
@@ -1220,6 +1435,10 @@ export const fetchStudentGoals = createAsyncThunk(
   }
 );
 
+/**
+ * Loads student skills.
+ * Uses parentService.getStudentSkills.
+ */
 export const fetchStudentSkills = createAsyncThunk(
   "parent/fetchStudentSkills",
   async (params = {}, { rejectWithValue }) => {
@@ -1239,6 +1458,10 @@ export const fetchStudentSkills = createAsyncThunk(
   }
 );
 
+/**
+ * Loads skill mapping.
+ * Uses parentService.getSkillMapping.
+ */
 export const fetchSkillMapping = createAsyncThunk(
   "parent/fetchSkillMapping",
   async (params = {}, { rejectWithValue }) => {
@@ -1253,6 +1476,10 @@ export const fetchSkillMapping = createAsyncThunk(
   }
 );
 
+/**
+ * Loads parent engagement.
+ * Uses parentService.getParentEngagement.
+ */
 export const fetchParentEngagement = createAsyncThunk(
   "parent/fetchParentEngagement",
   async (params = {}, { rejectWithValue }) => {
@@ -1270,8 +1497,12 @@ export const fetchParentEngagement = createAsyncThunk(
   }
 );
 
-// ─── Chat ───────────────────────────────────────────────────────────────────────────
+// Chat
 
+/**
+ * Loads chat sessions.
+ * Uses parentService.getChatSessions.
+ */
 export const fetchChatSessions = createAsyncThunk(
   "parent/fetchChatSessions",
   async (params = {}, { rejectWithValue }) => {
@@ -1286,6 +1517,10 @@ export const fetchChatSessions = createAsyncThunk(
   }
 );
 
+/**
+ * Creates chat session.
+ * Uses parentService.createChatSession.
+ */
 export const createChatSession = createAsyncThunk(
   "parent/createChatSession",
   async (data, { rejectWithValue }) => {
@@ -1300,6 +1535,10 @@ export const createChatSession = createAsyncThunk(
   }
 );
 
+/**
+ * Updates chat session.
+ * Uses parentService.updateChatSession.
+ */
 export const updateChatSession = createAsyncThunk(
   "parent/updateChatSession",
   async ({ id, data }, { rejectWithValue }) => {
@@ -1314,6 +1553,10 @@ export const updateChatSession = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes chat session.
+ * Uses parentService.deleteChatSession.
+ */
 export const deleteChatSession = createAsyncThunk(
   "parent/deleteChatSession",
   async (id, { rejectWithValue }) => {
@@ -1328,6 +1571,10 @@ export const deleteChatSession = createAsyncThunk(
   }
 );
 
+/**
+ * Loads chat messages.
+ * Uses parentService.getChatMessages.
+ */
 export const fetchChatMessages = createAsyncThunk(
   "parent/fetchChatMessages",
   async (params, { rejectWithValue }) => {
@@ -1342,6 +1589,10 @@ export const fetchChatMessages = createAsyncThunk(
   }
 );
 
+/**
+ * Creates chat message.
+ * Uses parentService.createChatMessage.
+ */
 export const createChatMessage = createAsyncThunk(
   "parent/createChatMessage",
   async (data, { rejectWithValue }) => {
@@ -1356,8 +1607,12 @@ export const createChatMessage = createAsyncThunk(
   }
 );
 
-// ─── Dashboard ──────────────────────────────────────────────────────────────────────
+// Dashboard
 
+/**
+ * Loads parent dashboard.
+ * Uses parentService.getDashboard.
+ */
 export const fetchParentDashboard = createAsyncThunk(
   "parent/fetchParentDashboard",
   async (_, { rejectWithValue }) => {

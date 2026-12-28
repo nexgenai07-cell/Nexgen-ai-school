@@ -1,13 +1,11 @@
 /**
- * ============================================
  * HELPERS - CENTRALIZED UTILITY FUNCTIONS
- * ============================================
- * 
+ *
  * Combined from all module-specific helpers
- * ============================================
- */
+ *
+*/
 
-// ─── Date Formatting ──────────────────────────────────────────────
+// ─── Date Formatting
 
 export const formatDate = (date) => {
   if (!date) return 'N/A';
@@ -19,6 +17,9 @@ export const formatDate = (date) => {
   });
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (date) => {
   if (!date) return 'N/A';
   const d = new Date(date);
@@ -31,6 +32,9 @@ export const formatDateTime = (date) => {
   });
 };
 
+/**
+ * Helper that handles format time ago.
+ */
 export const formatTimeAgo = (date) => {
   if (!date) return 'N/A';
   const now = new Date();
@@ -51,8 +55,11 @@ export const formatTimeAgo = (date) => {
   return 'Just now';
 };
 
-// ─── Name & Initials ──────────────────────────────────────────────
+// ─── Name & Initials
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return '?';
   return name
@@ -63,8 +70,11 @@ export const getInitials = (name) => {
     .slice(0, 2);
 };
 
-// ─── Subject Colors ──────────────────────────────────────────────
+// ─── Subject Colors
 
+/**
+ * Loads subject color.
+ */
 export const getSubjectColor = (subject) => {
   const colorMap = {
     'Mathematics': 'bg-blue-100 text-blue-700 border-blue-300',
@@ -97,7 +107,7 @@ export const getSubjectColor = (subject) => {
   return colorMap[subject] || colorMap['General'];
 };
 
-// ─── Timetable ──────────────────────────────────────────────────
+// ─── Timetable
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -107,6 +117,9 @@ export const TIME_SLOTS = [
   '14:00', '14:30', '15:00', '15:30', '16:00'
 ];
 
+/**
+ * Loads next time slot.
+ */
 export const getNextTimeSlot = (time) => {
   if (!time) return '09:00';
   const hours = parseInt(time.split(':')[0]);
@@ -114,12 +127,18 @@ export const getNextTimeSlot = (time) => {
   return `${String(nextHour).padStart(2, '0')}:00`;
 };
 
+/**
+ * Helper that handles times overlap.
+ */
 export const timesOverlap = (start1, end1, start2, end2) => {
   return start1 < end2 && start2 < end1;
 };
 
-// ─── Severity ────────────────────────────────────────────────────
+// ─── Severity
 
+/**
+ * Loads severity color.
+ */
 export const getSeverityColor = (severity) => {
   switch (severity?.toLowerCase()) {
     case 'critical': return 'text-red-700';
@@ -130,6 +149,9 @@ export const getSeverityColor = (severity) => {
   }
 };
 
+/**
+ * Loads severity badge class.
+ */
 export const getSeverityBadgeClass = (severity) => {
   switch (severity?.toLowerCase()) {
     case 'critical': return 'bg-red-200 text-red-800 border-red-400';
@@ -148,8 +170,11 @@ export const SEVERITY_OPTIONS = [
   { value: 'critical', label: 'Critical' }
 ];
 
-// ─── Status ──────────────────────────────────────────────────────
+// ─── Status
 
+/**
+ * Loads status.
+ */
 export const getStatus = (status) => {
   const statusMap = {
     'available': { label: 'Available', className: 'bg-green-100 text-green-700' },
@@ -163,6 +188,9 @@ export const getStatus = (status) => {
   return statusMap[status?.toLowerCase()] || statusMap['available'];
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   switch (status?.toLowerCase()) {
     case 'paid': return 'bg-green-100 text-green-700 border-green-300';
@@ -176,11 +204,17 @@ export const getStatusBadge = (status) => {
   }
 };
 
+/**
+ * Loads status label.
+ */
 export const getStatusLabel = (status) => {
   if (!status) return 'N/A';
   return status.charAt(0).toUpperCase() + status.slice(1);
 };
 
+/**
+ * Loads status color.
+ */
 export const getStatusColor = (status) => {
   const colorMap = {
     'pending': 'bg-yellow-100 text-yellow-700 border-yellow-300',
@@ -214,8 +248,11 @@ export const STATUS_OPTIONS = [
   { value: 'cancelled', label: 'Cancelled' }
 ];
 
-// ─── Category ────────────────────────────────────────────────────
+// ─── Category
 
+/**
+ * Loads category style.
+ */
 export const getCategoryStyle = (category) => {
   const styles = {
     'Electronics': 'bg-blue-100 text-blue-700 border-blue-200',
@@ -229,18 +266,21 @@ export const getCategoryStyle = (category) => {
   return styles[category] || styles.Default;
 };
 
-// ─── Currency ────────────────────────────────────────────────────
+// ─── Currency
 
+/**
+ * Helper that handles format currency.
+ */
 export const formatCurrency = (amount) => {
   if (!amount && amount !== 0) return 'PKR 0';
   return `PKR ${amount.toLocaleString()}`;
 };
 
-// ─── Stock ───────────────────────────────────────────────────────
+// ─── Stock
 
 export const LOW_STOCK_THRESHOLD = 5;
 
-// ─── Complaint ──────────────────────────────────────────────────
+// ─── Complaint
 
 export const COMPLAINT_STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
@@ -266,8 +306,11 @@ export const statusDisplayMap = {
   closed: { label: 'Closed', color: 'bg-gray-100 text-gray-700 border-gray-300' }
 };
 
-// ─── Assignment ──────────────────────────────────────────────────
+// ─── Assignment
 
+/**
+ * Loads assignment status.
+ */
 export const getAssignmentStatus = (status) => {
   const statusMap = {
     'pending': { label: 'Pending', className: 'bg-yellow-100 text-yellow-700 border-yellow-300' },
@@ -282,6 +325,9 @@ export const getAssignmentStatus = (status) => {
   return statusMap[status?.toLowerCase()] || statusMap['pending'];
 };
 
+/**
+ * Loads assignment status color.
+ */
 export const getAssignmentStatusColor = (status) => {
   const statusMap = {
     'pending': 'bg-yellow-100 text-yellow-700 border-yellow-300',
@@ -296,8 +342,11 @@ export const getAssignmentStatusColor = (status) => {
   return statusMap[status?.toLowerCase()] || statusMap['pending'];
 };
 
-// ─── Priority ────────────────────────────────────────────────────
+// ─── Priority
 
+/**
+ * Loads priority label.
+ */
 export const getPriorityLabel = (priority) => {
   const priorityMap = {
     'low': 'Low',
@@ -308,6 +357,9 @@ export const getPriorityLabel = (priority) => {
   return priorityMap[priority?.toLowerCase()] || priority;
 };
 
+/**
+ * Loads priority color.
+ */
 export const getPriorityColor = (priority) => {
   const priorityMap = {
     'low': 'bg-green-100 text-green-700 border-green-300',

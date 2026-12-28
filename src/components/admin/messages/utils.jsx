@@ -1,5 +1,12 @@
+/**
+ * Utils view.
+ */
+
 import { Eye, AlertCircle, CheckCircle, Clock, Send } from "lucide-react";
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -15,6 +22,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -28,6 +38,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 export const getStatusBadge = (status) => {
   switch(status?.toLowerCase()) {
     case 'sent':
@@ -45,6 +58,9 @@ export const getStatusBadge = (status) => {
   }
 };
 
+/**
+ * Loads status icon.
+ */
 export const getStatusIcon = (status) => {
   switch(status?.toLowerCase()) {
     case 'sent':
@@ -62,11 +78,17 @@ export const getStatusIcon = (status) => {
   }
 };
 
+/**
+ * Loads status label.
+ */
 export const getStatusLabel = (status) => {
   if (!status) return "Unknown";
   return status.charAt(0).toUpperCase() + status.slice(1);
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return "U";
   return name.charAt(0).toUpperCase();

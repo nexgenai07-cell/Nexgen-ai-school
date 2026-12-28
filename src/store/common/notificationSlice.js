@@ -1,4 +1,7 @@
-// src/modules/common/store/notificationSlice.js
+/**
+ * Redux slice that holds the notification state and updates it as requests progress.
+ */
+
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchUnreadCount,
@@ -18,11 +21,21 @@ const notificationSlice = createSlice({
   name: "notifications",
   initialState,
   reducers: {
+    /**
+     * Clears notifications.
+     *
+     * @param state The state value used by this request.
+     */
     clearNotifications: (state) => {
       state.notifications = [];
       state.unreadCount = 0;
     },
   },
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     // Fetch Unread Count
     builder

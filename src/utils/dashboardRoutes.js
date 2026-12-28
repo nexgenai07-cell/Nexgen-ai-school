@@ -1,5 +1,7 @@
-// src/utils/dashboardRoutes.js
-// ======================================================
+/**
+ * Definitions and helpers for dashboard routes.
+ */
+
 // Dashboard Sidebar Routes Configuration
 // Defines sidebar navigation items for each user role
 // Each object contains:
@@ -7,7 +9,6 @@
 // - path: Route path for navigation
 // - icon: Lucide React icon component
 // - badge: Optional badge text (e.g., "New", "Beta")
-// ======================================================
 
 import {
   LayoutDashboard,
@@ -72,19 +73,19 @@ import {
   User as ProfileIcon,
 } from "lucide-react";
 
-/* ======================================================
+/*
    ADMIN SIDEBAR ROUTES
    Accessible only by Admin users
-====================================================== */
+*/
 export const adminRoutes = [
-  // ─── Dashboard ──────────────────────────────────────────────────────────
+  // ─── Dashboard
   {
     label: "Dashboard",
     path: "/admin/dashboard",
     icon: LayoutDashboard,
   },
 
-  // ─── User Management ──────────────────────────────────────────────────
+  // ─── User Management
   {
     label: "User Approvals",
     path: "/admin/user-approvals",
@@ -116,7 +117,7 @@ export const adminRoutes = [
     icon: Briefcase,
   },
 
-  // ─── Academics ──────────────────────────────────────────────────────────
+  // ─── Academics
   {
     label: "Classes",
     path: "/admin/academics/classes",
@@ -148,7 +149,7 @@ export const adminRoutes = [
     icon: CalendarDays,
   },
 
-  // ─── Assignments ────────────────────────────────────────────────────────
+  // ─── Assignments
   {
     label: "Assignments",
     path: "/admin/assignments",
@@ -160,7 +161,7 @@ export const adminRoutes = [
     icon: FileCheck,
   },
 
-  // ─── Exams ─────────────────────────────────────────────────────────────
+  // ─── Exams
   {
     label: "Exams",
     path: "/admin/exams",
@@ -172,7 +173,7 @@ export const adminRoutes = [
     icon: Award,
   },
 
-  // ─── Attendance ────────────────────────────────────────────────────────
+  // ─── Attendance
   {
     label: "Attendance",
     path: "/admin/attendance",
@@ -184,14 +185,14 @@ export const adminRoutes = [
     icon: AlertCircle,
   },
 
-  // ─── PTM (Parent-Teacher Meetings) ────────────────────────────────────
+  // ─── PTM (Parent-Teacher Meetings)
   {
     label: "PTM",
     path: "/admin/ptm",
     icon: Handshake,
   },
 
-  // ─── Finance ───────────────────────────────────────────────────────────
+  // ─── Finance
   {
     label: "Fees",
     path: "/admin/fees",
@@ -213,35 +214,35 @@ export const adminRoutes = [
     icon: Package,
   },
 
-  // ─── HR (Human Resources) ─────────────────────────────────────────────
+  // ─── HR (Human Resources)
   {
     label: "HR",
     path: "/admin/hr",
     icon: Building2,
   },
 
-  // ─── Transport ─────────────────────────────────────────────────────────
+  // ─── Transport
   {
     label: "Transport",
     path: "/admin/transport",
     icon: MapPin,
   },
 
-  // ─── Library ──────────────────────────────────────────────────────────
+  // ─── Library
   {
     label: "Library",
     path: "/admin/library",
     icon: LibraryIcon,
   },
 
-  // ─── Canteen ──────────────────────────────────────────────────────────
+  // ─── Canteen
   {
     label: "Canteen",
     path: "/admin/canteen",
     icon: Utensils,
   },
 
-  // ─── Security ─────────────────────────────────────────────────────────
+  // ─── Security
   {
     label: "Security",
     path: "/admin/security",
@@ -258,7 +259,7 @@ export const adminRoutes = [
     icon: UserPlus,
   },
 
-  // ─── Communication ────────────────────────────────────────────────────
+  // ─── Communication
   {
     label: "Notifications",
     path: "/admin/notifications",
@@ -285,14 +286,14 @@ export const adminRoutes = [
     icon: AlertCircle,
   },
 
-  // ─── Documents ──────────────────────────────────────────────────────
+  // ─── Documents
   {
     label: "Documents",
     path: "/admin/documents",
     icon: FolderOpen,
   },
 
-  // ─── Analytics ────────────────────────────────────────────────────────
+  // ─── Analytics
   {
     label: "Analytics",
     path: "/admin/analytics",
@@ -309,14 +310,14 @@ export const adminRoutes = [
     icon: File,
   },
 
-  // ─── System ────────────────────────────────────────────────────────────
+  // ─── System
   {
     label: "System",
     path: "/admin/system-logs",
     icon: Database,
   },
 
-  // ─── Settings ─────────────────────────────────────────────────────────
+  // ─── Settings
   {
     label: "Settings",
     path: "/admin/settings",
@@ -324,20 +325,20 @@ export const adminRoutes = [
   },
 ];
 
-/* ======================================================
+/*
    TEACHER SIDEBAR ROUTES - COMPLETE
    Accessible only by Teacher users
    Based on Smart School API Documentation
-====================================================== */
+*/
 export const teacherRoutes = [
-  // ─── Dashboard ──────────────────────────────────────────────────────────
+  // ─── Dashboard
   {
     label: "Dashboard",
     path: "/teacher/dashboard",
     icon: LayoutDashboard,
   },
 
-  // ─── Academic Management ──────────────────────────────────────────────
+  // ─── Academic Management
   {
     label: "Students",
     path: "/teacher/students",
@@ -385,7 +386,7 @@ export const teacherRoutes = [
     icon: PTMIcon,
   },
 
-  // ─── Communication ────────────────────────────────────────────────────
+  // ─── Communication
   {
     label: "Messages",
     path: "/teacher/messages",
@@ -402,14 +403,14 @@ export const teacherRoutes = [
     icon: Bell,
   },
 
-  // ─── Events ──────────────────────────────────────────────────────────
+  // ─── Events
   {
     label: "Events",
     path: "/teacher/events",
     icon: Calendar,
   },
 
-  // ─── HR ──────────────────────────────────────────────────────────────
+  // ─── HR
   {
     label: "Leaves",
     path: "/teacher/leaves",
@@ -421,7 +422,7 @@ export const teacherRoutes = [
     icon: Wallet,
   },
 
-  // ─── Analytics ────────────────────────────────────────────────────────
+  // ─── Analytics
   {
     label: "Predictions",
     path: "/teacher/predictions",
@@ -433,7 +434,7 @@ export const teacherRoutes = [
     icon: Lightbulb,
   },
 
-  // ─── Profile & Settings ──────────────────────────────────────────────
+  // ─── Profile & Settings
   {
     label: "My Profile",
     path: "/teacher/profile",
@@ -446,27 +447,27 @@ export const teacherRoutes = [
   },
 ];
 
-/* ======================================================
+/*
    STUDENT SIDEBAR ROUTES - COMPLETE
    Accessible only by Student users
    Based on Smart School API Documentation
-====================================================== */
+*/
 export const studentRoutes = [
-  // ─── Dashboard ──────────────────────────────────────────────────────────
+  // ─── Dashboard
   {
     label: "Dashboard",
     path: "/student/dashboard",
     icon: LayoutDashboard,
   },
 
-  // ─── Profile ──────────────────────────────────────────────────────────
+  // ─── Profile
   {
     label: "My Profile",
     path: "/student/profile",
     icon: User,
   },
 
-  // ─── Academics ────────────────────────────────────────────────────────
+  // ─── Academics
   {
     label: "Attendance",
     path: "/student/attendance",
@@ -498,14 +499,14 @@ export const studentRoutes = [
     icon: CalendarDays,
   },
 
-  // ─── Financial ────────────────────────────────────────────────────────
+  // ─── Financial
   {
     label: "Fees & Payments",
     path: "/student/fees",
     icon: Wallet,
   },
 
-  // ─── Extracurricular ──────────────────────────────────────────────────
+  // ─── Extracurricular
   {
     label: "Events",
     path: "/student/events",
@@ -527,7 +528,7 @@ export const studentRoutes = [
     icon: Coffee,
   },
 
-  // ─── Communication ────────────────────────────────────────────────────
+  // ─── Communication
   {
     label: "Complaints",
     path: "/student/complaints",
@@ -539,28 +540,28 @@ export const studentRoutes = [
     icon: Bell,
   },
 
-  // ─── Security ─────────────────────────────────────────────────────────
+  // ─── Security
   {
     label: "Security",
     path: "/student/security",
     icon: Shield,
   },
 
-  // ─── Documents ──────────────────────────────────────────────────────
+  // ─── Documents
   {
     label: "Documents",
     path: "/student/documents",
     icon: FileArchive,
   },
 
-  // ─── Analytics ────────────────────────────────────────────────────────
+  // ─── Analytics
   {
     label: "Analytics",
     path: "/student/analytics",
     icon: Gauge,
   },
 
-  // ─── AI Chat ──────────────────────────────────────────────────────────
+  // ─── AI Chat
   {
     label: "AI Chat Assistant",
     path: "/student/chat",
@@ -568,7 +569,7 @@ export const studentRoutes = [
     badge: "Beta",
   },
 
-  // ─── Settings ─────────────────────────────────────────────────────────
+  // ─── Settings
   {
     label: "Settings",
     path: "/student/settings",
@@ -576,27 +577,27 @@ export const studentRoutes = [
   },
 ];
 
-/* ======================================================
+/*
    PARENT SIDEBAR ROUTES - COMPLETE
    Accessible only by Parent users
    Based on Smart School API Documentation
-====================================================== */
+*/
 export const parentRoutes = [
-  // ─── Dashboard ──────────────────────────────────────────────────────────
+  // ─── Dashboard
   {
     label: "Dashboard",
     path: "/parent/dashboard",
     icon: LayoutDashboard,
   },
 
-  // ─── Profile ──────────────────────────────────────────────────────────
+  // ─── Profile
   {
     label: "My Profile",
     path: "/parent/profile",
     icon: User,
   },
 
-  // ─── Child Management ────────────────────────────────────────────────
+  // ─── Child Management
   {
     label: "Attendance",
     path: "/parent/attendance",
@@ -618,7 +619,7 @@ export const parentRoutes = [
     icon: UserCircle,
   },
 
-  // ─── Financial ────────────────────────────────────────────────────────
+  // ─── Financial
   {
     label: "Fees & Payments",
     path: "/parent/fees",
@@ -630,7 +631,7 @@ export const parentRoutes = [
     icon: DollarSign,
   },
 
-  // ─── Communication ────────────────────────────────────────────────────
+  // ─── Communication
   {
     label: "Messages",
     path: "/parent/messages",
@@ -647,7 +648,7 @@ export const parentRoutes = [
     icon: Bell,
   },
 
-  // ─── Events ──────────────────────────────────────────────────────────
+  // ─── Events
   {
     label: "Events",
     path: "/parent/events",
@@ -659,63 +660,63 @@ export const parentRoutes = [
     icon: CalendarDays,
   },
 
-  // ─── Transport ─────────────────────────────────────────────────────────
+  // ─── Transport
   {
     label: "Transport",
     path: "/parent/transport",
     icon: MapPin,
   },
 
-  // ─── Library ──────────────────────────────────────────────────────────
+  // ─── Library
   {
     label: "Library",
     path: "/parent/library",
     icon: LibraryIcon,
   },
 
-  // ─── Canteen ──────────────────────────────────────────────────────────
+  // ─── Canteen
   {
     label: "Canteen",
     path: "/parent/canteen",
     icon: Utensils,
   },
 
-  // ─── PTM ──────────────────────────────────────────────────────────────
+  // ─── PTM
   {
     label: "PTM",
     path: "/parent/ptm",
     icon: Handshake,
   },
 
-  // ─── Certificates ──────────────────────────────────────────────────────
+  // ─── Certificates
   {
     label: "Certificates",
     path: "/parent/certificates",
     icon: Award,
   },
 
-  // ─── Submissions ──────────────────────────────────────────────────────
+  // ─── Submissions
   {
     label: "Submissions",
     path: "/parent/submissions",
     icon: FileCheck,
   },
 
-  // ─── Security ─────────────────────────────────────────────────────────
+  // ─── Security
   {
     label: "Security",
     path: "/parent/security",
     icon: Shield,
   },
 
-  // ─── Analytics ────────────────────────────────────────────────────────
+  // ─── Analytics
   {
     label: "Analytics",
     path: "/parent/analytics",
     icon: BarChart3,
   },
 
-  // ─── AI Chat ──────────────────────────────────────────────────────────
+  // ─── AI Chat
   {
     label: "AI Chat Assistant",
     path: "/parent/chat",
@@ -723,7 +724,7 @@ export const parentRoutes = [
     badge: "Beta",
   },
 
-  // ─── Settings ─────────────────────────────────────────────────────────
+  // ─── Settings
   {
     label: "Settings",
     path: "/parent/settings",
@@ -731,7 +732,7 @@ export const parentRoutes = [
   },
 ];
 
-// ─── Export all routes for use in other files ──────────────────────────
+// ─── Export all routes for use in other files
 export default {
   adminRoutes,
   teacherRoutes,

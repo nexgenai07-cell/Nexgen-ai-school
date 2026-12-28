@@ -1,10 +1,7 @@
-// src/modules/teacher/pages/TeacherAttendance.jsx
 
 /**
- * ============================================
- * TEACHER ATTENDANCE - COMPLETE (UPDATED)
- * ============================================
- * 
+ * TEACHER ATTENDANCE - COMPLETE
+ *
  * Purpose: Take and manage attendance for classes
  * Features:
  * - Full screen responsive design
@@ -18,9 +15,9 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * - Updated to use new API field names (user_name, class_name, etc.)
- * ============================================
- */
+ * - Updated to use API fields names (user_name, class_name, etc.)
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -56,7 +53,7 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchAttendance,
   fetchAttendanceStats,
@@ -68,7 +65,7 @@ import {
 
 import { selectTeacherAttendance, selectTeacherStudents, selectTeacherClasses, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
 // Helper to get student name from various possible locations
 const getStudentName = (student) => {
@@ -82,6 +79,9 @@ const getStudentRollNo = (student) => {
   return student.roll_no || student.admission_no || "—";
 };
 
+/**
+ * Loads status config.
+ */
 const getStatusConfig = (status) => {
   const config = {
     present: {
@@ -112,6 +112,9 @@ const getStatusConfig = (status) => {
   return config[status?.toLowerCase()] || config.present;
 };
 
+/**
+ * Renders the status badge component.
+ */
 const StatusBadge = ({ status, size = "sm" }) => {
   const config = getStatusConfig(status);
   const Icon = config.icon;
@@ -125,8 +128,11 @@ const StatusBadge = ({ status, size = "sm" }) => {
   );
 };
 
-// ─── Stat Card ──────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading }) => {
   const colors = {
     blue: "bg-blue-50 text-blue-600",
@@ -164,13 +170,13 @@ const StatCard = ({ title, value, subtitle, icon: Icon, color, isLoading }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherAttendance() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const attendance = useSelector(selectTeacherAttendance);
   const students = useSelector(selectTeacherStudents);
   const classes = useSelector(selectTeacherClasses);
@@ -178,7 +184,7 @@ export default function TeacherAttendance() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ─────────────────────────────────────────────────────
+  // ─── Local State
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
@@ -191,7 +197,7 @@ export default function TeacherAttendance() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredStudents = useMemo(() => {
     let filtered = students;
@@ -214,7 +220,7 @@ export default function TeacherAttendance() {
     return filtered;
   }, [students, debouncedSearchTerm, filterStatus, attendanceStatuses]);
 
-  // ─── Stats from Attendance Data ─────────────────────────────────────
+  // ─── Stats from Attendance Data
 
   const stats = useMemo(() => {
     const attendanceArray = Array.isArray(attendance) ? attendance : [];
@@ -248,7 +254,7 @@ export default function TeacherAttendance() {
 
   const hasActiveFilters = selectedClass || selectedSection || searchTerm || filterStatus !== "all";
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAttendanceData = useCallback(async () => {
     const params = { date: selectedDate };
@@ -279,6 +285,10 @@ export default function TeacherAttendance() {
   }, [dispatch, selectedClass]);
 
   useEffect(() => {
+    /**
+     * Loads data.
+     * Dispatches: fetchTeacherClasses.
+     */
     const fetchData = async () => {
       await Promise.all([
         fetchAttendanceData(),
@@ -292,7 +302,7 @@ export default function TeacherAttendance() {
     fetchStudentsData();
   }, [fetchStudentsData]);
 
-  // ─── Initialize Attendance Statuses ─────────────────────────────────
+  // ─── Initialize Attendance Statuses
 
   useEffect(() => {
     if (students.length > 0 && attendance.length > 0) {
@@ -313,7 +323,7 @@ export default function TeacherAttendance() {
     }
   }, [students, attendance, selectedDate]);
 
-  // ─── GSAP Animations ─────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -329,8 +339,11 @@ export default function TeacherAttendance() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for status change.
+   */
   const handleStatusChange = (studentId, status) => {
     setAttendanceStatuses(prev => ({
       ...prev,
@@ -339,6 +352,10 @@ export default function TeacherAttendance() {
   };
 
 
+  /**
+   * Event handler for save attendance.
+   * Dispatches: updateAttendance, markAttendance.
+   */
   const handleSaveAttendance = async () => {
     if (students.length === 0) {
       toast.error("No students to mark attendance for");
@@ -377,6 +394,9 @@ export default function TeacherAttendance() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await Promise.all([
@@ -387,12 +407,18 @@ export default function TeacherAttendance() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Event handler for date change.
+   */
   const handleDateChange = (days) => {
     const date = new Date(selectedDate);
     date.setDate(date.getDate() + days);
     setSelectedDate(date.toISOString().split('T')[0]);
   };
 
+  /**
+   * Event handler for export.
+   */
   const handleExport = () => {
     if (students.length === 0) {
       toast.error("No data to export");
@@ -423,10 +449,16 @@ export default function TeacherAttendance() {
     toast.success("Attendance exported");
   };
 
+  /**
+   * Helper that handles go to today.
+   */
   const goToToday = () => {
     setSelectedDate(new Date().toISOString().split('T')[0]);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSelectedClass("");
     setSelectedSection("");
@@ -435,7 +467,7 @@ export default function TeacherAttendance() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ──────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !attendance.length && !students.length) {
     return (
@@ -448,12 +480,12 @@ export default function TeacherAttendance() {
     );
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Attendance"
         subtitle="Take and manage class attendance"
@@ -488,7 +520,7 @@ export default function TeacherAttendance() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -511,7 +543,7 @@ export default function TeacherAttendance() {
         </motion.div>
       )}
 
-      {/* ─── Stats Row ──────────────────────────────────────────────── */}
+      {/* ─── Stats Row*/}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         <StatCard
           title="Total"
@@ -561,11 +593,11 @@ export default function TeacherAttendance() {
         </div>
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Date Picker */}
+            {/* Date Picker*/}
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleDateChange(-1)}
@@ -587,7 +619,7 @@ export default function TeacherAttendance() {
               </button>
             </div>
 
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -607,7 +639,7 @@ export default function TeacherAttendance() {
               )}
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -627,7 +659,7 @@ export default function TeacherAttendance() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -638,7 +670,7 @@ export default function TeacherAttendance() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Class Filter */}
+                  {/* Class Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Class</label>
                     <div className="mt-2">
@@ -655,7 +687,7 @@ export default function TeacherAttendance() {
                     </div>
                   </div>
 
-                  {/* Section Filter */}
+                  {/* Section Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Section</label>
                     <div className="mt-2">
@@ -672,7 +704,7 @@ export default function TeacherAttendance() {
                     </div>
                   </div>
 
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -730,7 +762,7 @@ export default function TeacherAttendance() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -748,7 +780,7 @@ export default function TeacherAttendance() {
         </div>
       </div>
 
-      {/* ─── Attendance Summary Banner ──────────────────────────────── */}
+      {/* ─── Attendance Summary Banner*/}
       {students.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -784,9 +816,9 @@ export default function TeacherAttendance() {
         </motion.div>
       )}
 
-      {/* ─── Students Grid ──────────────────────────────────────────── */}
+      {/* ─── Students Grid*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        {/* Header */}
+        {/* Header*/}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 border-b border-gray-100 bg-gray-50/50">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
@@ -807,7 +839,7 @@ export default function TeacherAttendance() {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content*/}
         {loadingStudents ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
@@ -820,7 +852,7 @@ export default function TeacherAttendance() {
                   }
                 }} />
         ) : (
-          // ─── Grid View ──────────────────────────────────────────────
+          // ─── Grid View
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4 sm:p-6">
             {filteredStudents.map((student) => {
               const status = attendanceStatuses[student.id] || 'present';
@@ -908,7 +940,7 @@ export default function TeacherAttendance() {
           </div>
         )}
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50">
           <div className="text-xs text-gray-500">
             {filteredStudents.length} students • 

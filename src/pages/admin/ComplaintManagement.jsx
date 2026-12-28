@@ -1,4 +1,9 @@
-// src/modules/admin/pages/ComplaintManagement.jsx
+/**
+ * Complaint management view.
+ *
+ * Data comes from: @/api/complaints.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -24,9 +29,9 @@ import Pagination from "@/components/admin/common/TablePagination";
 import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as complaintsEndpoints from "@/api/complaints.api";
 
-// ─── API Endpoints ──────────────────────────────────────────────────
+// ─── API Endpoints
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -40,6 +45,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   switch(status?.toLowerCase()) {
     case 'pending':
@@ -56,6 +64,9 @@ const getStatusBadge = (status) => {
   }
 };
 
+/**
+ * Loads status icon.
+ */
 const getStatusIcon = (status) => {
   switch(status?.toLowerCase()) {
     case 'pending':
@@ -72,11 +83,17 @@ const getStatusIcon = (status) => {
   }
 };
 
+/**
+ * Loads status label.
+ */
 const getStatusLabel = (status) => {
   if (!status) return "Unknown";
   return status.charAt(0).toUpperCase() + status.slice(1).replace('_', ' ');
 };
 
+/**
+ * Loads priority badge.
+ */
 const getPriorityBadge = (priority) => {
   switch(priority?.toLowerCase()) {
     case 'high':
@@ -91,12 +108,15 @@ const getPriorityBadge = (priority) => {
   }
 };
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "S";
   return name.charAt(0).toUpperCase();
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const ComplaintManagement = () => {
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -118,7 +138,7 @@ const ComplaintManagement = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Complaints ──────────────────────────────────────────────────
+  // ─── Fetch Complaints
   const fetchComplaints = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -148,14 +168,14 @@ const ComplaintManagement = () => {
     fetchComplaints();
   }, [fetchComplaints]);
 
-  // ─── Refresh Handler ───────────────────────────────────────────────────
+  // ─── Refresh Handler
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchComplaints();
     showToast("Complaints refreshed", "success");
   }, [fetchComplaints, showToast]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredComplaints = useMemo(() => {
     let filtered = complaints;
 
@@ -187,7 +207,7 @@ const ComplaintManagement = () => {
     setCurrentPage(1);
   }, []);
 
-  // ─── Delete Handler ────────────────────────────────────────────────────
+  // ─── Delete Handler
   const handleDelete = useCallback(async () => {
     if (!deletingComplaint) return;
     setSaving(true);
@@ -204,7 +224,7 @@ const ComplaintManagement = () => {
     }
   }, [deletingComplaint, showToast]);
 
-  // ─── Stats ─────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: complaints.length,
     pending: complaints.filter(c => c.status?.toLowerCase() === "pending").length,
@@ -212,7 +232,7 @@ const ComplaintManagement = () => {
     resolved: complaints.filter(c => c.status?.toLowerCase() === "resolved").length,
   }), [complaints]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -231,7 +251,7 @@ const ComplaintManagement = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -272,7 +292,7 @@ const ComplaintManagement = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -353,7 +373,7 @@ const ComplaintManagement = () => {
               <EmptyState icon={Search} title="No complaints match your search" description="Try adjusting your search terms" />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((complaint) => {
@@ -418,7 +438,7 @@ const ComplaintManagement = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -522,7 +542,7 @@ const ComplaintManagement = () => {
         </Card>
       </div>
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedComplaint && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setDetailModalOpen(false)} aria-hidden="true" />
@@ -596,7 +616,7 @@ const ComplaintManagement = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingComplaint && (
         <ConfirmDialog
           open={true}
@@ -609,7 +629,7 @@ const ComplaintManagement = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

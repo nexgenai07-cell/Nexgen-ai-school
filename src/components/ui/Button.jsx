@@ -1,5 +1,7 @@
-// src/components/ui/Button.jsx
 
+/**
+ * Renders the button component.
+ */
 const Button = ({
   children,
   variant = "primary",

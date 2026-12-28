@@ -1,14 +1,15 @@
-// src/store/complaints/complaintThunk.js
+/**
+ * Asynchronous Redux actions for the complaint feature.
+ */
+
 
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import complaintService from "@/api/complaints.api"
 
-// ==========================
 // Get All Complaints
 // payload = role
 // Example:
 // dispatch(fetchComplaints("student"))
-// ==========================
 export const fetchComplaints = createAsyncThunk(
   "complaints/fetchComplaints",
   async (role, { rejectWithValue }) => {
@@ -23,10 +24,8 @@ export const fetchComplaints = createAsyncThunk(
   }
 );
 
-// ==========================
 // Get Complaint By ID
 // payload = { role, id }
-// ==========================
 export const fetchComplaintById = createAsyncThunk(
   "complaints/fetchComplaintById",
   async ({ role, id }, { rejectWithValue }) => {
@@ -41,10 +40,8 @@ export const fetchComplaintById = createAsyncThunk(
   }
 );
 
-// ==========================
 // Create Complaint
 // payload = { role, complaintData }
-// ==========================
 export const createComplaint = createAsyncThunk(
   "complaints/createComplaint",
   async ({ role, complaintData }, { rejectWithValue }) => {

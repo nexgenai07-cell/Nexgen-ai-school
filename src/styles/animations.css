@@ -1,6 +1,6 @@
-﻿/* src/modules/public/animations.css */
+/* Shared animation and decoration utility classes. */
 
-/* ─── Reveal Animations ──────────────────────────────────────────────── */
+/* Elements appear as they scroll into view. */
 .reveal {
   opacity: 0;
   transform: translateY(30px);
@@ -14,7 +14,7 @@
   transform: translateY(0);
 }
 
-/* ─── Enter Animations ────────────────────────────────────────────────── */
+/* Entrance effects for newly displayed elements. */
 .animate-enter {
   opacity: 0;
   animation: enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -26,7 +26,7 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ─── Fade In ──────────────────────────────────────────────────────────── */
+/* Simple opacity transition. */
 .animate-fade-in {
   opacity: 0;
   animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -38,7 +38,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ─── Grow Bar ─────────────────────────────────────────────────────────── */
+/* Progress and chart bars grow to their final size. */
 .animate-grow-bar {
   transform: scaleY(0);
   transform-origin: bottom;
@@ -51,7 +51,7 @@
   to { transform: scaleY(1); }
 }
 
-/* ─── Blob Animations ──────────────────────────────────────────────────── */
+/* Slow movement for decorative background shapes. */
 @keyframes blob {
   0%, 100% { transform: translate(0, 0) scale(1); }
   33% { transform: translate(30px, -30px) scale(1.1); }
@@ -61,7 +61,7 @@
 .animate-blob { animation: blob 8s ease-in-out infinite; }
 .animate-blob-slow { animation: blob 12s ease-in-out infinite; }
 
-/* ─── Pulse Soft ───────────────────────────────────────────────────────── */
+/* Subtle pulsing effect. */
 @keyframes pulse-soft {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.6; }
@@ -69,11 +69,11 @@
 
 .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
 
-/* ─── Chevron Nudge ───────────────────────────────────────────────────── */
+/* Small movement that hints an arrow can be followed. */
 .chevron-nudge { transition: transform 0.2s ease; }
 .group:hover .chevron-nudge { transform: translateX(3px); }
 
-/* ─── Background Patterns ─────────────────────────────────────────────── */
+/* Decorative background patterns. */
 .bg-grid-dark {
   background-image: 
     linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
@@ -86,11 +86,11 @@
   background-size: 20px 20px;
 }
 
-/* ─── Shadows ──────────────────────────────────────────────────────────── */
+/* Elevation shadows for cards and overlays. */
 .shadow-soft { box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
 .rounded-button { border-radius: 8px; padding: 8px 20px; }
 
-/* ─── Nav Link Hover ──────────────────────────────────────────────────── */
+/* Hover effect for navigation links. */
 .nav-link {
   position: relative;
   text-decoration: none;

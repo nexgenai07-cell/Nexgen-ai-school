@@ -1,8 +1,15 @@
+/**
+ * Attendance form modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { attendanceRecordSchema } from "@/schemas/admin-forms.schema";
 import { X } from "lucide-react";
 
+/**
+ * Renders the attendance form modal component.
+ */
 const AttendanceFormModal = ({
   isOpen,
   onClose,
@@ -18,6 +25,9 @@ const AttendanceFormModal = ({
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));

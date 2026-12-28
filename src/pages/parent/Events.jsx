@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT EVENTS COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View and register for school events
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering events by child
@@ -17,16 +15,16 @@
  * - Pagination for events
  * - Responsive design
  * - GSAP animations
- * 
+ *
  * API Endpoints:
  * - GET /api/events/event-participation/ - Get event participations
  * - POST /api/events/event-participation/ - Register for event
  * - GET /api/events/events/ - Get event details
- * 
+ *
  * Usage:
  * <Route path="/parent/events" element={<Events />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -73,6 +71,9 @@ import {
 
 const ITEMS_PER_PAGE = 6;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -86,6 +87,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -101,6 +105,9 @@ const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads event type badge.
+ */
 const getEventTypeBadge = (type) => {
   const colors = {
     sports: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -117,6 +124,9 @@ const getEventTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   const config = {
     upcoming: { color: "bg-blue-50 text-blue-700 border-blue-200", icon: Clock },
@@ -134,8 +144,11 @@ const getStatusBadge = (status) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -158,8 +171,11 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Event Card ──────────────────────────────────────────────────────────
+// ─── Event Card
 
+/**
+ * Renders the event card component.
+ */
 const EventCard = ({ event, onRegister, onView, loading }) => {
   const isUpcoming = event.status === "upcoming" || new Date(event.event_date) >= new Date();
   const isRegistered = event.is_participating || false;
@@ -167,7 +183,7 @@ const EventCard = ({ event, onRegister, onView, loading }) => {
   return (
     <Card className="p-4 sm:p-5 hover:shadow-md transition-shadow duration-200 border border-gray-100">
       <div className="flex flex-col h-full">
-        {/* Header */}
+        {/* Header*/}
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-blue-50 rounded-lg">
@@ -181,7 +197,7 @@ const EventCard = ({ event, onRegister, onView, loading }) => {
           {getStatusBadge(event.status || "upcoming")}
         </div>
 
-        {/* Details */}
+        {/* Details*/}
         <div className="space-y-2 flex-1">
           <div className="flex items-center gap-2 text-xs text-gray-500">
             <MapPin className="w-3.5 h-3.5" />
@@ -204,7 +220,7 @@ const EventCard = ({ event, onRegister, onView, loading }) => {
           )}
         </div>
 
-        {/* Actions */}
+        {/* Actions*/}
         <div className="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
           <Button
             variant="outline"
@@ -239,8 +255,11 @@ const EventCard = ({ event, onRegister, onView, loading }) => {
   );
 };
 
-// ─── Event Detail Drawer ────────────────────────────────────────────────
+// ─── Event Detail Drawer
 
+/**
+ * Renders the event detail drawer component.
+ */
 const EventDetailDrawer = ({ isOpen, onClose, event, onRegister, loading }) => {
   if (!isOpen || !event) return null;
 
@@ -344,12 +363,16 @@ const EventDetailDrawer = ({ isOpen, onClose, event, onRegister, loading }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the events component.
+ * Dispatches: fetchParentLinks, fetchEvents, createEventParticipation.
+ */
 const Events = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
   const events = useSelector(selectEvents);
@@ -357,7 +380,7 @@ const Events = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterType, setFilterType] = useState("all");
@@ -368,16 +391,16 @@ const Events = () => {
   const [registering, setRegistering] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchEvents());
   }, [dispatch]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredEvents = useMemo(() => {
     let filtered = events;
 
@@ -405,24 +428,28 @@ const Events = () => {
     return filtered;
   }, [events, selectedChild, debouncedSearchTerm, filterType, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredEvents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: events.length,
     upcoming: upcomingEvents.length,
     registered: events.filter(e => e.is_participating).length,
   }), [events, upcomingEvents]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     // This would dispatch setSelectedChild
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for register.
+   * Dispatches: createEventParticipation, fetchEvents.
+   */
   const handleRegister = async (event) => {
     setRegistering(true);
     try {
@@ -439,16 +466,25 @@ const Events = () => {
     }
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (event) => {
     setSelectedEvent(event);
     setIsDrawerOpen(true);
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterType("all");
@@ -458,7 +494,7 @@ const Events = () => {
 
   const hasActiveFilters = searchTerm || filterType !== "all" || filterStatus !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && events.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -471,10 +507,10 @@ const Events = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -493,7 +529,7 @@ const Events = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Events"
@@ -516,7 +552,7 @@ const Events = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -529,7 +565,7 @@ const Events = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-3 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -554,7 +590,7 @@ const Events = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -594,7 +630,7 @@ const Events = () => {
         </div>
       </Card>
 
-      {/* Events Grid */}
+      {/* Events Grid*/}
       {pageItems.length === 0 ? (
         <EmptyState icon={Calendar} title="No events found" description={hasActiveFilters || selectedChild ? 'Try adjusting your filters' : 'Check back later for upcoming events'} />
       ) : (
@@ -622,7 +658,7 @@ const Events = () => {
         />
       )}
 
-      {/* Event Detail Drawer */}
+      {/* Event Detail Drawer*/}
       <EventDetailDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

@@ -1,25 +1,22 @@
-// src/modules/student/pages/StudentSettings.jsx
 
 /**
- * ============================================
  * STUDENT SETTINGS - READ-ONLY MODE
- * ============================================
- * 
+ *
  * Purpose: Student settings with read-only profile view
- * 
+ *
  * API Endpoints:
  * - GET /api/users/students/me/ - Get student profile (read-only)
  * - POST /api/auth/change-password/ - Change password (only writable action)
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from profile (read-only)
  * - class_name from profile (read-only)
  * - parent_name from profile (read-only)
- * 
+ *
  * IMPORTANT: Students CANNOT update their profile directly.
  * All profile changes must go through school administration.
- * ============================================
- */
+ *
+*/
 
 import { LoadingState } from "@/components/shared/ListState";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -69,11 +66,14 @@ import {
   selectStudentSuccessMessage,
 } from "@/store/student/studentSlice";
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads user name.
+ */
 const getUserName = (profile) => {
   if (!profile) return null;
-  // ✅ 1. PRIORITY: Use user_name from API (new field!)
+  //  1. PRIORITY: Use user_name from API (new field!)
   if (profile.user_name && profile.user_name !== 'null') return profile.user_name;
   // 2. FALLBACK: Use user object
   if (profile.user) {
@@ -85,9 +85,12 @@ const getUserName = (profile) => {
   return null;
 };
 
+/**
+ * Loads class name.
+ */
 const getClassName = (profile) => {
   if (!profile) return null;
-  // ✅ 1. PRIORITY: Use class_name from API (new field!)
+  //  1. PRIORITY: Use class_name from API (new field!)
   if (profile.class_name && profile.class_name !== 'null') return profile.class_name;
   // 2. FALLBACK: Use class_obj object
   if (profile.class_obj) {
@@ -98,9 +101,12 @@ const getClassName = (profile) => {
   return null;
 };
 
+/**
+ * Loads parent name.
+ */
 const getParentName = (profile) => {
   if (!profile) return null;
-  // ✅ 1. PRIORITY: Use parent_name from API (new field!)
+  //  1. PRIORITY: Use parent_name from API (new field!)
   if (profile.parent_name && profile.parent_name !== 'null') return profile.parent_name;
   // 2. FALLBACK: Use parent object
   if (profile.parent) {
@@ -111,8 +117,11 @@ const getParentName = (profile) => {
   return null;
 };
 
-// ─── Toast Notification ───────────────────────────────────────────────
+// ─── Toast Notification
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -141,11 +150,17 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Profile Avatar ────────────────────────────────────────────────────
+// ─── Profile Avatar
 
+/**
+ * Renders the profile avatar component.
+ */
 function ProfileAvatar({ name, profile }) {
   const fileInputRef = useRef(null);
   
+  /**
+   * Loads initials.
+   */
   const getInitials = (name) => {
     if (!name) return "S";
     return name
@@ -189,8 +204,11 @@ function ProfileAvatar({ name, profile }) {
   );
 }
 
-// ─── Stats Row ─────────────────────────────────────────────────────────
+// ─── Stats Row
 
+/**
+ * Renders the stats row component.
+ */
 function StatsRow({ profile }) {
   const classDisplay = getClassName(profile) || "Class";
   
@@ -227,8 +245,11 @@ function StatsRow({ profile }) {
   );
 }
 
-// ─── Settings Card ─────────────────────────────────────────────────────
+// ─── Settings Card
 
+/**
+ * Renders the settings card component.
+ */
 function SettingsCard({ title, description, icon: Icon, children, delay, readOnly }) {
   return (
     <motion.div
@@ -256,8 +277,11 @@ function SettingsCard({ title, description, icon: Icon, children, delay, readOnl
   );
 }
 
-// ─── Settings Field ────────────────────────────────────────────────────
+// ─── Settings Field
 
+/**
+ * Renders the settings field component.
+ */
 function SettingsField({ label, icon: Icon, children, required, readOnly }) {
   return (
     <div>
@@ -274,8 +298,11 @@ function SettingsField({ label, icon: Icon, children, required, readOnly }) {
   );
 }
 
-// ─── Read-Only Field ──────────────────────────────────────────────────
+// ─── Read-Only Field
 
+/**
+ * Renders the read only field component.
+ */
 function ReadOnlyField({ value, placeholder }) {
   return (
     <div className="w-full px-4 py-2.5 text-sm bg-gray-100 border border-gray-200 rounded-xl text-gray-600 cursor-not-allowed">
@@ -284,11 +311,14 @@ function ReadOnlyField({ value, placeholder }) {
   );
 }
 
-// ─── Input ─────────────────────────────────────────────────────────────
+// ─── Input
 
 
-// ─── Select ────────────────────────────────────────────────────────────
+// ─── Select
 
+/**
+ * Renders the select component.
+ */
 function Select({ value, onChange, options, placeholder, disabled, ...props }) {
   return (
     <select
@@ -310,8 +340,11 @@ function Select({ value, onChange, options, placeholder, disabled, ...props }) {
   );
 }
 
-// ─── Toggle ────────────────────────────────────────────────────────────
+// ─── Toggle
 
+/**
+ * Renders the toggle component.
+ */
 function Toggle({ enabled, onChange, label, description, disabled }) {
   return (
     <div className="flex items-center justify-between">
@@ -337,8 +370,11 @@ function Toggle({ enabled, onChange, label, description, disabled }) {
   );
 }
 
-// ─── Info Banner ──────────────────────────────────────────────────────
+// ─── Info Banner
 
+/**
+ * Renders the info banner component.
+ */
 function InfoBanner() {
   return (
     <motion.div
@@ -369,8 +405,12 @@ function InfoBanner() {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the student settings component.
+ * Dispatches: fetchProfile, changePassword.
+ */
 function StudentSettings() {
   const dispatch = useDispatch();
   const profile = useSelector(selectStudentProfile);
@@ -383,14 +423,14 @@ function StudentSettings() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // ─── Password State ─────────────────────────────────────────────
+  // ─── Password State
   const [passwordData, setPasswordData] = useState({
     current_password: "",
     new_password: "",
     confirm_password: "",
   });
 
-  // ─── Preferences State ──────────────────────────────────────────
+  // ─── Preferences State
   const [preferences, setPreferences] = useState({
     email_notifications: true,
     sms_notifications: false,
@@ -399,7 +439,7 @@ function StudentSettings() {
     profile_visibility: "public",
   });
 
-  // ─── Load Profile Data ──────────────────────────────────────────
+  // ─── Load Profile Data
   const loadProfile = useCallback(async () => {
     try {
       await dispatch(fetchProfile()).unwrap();
@@ -413,13 +453,13 @@ function StudentSettings() {
     loadProfile();
   }, [loadProfile]);
 
-  // ─── Debug new API fields ──────────────────────────────────────
+  // ─── Debug API fields
   useEffect(() => {
     if (profile) {
     }
   }, [profile]);
 
-  // ─── Handle Toast from Success/Error ──────────────────────────
+  // ─── Handle Toast from Success/Error
   useEffect(() => {
     if (successMessage) {
       setToast({ message: successMessage, type: 'success' });
@@ -432,7 +472,7 @@ function StudentSettings() {
     }
   }, [error]);
 
-  // ─── Handle Password Change ─────────────────────────────────────
+  // ─── Handle Password Change
   const handlePasswordChange = async () => {
     if (passwordData.new_password !== passwordData.confirm_password) {
       setToast({ message: 'Passwords do not match!', type: 'error' });
@@ -460,13 +500,13 @@ function StudentSettings() {
     }
   };
 
-  // ─── Handle Preferences Update ─────────────────────────────────
+  // ─── Handle Preferences Update
   const handlePreferencesUpdate = async () => {
     // Preferences are stored locally for now
     setToast({ message: 'Preferences saved locally', type: 'success' });
   };
 
-  // ─── Refresh ─────────────────────────────────────────────────────
+  // ─── Refresh
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadProfile();
@@ -474,7 +514,7 @@ function StudentSettings() {
     setToast({ message: 'Settings refreshed', type: 'info' });
   };
 
-  // ─── Password Input Change ──────────────────────────────────────
+  // ─── Password Input Change
   const handlePasswordChangeInput = (e) => {
     const { name, value } = e.target;
     setPasswordData(prev => ({ ...prev, [name]: value }));
@@ -502,7 +542,7 @@ function StudentSettings() {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Settings"
         subtitle="View your profile and manage your password"
@@ -534,10 +574,10 @@ function StudentSettings() {
 
       <div className="mt-6" />
 
-      {/* ─── Info Banner ────────────────────────────────────────────── */}
+      {/* ─── Info Banner*/}
       <InfoBanner />
 
-      {/* ─── Profile & Stats ────────────────────────────────────────── */}
+      {/* ─── Profile & Stats*/}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -551,9 +591,9 @@ function StudentSettings() {
         </div>
       </motion.div>
 
-      {/* ─── Settings Grid ────────────────────────────────────────────── */}
+      {/* ─── Settings Grid*/}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-6">
-        {/* Profile - READ ONLY */}
+        {/* Profile - READ ONLY*/}
         <SettingsCard 
           title="Profile" 
           description="Your personal information (read-only)" 
@@ -591,7 +631,7 @@ function StudentSettings() {
           </div>
         </SettingsCard>
 
-        {/* Academic (Read-Only) */}
+        {/* Academic (Read-Only)*/}
         <SettingsCard 
           title="Academic" 
           description="Your academic details (read-only)" 
@@ -620,7 +660,7 @@ function StudentSettings() {
           </SettingsField>
         </SettingsCard>
 
-        {/* Parent/Guardian - READ ONLY */}
+        {/* Parent/Guardian - READ ONLY*/}
         <SettingsCard 
           title="Parent/Guardian" 
           description="Your parent or guardian info (read-only)" 
@@ -643,7 +683,7 @@ function StudentSettings() {
           <div className="text-xs text-gray-400 italic mt-2">Parent information is managed by the school administration.</div>
         </SettingsCard>
 
-        {/* Security - Only writable section */}
+        {/* Security - Only writable section*/}
         <SettingsCard 
           title="Security" 
           description="Change your password" 
@@ -711,7 +751,7 @@ function StudentSettings() {
           </button>
         </SettingsCard>
 
-        {/* Preferences - Local only */}
+        {/* Preferences - Local only*/}
         <SettingsCard 
           title="Preferences" 
           description="Customize your experience" 
@@ -776,7 +816,7 @@ function StudentSettings() {
         </SettingsCard>
       </div>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Settings Module</p>
         <p className="mt-1">Profile updates are managed by school administration.</p>

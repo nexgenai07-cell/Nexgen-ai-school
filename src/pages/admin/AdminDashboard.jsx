@@ -1,4 +1,7 @@
-﻿// src/modules/admin/pages/AdminDashboard.jsx
+/**
+ * Admin dashboard view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState } from "@/components/shared/ListState";
 import { useRef, useMemo, useState, useCallback, useEffect } from "react";
@@ -24,10 +27,10 @@ import {
   Clock,
 } from "lucide-react";
 
-// --- Custom hook ------------------------------------------------------
+// --- Custom hook
 import { useDashboardData } from "@/hooks/data/useDashboardData";
 
-// --- Frontend-only constants -------------------------------------------
+// --- Frontend-only constants
 const REVENUE_TARGET = 25000;
 
 const ROLE_COLORS = {
@@ -44,7 +47,7 @@ const NOTIF_META = {
   fee: { icon: <Wallet size={15} />, color: "#3b82f6" }
 };
 
-// --- Helpers ------------------------------------------------------------
+// --- Helpers
 const formatCurrency = (n) =>
   new Intl.NumberFormat("en-PK", {
     style: "currency",
@@ -52,6 +55,9 @@ const formatCurrency = (n) =>
     maximumFractionDigits: 0
   }).format(n);
 
+/**
+ * Helper that handles format event date.
+ */
 const formatEventDate = (iso) => {
   try {
     return new Date(iso).toLocaleDateString("en-US", {
@@ -64,6 +70,9 @@ const formatEventDate = (iso) => {
   }
 };
 
+/**
+ * Helper that handles days until.
+ */
 const daysUntil = (iso) => {
   try {
     return Math.ceil((new Date(iso) - new Date()) / (1000 * 60 * 60 * 24));
@@ -72,12 +81,15 @@ const daysUntil = (iso) => {
   }
 };
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "U";
   return name.split(" ").slice(0, 2).map((n) => n[0]).join("").toUpperCase() || "U";
 };
 
-// --- Chart Components --------------------------------------------------
+// --- Chart Components
 function FeeBarChart({ data }) {
   const maxCollected = useMemo(() => {
     return Math.max(...data.map(d => d.collected), 1);
@@ -86,6 +98,9 @@ function FeeBarChart({ data }) {
   const wrapRef = useRef(null);
   const barRefs = useRef([]);
   barRefs.current = [];
+  /**
+   * Adds bar ref.
+   */
   const addBarRef = (el) => el && barRefs.current.push(el);
 
   useEffect(() => {
@@ -134,6 +149,9 @@ else if (forwarded) forwarded.current = element;
   );
 }
 
+/**
+ * Renders the attendance sparkline component.
+ */
 function AttendanceSparkline({ data }) {
   const width = 280, height = 60, padX = 8;
   const step = (width - padX * 2) / (data.length - 1);
@@ -183,6 +201,9 @@ function AttendanceSparkline({ data }) {
   );
 }
 
+/**
+ * Renders the donut chart component.
+ */
 function DonutChart({ data }) {
   const total = data.reduce((a, b) => a + b.count, 0) || 1;
   let offset = 0;
@@ -216,7 +237,7 @@ function DonutChart({ data }) {
   );
 }
 
-// --- Skeleton & Error -------------------------------------------------
+// --- Skeleton & Error
 function DashboardSkeleton() {
   return (
     <div className="p-6 flex flex-col gap-6 [min-height:100vh] bg-[#f8f9fa]">
@@ -234,6 +255,9 @@ function DashboardSkeleton() {
   );
 }
 
+/**
+ * Renders the dashboard error component.
+ */
 function DashboardError({ message, onRetry }) {
   return (
     <div className="[min-height:100vh] flex items-center justify-center bg-[#f8f9fa] p-6">
@@ -256,7 +280,7 @@ function DashboardError({ message, onRetry }) {
   );
 }
 
-// --- MAIN DASHBOARD -----------------------------------------------------
+// --- MAIN DASHBOARD
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { loading, error, stats, pendingApprovals, recentNotifications, upcomingEvents } = useDashboardData();
@@ -305,7 +329,7 @@ export default function AdminDashboard() {
   const attendanceInView = useInView(attendanceCardRef, { once: true, amount: 0.1 });
   const [animatedAttendance, setAnimatedAttendance] = useState(0);
 
-  // Fix: Proper GSAP animation without using `this.targets`
+  // Proper GSAP animation without using `this.targets`
   useEffect(() => {
     if (attendanceInView && stats?.avg_attendance) {
       const obj = { val: 0 };
@@ -322,7 +346,7 @@ export default function AdminDashboard() {
 
   const [animatedTotalUsers, setAnimatedTotalUsers] = useState(0);
 
-  // Fix: Proper GSAP animation without using `this.targets`
+  // Proper GSAP animation without using `this.targets`
   useEffect(() => {
     const obj = { val: 0 };
     gsap.to(obj, {
@@ -458,7 +482,7 @@ export default function AdminDashboard() {
     <div 
       className="block [min-height:100vh] w-full [max-width:100%] p-6 bg-[#ffffff] relative [overflow:visible]"
     >
-      {/* Page Header */}
+      {/* Page Header*/}
       <div className="mb-6 flex justify-between items-center flex-wrap gap-3">
         <div>
           <h1 className="text-[24px] font-bold text-[#0f172a] [margin:0]">
@@ -490,7 +514,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Stat Cards */}
+      {/* Stat Cards*/}
       <div className="mb-5">
         <div className="grid grid-cols-1 gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-4">
           <div className="[border-radius:12px] overflow-hidden [border-top:4px_solid_#2563eb] [background:white] p-4 [box-shadow:0_1px_4px_rgba(0,0,0,0.06)]">
@@ -525,7 +549,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Charts Row */}
+      {/* Charts Row*/}
       <div className="mb-5">
         <div className="grid grid-cols-1 gap-4 *:min-w-0 xl:grid-cols-[2fr_1fr]">
           <div ref={styleRef(styles.cardBorderTop('#2563eb'))}>
@@ -581,7 +605,7 @@ else if (forwarded) forwarded.current = element;
         </div>
       </div>
 
-      {/* Middle Row */}
+      {/* Middle Row*/}
       <div className="mb-5">
         <div className="grid grid-cols-1 gap-4 *:min-w-0 xl:grid-cols-[5fr_7fr]">
           <div ref={styleRef({ ...styles.cardBorderTop('#2563eb'), display: 'flex', flexDirection: 'column' })}>
@@ -718,7 +742,7 @@ else if (forwarded) forwarded.current = element;
         </div>
       </div>
 
-      {/* Bottom Row */}
+      {/* Bottom Row*/}
       <div className="mb-4">
         <div className="grid grid-cols-1 gap-4 *:min-w-0 lg:grid-cols-2">
           <div ref={styleRef(styles.cardBorderTop('#22c55e'))}>
@@ -808,7 +832,7 @@ else if (forwarded) forwarded.current = element;
         </div>
       </div>
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed [bottom:24px] [right:24px] [z-index:50] ${toast.type === "success" ? "bg-[#059669]" : `${toast.type === "error" ? "bg-[#dc2626]" : "bg-[#2563eb]"}`} [color:white] text-[14px] [padding:12px_20px] [border-radius:12px] [box-shadow:0_10px_15px_-3px_rgba(0,0,0,0.1)] flex items-center gap-2 [max-width:448px]`}>
           {toast.type === "success" && <span className="text-[20px] [flex-shrink:0]">✅</span>}

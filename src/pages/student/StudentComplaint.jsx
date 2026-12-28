@@ -1,29 +1,26 @@
-// src/modules/student/pages/StudentComplaint.jsx
 
 /**
- * ============================================
  * STUDENT COMPLAINT - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Student complaint page with full CRUD functionality
  * Used by: Student module routes
- * 
+ *
  * API Endpoints:
  * - GET /api/communication/messages/ - List complaints (messages)
  * - POST /api/communication/messages/ - Create complaint
  * - GET /api/communication/messages/{id}/ - Retrieve complaint
  * - PATCH /api/communication/messages/{id}/ - Update complaint
  * - DELETE /api/communication/messages/{id}/ - Delete complaint
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - sender_name from messages (read-only)
  * - receiver_name from messages (read-only)
  * - user_name from notifications (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -48,8 +45,12 @@ import ComplaintDetailsModal from "@/components/student/complaint/ComplaintDetai
 import PremiumEmptyState from "@/components/student/complaint/PremiumEmptyState";
 
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the student complaint component.
+ * Dispatches: fetchProfile.
+ */
 function StudentComplaint() {
   const dispatch = useDispatch();
   const profile = useSelector(selectStudentProfile);
@@ -65,14 +66,14 @@ function StudentComplaint() {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ─── State ──────────────────────────────────────────────────────────
+  // ─── State
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const containerRef = useRef(null);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────
+  // ─── Fetch Data
   const fetchData = async () => {
     setLoading(true);
     setError(null);
@@ -85,7 +86,7 @@ function StudentComplaint() {
       const data = messagesResponse.data?.results || messagesResponse.data || [];
       setComplaints(data);
       
-      // Debug: Check for new API fields
+      // Debug: Check for API fields
       if (data.length > 0) {
       }
     } catch (err) {
@@ -102,7 +103,7 @@ function StudentComplaint() {
     fetchData();
   }, []);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────
+  // ─── GSAP Animations
   useEffect(() => {
     if (loading) return;
 
@@ -121,7 +122,7 @@ function StudentComplaint() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Stats ──────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = complaints?.length || 0;
     const pending = complaints?.filter((c) => c.status?.toLowerCase() === "pending").length || 0;
@@ -132,7 +133,7 @@ function StudentComplaint() {
     return { total, pending, inProgress, resolved, rejected };
   }, [complaints]);
 
-  // ─── Filter complaints ──────────────────────────────────────────
+  // ─── Filter complaints
   const filteredComplaints = useMemo(() => {
     if (!complaints) return [];
     
@@ -151,8 +152,11 @@ function StudentComplaint() {
   }, [complaints, filterStatus, debouncedSearchTerm]);
   const complaintsPages = usePagination(filteredComplaints);
 
-  // ─── Handlers ──────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await fetchData();
@@ -160,11 +164,17 @@ function StudentComplaint() {
     setToast({ message: "Complaints refreshed", type: "info" });
   };
 
+  /**
+   * Event handler for view.
+   */
   const handleView = (complaint) => {
     setSelectedComplaint(complaint);
     setIsDetailsModalOpen(true);
   };
 
+  /**
+   * Event handler for create complaint.
+   */
   const handleCreateComplaint = async (formData) => {
     setIsSubmitting(true);
     try {
@@ -188,6 +198,9 @@ function StudentComplaint() {
     }
   };
 
+  /**
+   * Event handler for delete complaint.
+   */
   const handleDeleteComplaint = async (id) => {
     try {
       await communicationEndpoints.removeMessagesById(id);
@@ -199,6 +212,9 @@ function StudentComplaint() {
     }
   };
 
+  /**
+   * Event handler for close details.
+   */
   const handleCloseDetails = () => {
     setIsDetailsModalOpen(false);
     setSelectedComplaint(null);
@@ -214,7 +230,7 @@ function StudentComplaint() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50/50 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto">
-      {/* Toast */}
+      {/* Toast*/}
       <AnimatePresence>
         {toast && (
           <Toast
@@ -225,7 +241,7 @@ function StudentComplaint() {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Complaints"
         subtitle="Submit and track your complaints"
@@ -260,7 +276,7 @@ function StudentComplaint() {
 
       <div className="mt-6" />
 
-      {/* ─── Stats ────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         <div className="stat-card-animate">
           <PremiumStatCard
@@ -314,7 +330,7 @@ function StudentComplaint() {
         </div>
       </div>
 
-      {/* ─── Error State ──────────────────────────────────────────────── */}
+      {/* ─── Error State*/}
       {error && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -332,7 +348,7 @@ function StudentComplaint() {
         </motion.div>
       )}
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -380,7 +396,7 @@ function StudentComplaint() {
           </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Filter Chips*/}
         <AnimatePresence>
           {showFilters && (
             <motion.div
@@ -418,7 +434,7 @@ function StudentComplaint() {
         </AnimatePresence>
       </motion.div>
 
-      {/* ─── Complaints List ────────────────────────────────────────────── */}
+      {/* ─── Complaints List*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -473,7 +489,7 @@ function StudentComplaint() {
         )}
       </motion.div>
 
-      {/* ─── Create Complaint Modal ──────────────────────────────────── */}
+      {/* ─── Create Complaint Modal*/}
       <AnimatePresence>
         {isCreateModalOpen && (
           <CreateComplaintModal
@@ -485,7 +501,7 @@ function StudentComplaint() {
         )}
       </AnimatePresence>
 
-      {/* ─── Complaint Details Modal ──────────────────────────────────── */}
+      {/* ─── Complaint Details Modal*/}
       <AnimatePresence>
         {isDetailsModalOpen && selectedComplaint && (
           <ComplaintDetailsModal
@@ -495,7 +511,7 @@ function StudentComplaint() {
         )}
       </AnimatePresence>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Complaints Module</p>
       </div>

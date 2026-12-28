@@ -1,6 +1,13 @@
+/**
+ * Compose message modal view.
+ */
+
 import { useState, useEffect } from "react";
 import { X, Loader2, Send } from "lucide-react";
 
+/**
+ * Renders the compose message modal component.
+ */
 const ComposeMessageModal = ({ isOpen, onClose, onSend, saving, replyTo }) => {
   const [formData, setFormData] = useState({
     receiver: "",
@@ -26,6 +33,9 @@ const ComposeMessageModal = ({ isOpen, onClose, onSend, saving, replyTo }) => {
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for send.
+   */
   const handleSend = () => {
     if (!formData.receiver || !formData.message) {
       // Show validation error

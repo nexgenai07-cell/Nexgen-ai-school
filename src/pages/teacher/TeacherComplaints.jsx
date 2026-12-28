@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherComplaints.jsx
 
 /**
- * ============================================
- * TEACHER COMPLAINTS - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER COMPLAINTS - COMPLETE
+ *
  * Purpose: View and manage complaints
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View complaints list
  * - Update complaint status
@@ -22,21 +19,21 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/complaints/ - Get complaints
  * - PATCH /api/complaints/{id}/ - Update complaint
  * - GET /api/complaints/{id}/ - Get complaint details
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name instead of student?.name or student?.user?.name
  * - sender_name instead of sender?.name or sender?.user?.name (if applicable)
  * - receiver_name instead of receiver?.name or receiver?.user?.name (if applicable)
- * 
+ *
  * Usage:
  * <Route path="/teacher/complaints" element={<TeacherComplaints />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -50,7 +47,7 @@ import { AlertCircle, Search, Eye, Filter, ChevronDown, Clock, CheckCircle, XCir
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import { fetchComplaints, updateComplaint } from "@/store/teacher/teacherThunks";
 
 import { selectTeacherComplaints, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
@@ -60,19 +57,19 @@ import StatCard from "@/components/teacher/complaints/StatCard";
 import ComplaintDetailModal from "@/components/teacher/complaints/ComplaintDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherComplaints() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const complaints = useSelector(selectTeacherComplaints);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -88,7 +85,7 @@ export default function TeacherComplaints() {
 
   const ITEMS_PER_PAGE = 10;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -113,7 +110,7 @@ export default function TeacherComplaints() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -131,12 +128,12 @@ export default function TeacherComplaints() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [complaints]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -152,7 +149,7 @@ export default function TeacherComplaints() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredComplaints = useMemo(() => {
     let filtered = Array.isArray(complaints) ? [...complaints] : [];
@@ -163,7 +160,7 @@ export default function TeacherComplaints() {
       filtered = filtered.filter(c =>
         (c.title || "").toLowerCase().includes(search) ||
         (c.description || "").toLowerCase().includes(search) ||
-        // ✅ Use new API field: student_name
+        //  Use API fields: student_name
         (c.student_name || c.student?.name || "").toLowerCase().includes(search)
       );
     }
@@ -179,13 +176,13 @@ export default function TeacherComplaints() {
     return filtered;
   }, [complaints, debouncedSearchTerm, filterStatus, filterType]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredComplaints.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredComplaints.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const complaintsArray = Array.isArray(complaints) ? complaints : [];
@@ -201,13 +198,20 @@ export default function TeacherComplaints() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterType !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (complaint) => {
     setSelectedComplaint(complaint);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for update complaint.
+   * Dispatches: updateComplaint.
+   */
   const handleUpdateComplaint = async ({ id, data }) => {
     setUpdating(true);
     try {
@@ -222,6 +226,9 @@ export default function TeacherComplaints() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -230,6 +237,9 @@ export default function TeacherComplaints() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -238,7 +248,7 @@ export default function TeacherComplaints() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && complaints.length === 0) {
     return (
@@ -251,12 +261,12 @@ export default function TeacherComplaints() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Complaints"
         subtitle="View and manage complaints"
@@ -276,7 +286,7 @@ export default function TeacherComplaints() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -299,7 +309,7 @@ export default function TeacherComplaints() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Total"
@@ -338,11 +348,11 @@ export default function TeacherComplaints() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -362,7 +372,7 @@ export default function TeacherComplaints() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("table")}
@@ -384,7 +394,7 @@ export default function TeacherComplaints() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -404,7 +414,7 @@ export default function TeacherComplaints() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -415,7 +425,7 @@ export default function TeacherComplaints() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -445,7 +455,7 @@ export default function TeacherComplaints() {
                     </div>
                   </div>
 
-                  {/* Type Filter */}
+                  {/* Type Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Type</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -476,7 +486,7 @@ export default function TeacherComplaints() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -494,7 +504,7 @@ export default function TeacherComplaints() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredComplaints.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -530,7 +540,7 @@ export default function TeacherComplaints() {
         </motion.div>
       )}
 
-      {/* ─── Complaints List ──────────────────────────────────────────── */}
+      {/* ─── Complaints List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -540,7 +550,7 @@ export default function TeacherComplaints() {
               ? "Try adjusting your search or filters to see more results."
               : "There are no complaints available at the moment."} actionLabel="Clear All Filters" onAction={clearFilters} />
       ) : viewMode === "table" ? (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -556,7 +566,7 @@ export default function TeacherComplaints() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {pageItems.map((complaint) => {
-                  // ✅ Use new API field: student_name
+                  //  Use API fields: student_name
                   const studentName = complaint.student_name || complaint.student?.name || "—";
                   
                   return (
@@ -607,7 +617,7 @@ export default function TeacherComplaints() {
           </div>
         </div>
       ) : (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -615,7 +625,7 @@ export default function TeacherComplaints() {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
         >
           {pageItems.map((complaint) => {
-            // ✅ Use new API field: student_name
+            //  Use API fields: student_name
             const studentName = complaint.student_name || complaint.student?.name || "Unknown Student";
             
             return (
@@ -665,7 +675,7 @@ export default function TeacherComplaints() {
         </motion.div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -716,7 +726,7 @@ export default function TeacherComplaints() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Complaints Module</p>
         <p className="mt-1">
@@ -727,7 +737,7 @@ export default function TeacherComplaints() {
         </p>
       </div>
 
-      {/* ─── Complaint Detail Modal ────────────────────────────────── */}
+      {/* ─── Complaint Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedComplaint && (
           <ComplaintDetailModal

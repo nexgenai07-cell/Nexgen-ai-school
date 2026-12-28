@@ -1,9 +1,16 @@
+/**
+ * Meeting modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { ptmMeetingSchema } from "@/schemas/admin-forms.schema";
 import { X, RefreshCw, CheckCircle, CalendarDays } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the meeting modal component.
+ */
 const MeetingModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, ptms, students, teachers }) => {
   const { errors, validate } = useZodValidation(ptmMeetingSchema, formData, isOpen);
 

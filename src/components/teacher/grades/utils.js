@@ -1,5 +1,12 @@
-// ─── Helper Functions ──────────────────────────────────────────────────
+/**
+ * Definitions and helpers for utils.
+ */
 
+// ─── Helper Functions
+
+/**
+ * Loads grade info.
+ */
 export const getGradeInfo = (marks, total, gradeScale = []) => {
   if (!marks || marks === 0 || !total || total === 0) {
     return { grade: "N/A", percentage: 0, color: "bg-gray-100 text-gray-600 border-gray-200" };
@@ -39,6 +46,9 @@ export const getGradeInfo = (marks, total, gradeScale = []) => {
   };
 };
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;

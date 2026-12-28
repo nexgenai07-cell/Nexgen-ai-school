@@ -1,6 +1,10 @@
+/**
+ * Definitions and helpers for utils.
+ */
+
 import { GRADE_COLORS } from "./constants";
 
-// ============= HELPERS =============
+//  HELPERS
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleDateString("en-PK", {
@@ -10,6 +14,9 @@ export const formatDate = (dateString) => {
   });
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   return new Date(dateString).toLocaleString("en-PK", {
@@ -21,6 +28,9 @@ export const formatDateTime = (dateString) => {
   });
 };
 
+/**
+ * Loads grade color.
+ */
 export const getGradeColor = (grade) => {
   return GRADE_COLORS[grade] || "bg-gray-100 text-gray-700 border-gray-200";
 };

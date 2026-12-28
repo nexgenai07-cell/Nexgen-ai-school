@@ -1,9 +1,16 @@
+/**
+ * Route map view.
+ */
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, ChevronDown, Map } from "lucide-react";
 
-// ─── Route Map ──────────────────────────────────────────────────────────
+// ─── Route Map
 
+/**
+ * Renders the route map component.
+ */
 function RouteMap({ route }) {
   const [isExpanded, setIsExpanded] = useState(false);
   
@@ -48,7 +55,7 @@ function RouteMap({ route }) {
           >
             <div className="px-5 pb-5">
               <div className="relative pl-8 space-y-4">
-                {/* Start */}
+                {/* Start*/}
                 <div className="relative">
                   <div className="absolute -left-8 top-1.5 h-5 w-5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
                   <div className="absolute left-[-2px] top-7 bottom-0 w-0.5 bg-gradient-to-b from-emerald-500 to-gray-200" />
@@ -58,7 +65,7 @@ function RouteMap({ route }) {
                   <p className="text-xs text-gray-500">Departure Point</p>
                 </div>
 
-                {/* Stops */}
+                {/* Stops*/}
                 {stops.map((stop, idx) => (
                   <div key={stop.id || idx} className="relative">
                     <div className="absolute -left-8 top-1.5 h-4 w-4 rounded-full bg-blue-400 ring-4 ring-blue-100" />
@@ -77,7 +84,7 @@ function RouteMap({ route }) {
                   </div>
                 ))}
 
-                {/* End */}
+                {/* End*/}
                 <div className="relative">
                   <div className="absolute -left-8 top-1.5 h-5 w-5 rounded-full bg-rose-500 ring-4 ring-rose-100" />
                   <p className="text-sm font-semibold text-gray-800">
@@ -87,7 +94,7 @@ function RouteMap({ route }) {
                 </div>
               </div>
 
-              {/* Route Stats */}
+              {/* Route Stats*/}
               <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-3 gap-3">
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Stops</p>

@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Results.jsx
+/**
+ * Results view.
+ *
+ * Data comes from: @/api/exams.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -52,6 +57,9 @@ const GRADE_ICONS = {
   "F": <AlertCircle className="w-3 h-3" />,
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -65,6 +73,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads grade.
+ */
 const getGrade = (marks, totalMarks) => {
   if (!marks || !totalMarks) return "—";
   const percentage = (marks / totalMarks) * 100;
@@ -81,20 +92,29 @@ const getGrade = (marks, totalMarks) => {
   return "F";
 };
 
+/**
+ * Loads grade color.
+ */
 const getGradeColor = (grade) => {
   return GRADE_STYLES[grade] || "bg-gray-100 text-gray-700 border-gray-200";
 };
 
+/**
+ * Loads grade icon.
+ */
 const getGradeIcon = (grade) => {
   return GRADE_ICONS[grade] || null;
 };
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "S";
   return name.charAt(0).toUpperCase();
 };
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const Results = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -109,13 +129,13 @@ const Results = () => {
   const [toast, setToast] = useState(null);
   const pageSize = 10;
 
-  // --- Toast ----------------------------------------------------------
+  // --- Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch Results --------------------------------------------------
+  // --- Fetch Results
   const fetchResults = useCallback(async () => {
     setLoading(true);
     setErrored(false);
@@ -156,13 +176,13 @@ const Results = () => {
     fetchResults();
   }, [fetchResults]);
 
-  // --- Refresh Handler ----------------------------------------------
+  // --- Refresh Handler
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
     fetchResults();
   }, [fetchResults]);
 
-  // --- Modal Handlers ----------------------------------------------
+  // --- Modal Handlers
   const openDetail = useCallback((result) => {
     setSelectedResult(result);
     setDetailModalOpen(true);
@@ -173,7 +193,7 @@ const Results = () => {
     setSelectedResult(null);
   }, []);
 
-  // --- Helper Functions --------------------------------------------
+  // --- Helper Functions
   const getStudentName = useCallback((result) => {
     if (!result) return "—";
     const name = result.student || result.student_name || result.studentName;
@@ -198,7 +218,7 @@ const Results = () => {
     return "—";
   }, []);
 
-  // --- Stats ---------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const total = results.length;
     const totalMarks = results.reduce((sum, r) => sum + (Number(r.marks_obtained) || Number(r.marks) || 0), 0);
@@ -215,7 +235,7 @@ const Results = () => {
     return { total, avgMarks, passed, failed, passRate };
   }, [results]);
 
-  // --- Filtering ----------------------------------------------------
+  // --- Filtering
   const filteredData = useMemo(() => {
     return results.filter((result) => {
       if (!debouncedSearchTerm) return true;
@@ -227,7 +247,7 @@ const Results = () => {
     });
   }, [results, debouncedSearchTerm, getStudentName, getExamName, getSubjectName]);
 
-  // --- Export Handler ----------------------------------------------
+  // --- Export Handler
   const handleExport = useCallback(() => {
     if (filteredData.length === 0) {
       showToast("No results to export", "error");
@@ -262,18 +282,18 @@ const Results = () => {
     }
   }, [filteredData, showToast]);
 
-  // --- Pagination --------------------------------------------------
+  // --- Pagination
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filteredData.slice(startIndex, startIndex + pageSize);
 
-  // --- Clear Search ----------------------------------------------
+  // --- Clear Search
   const clearSearch = useCallback(() => {
     setSearchTerm("");
     setCurrentPage(1);
   }, []);
 
-  // --- Loading State ----------------------------------------------
+  // --- Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -297,7 +317,7 @@ const Results = () => {
     );
   }
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -339,7 +359,7 @@ const Results = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Results</p>
@@ -397,7 +417,7 @@ const Results = () => {
               <EmptyState icon={Award} title="No results found" description="Results will appear here once exams are graded" />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.length === 0 ? (
@@ -461,7 +481,7 @@ const Results = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block">
                   <table className="w-full">
                     <thead>
@@ -566,12 +586,12 @@ const Results = () => {
         </Card>
       </div>
 
-      {/* Result Detail Modal */}
+      {/* Result Detail Modal*/}
       {detailModalOpen && selectedResult && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailModal} aria-hidden="true" />
           <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-            {/* Header with gradient */}
+            {/* Header with gradient*/}
             <div className="relative px-4 sm:px-6 py-4 sm:py-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-t-2xl">
               <button 
                 onClick={closeDetailModal} 
@@ -591,7 +611,7 @@ const Results = () => {
               </div>
             </div>
 
-            {/* Content */}
+            {/* Content*/}
             <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="bg-gray-50 rounded-xl p-3 sm:p-4 text-center">
@@ -663,7 +683,7 @@ const Results = () => {
               )}
             </div>
 
-            {/* Footer */}
+            {/* Footer*/}
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 flex justify-end bg-gray-50/50 rounded-b-2xl">
               <button
                 onClick={closeDetailModal}
@@ -676,7 +696,7 @@ const Results = () => {
         </div>
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

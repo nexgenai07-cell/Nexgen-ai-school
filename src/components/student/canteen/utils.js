@@ -1,7 +1,14 @@
+/**
+ * Definitions and helpers for utils.
+ */
+
 import { Coffee, Utensils, Pizza, Sandwich, Cookie, IceCream, Cake, Apple, Drumstick, Salad, Soup, GlassWater, Donut, Grape, Milk, Beer, Coffee as CoffeeIcon } from "lucide-react";
 
-// ─── Category Icon Mapping ────────────────────────────────────────────────
+// ─── Category Icon Mapping
 
+/**
+ * Loads category icon.
+ */
 export const getCategoryIcon = (categoryName) => {
   const name = categoryName?.toLowerCase() || "";
   

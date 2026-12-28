@@ -1,13 +1,23 @@
+/**
+ * Order history card view.
+ */
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Calendar, Clock, CheckCircle, RefreshCw, Receipt, ChefHat, XCircle, User, Clock as ClockIcon } from "lucide-react";
 import { getCategoryIcon } from "./utils";
 
-// ─── Order History Card ──────────────────────────────────────────────
+// ─── Order History Card
 
+/**
+ * Renders the order history card component.
+ */
 function OrderHistoryCard({ order }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -24,6 +34,9 @@ function OrderHistoryCard({ order }) {
     }
   };
 
+  /**
+   * Helper that handles format price.
+   */
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -33,6 +46,9 @@ function OrderHistoryCard({ order }) {
     }).format(price || 0);
   };
 
+  /**
+   * Loads status config.
+   */
   const getStatusConfig = (status) => {
     const map = {
       placed: { color: "bg-blue-100 text-blue-700 border-blue-200", icon: Clock, label: "Placed" },
@@ -115,7 +131,7 @@ function OrderHistoryCard({ order }) {
           >
             <div className="px-4 pb-4">
               <div className="pt-3 border-t border-gray-100 space-y-3">
-                {/* Order Details Header */}
+                {/* Order Details Header*/}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-gray-50 rounded-lg p-3 text-center">
                     <p className="text-xs text-gray-500">Order ID</p>
@@ -134,7 +150,7 @@ function OrderHistoryCard({ order }) {
                   </div>
                 </div>
 
-                {/* Order Items */}
+                {/* Order Items*/}
                 {orderItems.length > 0 ? (
                   <div>
                     <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
@@ -166,7 +182,7 @@ function OrderHistoryCard({ order }) {
                   <p className="text-sm text-gray-500 italic">No items details available</p>
                 )}
 
-                {/* Additional Details */}
+                {/* Additional Details*/}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                   {order.created_at && (
                     <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -190,7 +206,7 @@ function OrderHistoryCard({ order }) {
                   </div>
                 )}
 
-                {/* Order Summary */}
+                {/* Order Summary*/}
                 <div className="mt-2 pt-2 border-t border-gray-100 flex justify-between text-sm font-semibold">
                   <span className="text-gray-700">Total</span>
                   <span className="text-gray-900">{formatPrice(order.total_amount)}</span>

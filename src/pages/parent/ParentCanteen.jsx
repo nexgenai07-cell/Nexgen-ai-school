@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT CANTEEN COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View menu items and order history
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering by child
@@ -15,15 +13,15 @@
  * - View order details
  * - Filter by category and status
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/canteen/menu-items/ - Get menu items
  * - GET /api/canteen/order-items/ - Get orders
- * 
+ *
  * Usage:
  * <Route path="/parent/canteen" element={<ParentCanteen />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -66,6 +64,9 @@ import {
 
 const ITEMS_PER_PAGE = 10;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -79,6 +80,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format currency.
+ */
 const formatCurrency = (amount) => {
   if (!amount) return "PKR 0";
   return new Intl.NumberFormat("en-PK", {
@@ -89,6 +93,9 @@ const formatCurrency = (amount) => {
   }).format(amount);
 };
 
+/**
+ * Loads order status badge.
+ */
 const getOrderStatusBadge = (status) => {
   const config = {
     placed: { color: "bg-blue-50 text-blue-700 border-blue-200", icon: Clock },
@@ -107,8 +114,11 @@ const getOrderStatusBadge = (status) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -131,8 +141,11 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Order Detail Drawer ────────────────────────────────────────────────
+// ─── Order Detail Drawer
 
+/**
+ * Renders the order detail drawer component.
+ */
 const OrderDetailDrawer = ({ isOpen, onClose, order }) => {
   if (!isOpen || !order) return null;
 
@@ -203,12 +216,16 @@ const OrderDetailDrawer = ({ isOpen, onClose, order }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent canteen component.
+ * Dispatches: fetchParentLinks, fetchMenuItems, fetchOrders.
+ */
 const ParentCanteen = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectMenuItems and selectOrders don't exist
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
@@ -217,7 +234,7 @@ const ParentCanteen = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterCategory, setFilterCategory] = useState("all");
@@ -227,17 +244,17 @@ const ParentCanteen = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchMenuItems());
     dispatch(fetchOrders());
   }, [dispatch]);
 
-  // ─── Categories for filter ────────────────────────────────────────────
+  // ─── Categories for filter
   const categories = useMemo(() => {
     const cats = new Set();
     menuItems.forEach(item => {
@@ -247,7 +264,7 @@ const ParentCanteen = () => {
     return Array.from(cats);
   }, [menuItems]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredOrders = useMemo(() => {
     let filtered = orders;
 
@@ -274,12 +291,12 @@ const ParentCanteen = () => {
     return filtered;
   }, [orders, selectedChild, debouncedSearchTerm, filterCategory, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredOrders.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     totalItems: menuItems.length,
     totalOrders: orders.length,
@@ -287,17 +304,23 @@ const ParentCanteen = () => {
     delivered: orders.filter(o => o.status === "delivered").length,
   }), [menuItems, orders]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for view order.
+   */
   const handleViewOrder = (order) => {
     setSelectedOrder(order);
     setIsDrawerOpen(true);
   };
 
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterCategory("all");
@@ -307,7 +330,7 @@ const ParentCanteen = () => {
 
   const hasActiveFilters = searchTerm || filterCategory !== "all" || filterStatus !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && menuItems.length === 0 && orders.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -320,10 +343,10 @@ const ParentCanteen = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -342,7 +365,7 @@ const ParentCanteen = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Canteen"
@@ -365,7 +388,7 @@ const ParentCanteen = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -378,7 +401,7 @@ const ParentCanteen = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -410,7 +433,7 @@ const ParentCanteen = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -450,7 +473,7 @@ const ParentCanteen = () => {
         </div>
       </Card>
 
-      {/* Menu Items Section */}
+      {/* Menu Items Section*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
           <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
@@ -482,7 +505,7 @@ const ParentCanteen = () => {
         </div>
       </Card>
 
-      {/* Orders List */}
+      {/* Orders List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="p-3 sm:p-4 border-b border-gray-100 bg-gray-50/60">
           <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
@@ -495,7 +518,7 @@ const ParentCanteen = () => {
             <EmptyState icon={ShoppingBag} title="No orders found" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((order) => (
                   <div key={order.id} className="p-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
@@ -520,7 +543,7 @@ const ParentCanteen = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full">
                   <thead>
@@ -584,7 +607,7 @@ const ParentCanteen = () => {
         )}
       </Card>
 
-      {/* Order Detail Drawer */}
+      {/* Order Detail Drawer*/}
       <OrderDetailDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

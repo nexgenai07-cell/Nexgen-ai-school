@@ -1,3 +1,7 @@
+/**
+ * Robot greeting view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { useRef, useEffect } from 'react';
 import gsap from 'gsap';
@@ -58,7 +62,7 @@ export default function RobotGreeting() {
       ref={wrapRef} 
       className="relative flex flex-col items-center mb-2 sm:mb-3 select-none px-2 sm:px-4"
     >
-      {/* Glow effect - hidden on very small screens */}
+      {/* Glow effect - hidden on very small screens*/}
       <div
         
         className="absolute rounded-full pointer-events-none hidden xs:block [background:radial-gradient(circle,_#8b5cf640_0%,_#22d3ee20_60%,_transparent_75%)]! [filter:blur(10px)]!"
@@ -70,7 +74,7 @@ else if (forwarded) forwarded.current = element;
 }}
       />
       
-      {/* Robot animation container */}
+      {/* Robot animation container*/}
       <div 
         className="relative"
         ref={styleRef({ width: containerSize.width, height: containerSize.height })}

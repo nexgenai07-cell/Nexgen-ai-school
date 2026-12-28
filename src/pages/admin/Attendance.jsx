@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Attendance.jsx
+/**
+ * Attendance view.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { LoadingState, EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback } from "react";
@@ -16,6 +21,10 @@ import AttendanceFormModal from "@/components/admin/attendance/AttendanceFormMod
 import AttendanceDetailModal from "@/components/admin/attendance/AttendanceDetailModal";
 
 
+/**
+ * Renders the attendance component.
+ * Uses adminService.getAttendance, adminService.getStudents, adminService.getClasses, adminService.updateAttendance, adminService.createAttendance, adminService.deleteAttendance.
+ */
 const Attendance = () => {
   const [attendance, setAttendance] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,6 +134,9 @@ const Attendance = () => {
     setStats({ total, present, absent, late, excused, attendanceRate });
   };
 
+  /**
+   * Loads mock attendance.
+   */
   const getMockAttendance = () => [
     {
       id: 1,
@@ -193,18 +205,28 @@ const Attendance = () => {
     },
   ];
 
+  /**
+   * Loads mock students.
+   */
   const getMockStudents = () => [
     { id: 1, name: "Ali Khan", email: "ali@email.com" },
     { id: 2, name: "Sara Ahmed", email: "sara@email.com" },
     { id: 3, name: "Usman Ali", email: "usman@email.com" },
   ];
 
+  /**
+   * Loads mock classes.
+   */
   const getMockClasses = () => [
     { id: 1, name: "Class 1A" },
     { id: 2, name: "Class 1B" },
     { id: 3, name: "Class 2A" },
   ];
 
+  /**
+   * Event handler for submit.
+   * Uses adminService.updateAttendance, adminService.createAttendance.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -225,6 +247,10 @@ const Attendance = () => {
     }
   };
 
+  /**
+   * Event handler for delete.
+   * Uses adminService.deleteAttendance.
+   */
   const handleDelete = async () => {
     try {
       await adminService.deleteAttendance(deletingRecord.id);
@@ -236,6 +262,9 @@ const Attendance = () => {
     }
   };
 
+  /**
+   * Helper that handles open edit.
+   */
   const openEdit = (record) => {
     setEditingRecord(record);
     setFormData({
@@ -250,11 +279,17 @@ const Attendance = () => {
     setModalOpen(true);
   };
 
+  /**
+   * Helper that handles open detail.
+   */
   const openDetail = (record) => {
     setSelectedRecord(record);
     setDetailModalOpen(true);
   };
 
+  /**
+   * Loads filtered data.
+   */
   const getFilteredData = () => {
     let filtered = attendance;
 
@@ -278,11 +313,17 @@ const Attendance = () => {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
+  /**
+   * Loads student name.
+   */
   const getStudentName = (student) => {
     if (!student) return "—";
     return String(student);
   };
 
+  /**
+   * Loads student initial.
+   */
   const getStudentInitial = (student) => {
     if (!student) return "S";
     const name = String(student);
@@ -321,7 +362,7 @@ const Attendance = () => {
   return (
     <FadeIn>
       <div className="space-y-6 px-3 sm:px-4 lg:px-6">
-        {/* Page Header */}
+        {/* Page Header*/}
         <PageHeader
           title="Attendance Management"
           subtitle={`Track student attendance${attendance.length ? ` — ${stats.total} records` : ""}`}
@@ -358,7 +399,7 @@ const Attendance = () => {
           }
         />
 
-        {/* Stats Cards - Responsive Grid */}
+        {/* Stats Cards - Responsive Grid*/}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-center justify-between">
@@ -433,12 +474,12 @@ const Attendance = () => {
           </Card>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
-          {/* Filters - Responsive */}
+          {/* Filters - Responsive*/}
           <div className="p-3 sm:p-4 lg:p-6 border-b border-gray-100 bg-gradient-to-r from-gray-50/50 to-white">
             <div className="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4">
-              {/* Search */}
+              {/* Search*/}
               <div className="flex-1 relative group">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Search className="h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
@@ -460,7 +501,7 @@ const Attendance = () => {
                 )}
               </div>
 
-              {/* Filters */}
+              {/* Filters*/}
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <input
                   type="date"
@@ -504,7 +545,7 @@ const Attendance = () => {
             </div>
           </div>
 
-          {/* Desktop Table - Hidden on mobile */}
+          {/* Desktop Table - Hidden on mobile*/}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -620,7 +661,7 @@ const Attendance = () => {
             </table>
           </div>
 
-          {/* Mobile Cards - Hidden on desktop */}
+          {/* Mobile Cards - Hidden on desktop*/}
           <div className="md:hidden p-3 sm:p-4 space-y-3">
             {pageItems.length === 0 ? (
               <EmptyState icon={Users} title={searchTerm ? "No attendance records match your search." : "No attendance records found."} description={searchTerm ? "Try adjusting your search terms" : "Mark attendance to get started"} actionLabel="Mark Attendance" onAction={() => {
@@ -649,7 +690,7 @@ const Attendance = () => {
             )}
           </div>
 
-          {/* Pagination */}
+          {/* Pagination*/}
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -661,8 +702,8 @@ const Attendance = () => {
         </Card>
       </div>
 
-      {/* Modals remain the same but with responsive classes */}
-      {/* Add/Edit Modal */}
+      {/* Modals remain the same but with responsive classes*/}
+      {/* Add/Edit Modal*/}
       {modalOpen && (
         <AttendanceFormModal
           isOpen={modalOpen}
@@ -680,7 +721,7 @@ const Attendance = () => {
         />
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingRecord && (
         <ConfirmDialog
           title="Delete Attendance Record?"
@@ -691,7 +732,7 @@ const Attendance = () => {
         />
       )}
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedRecord && (
         <AttendanceDetailModal
           record={selectedRecord}

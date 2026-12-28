@@ -1,11 +1,14 @@
 /**
  * Inventory Table Component
- * ============================================
- */
+ *
+*/
 
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 
+/**
+ * Renders the inventory table component.
+ */
 const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
   if (!items || items.length === 0) {
     return (
@@ -15,6 +18,9 @@ const InventoryTable = ({ items, onEdit, onDelete, onView }) => {
     );
   }
 
+  /**
+   * Loads status badge.
+   */
   const getStatusBadge = (status) => {
     switch (status) {
       case 'in-stock': return <Badge color="success">In Stock</Badge>;

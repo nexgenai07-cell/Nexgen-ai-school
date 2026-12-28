@@ -1,11 +1,18 @@
+/**
+ * Password modal view.
+ */
+
 import { getFieldErrors } from "@/hooks/useZodValidation";
 import { passwordChangeSchema } from "@/schemas/user.schema";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Loader2, Lock, Eye, EyeOff, X } from "lucide-react";
 
-// ─── Password Modal ─────────────────────────────────────────────────────
+// ─── Password Modal
 
+/**
+ * Renders the password modal component.
+ */
 function PasswordModal({ isOpen, onClose, onSubmit, loading }) {
   const [passwordData, setPasswordData] = useState({
     current_password: "",
@@ -32,6 +39,9 @@ function PasswordModal({ isOpen, onClose, onSubmit, loading }) {
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for change.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
     setPasswordData((prev) => ({ ...prev, [name]: value }));
@@ -40,12 +50,18 @@ function PasswordModal({ isOpen, onClose, onSubmit, loading }) {
     }
   };
 
+  /**
+   * Helper that handles validate.
+   */
   const validate = () => {
     const newErrors = getFieldErrors(passwordChangeSchema, passwordData);
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validate()) {
@@ -53,6 +69,9 @@ function PasswordModal({ isOpen, onClose, onSubmit, loading }) {
     }
   };
 
+  /**
+   * Toggles password.
+   */
   const togglePassword = (field) => {
     setShowPassword((prev) => ({ ...prev, [field]: !prev[field] }));
   };

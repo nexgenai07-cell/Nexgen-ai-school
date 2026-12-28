@@ -1,8 +1,15 @@
+/**
+ * Employee modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { employeeSchema } from "@/schemas/operations.schema";
 import { X, RefreshCw, CheckCircle, User } from "lucide-react";
 
+/**
+ * Renders the employee modal component.
+ */
 const EmployeeModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, departments, users }) => {
   const { errors, validate } = useZodValidation(employeeSchema, formData, isOpen);
 

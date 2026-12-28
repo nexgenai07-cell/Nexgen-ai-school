@@ -1,9 +1,16 @@
+/**
+ * Payroll detail modal view.
+ */
+
 import { motion } from "framer-motion";
 import { Wallet, Download, X, Printer, Users } from "lucide-react";
 import { formatDate, formatDateTime, formatCurrency, getMonthName, getStatusBadge } from "./utils";
 
-// ─── Payroll Detail Modal ──────────────────────────────────────────────
+// ─── Payroll Detail Modal
 
+/**
+ * Renders the payroll detail modal component.
+ */
 const PayrollDetailModal = ({ isOpen, payroll, onClose, onDownload }) => {
   if (!isOpen || !payroll) return null;
 

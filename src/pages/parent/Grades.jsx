@@ -1,20 +1,17 @@
-// src/modules/parent/pages/Grades.jsx
 
 /**
- * ============================================
  * PARENT GRADES PAGE
- * ============================================
- * 
+ *
  * Purpose: Display grades for parent's children
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name from results (read-only)
  * - exam_name from results (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import Pagination from "@/components/shared/Pagination";
 import { usePagination } from "@/hooks/usePagination";
@@ -40,7 +37,7 @@ import {
 } from "lucide-react";
 
 import PageHeader from "@/components/layouts/PageHeader";
-// ✅ Fixed: Import TermSelector directly
+//  Import TermSelector directly
 import TermSelector from "@/components/student/TermSelector";
 
 import {
@@ -52,11 +49,14 @@ import {
 
 import { selectResults, selectGradeSummary, selectParentLinks, selectSelectedChild, selectSelectedTerm, selectParentLoading, selectParentError } from "@/store/parent/parentSlice";
 
-// ✅ Import setSelectedTerm from parentSlice
+//  Import setSelectedTerm from parentSlice
 import { setSelectedTerm } from "@/store/parent/parentSlice";
 
-// ─── Toast ─────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -84,8 +84,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 function StatCard({ label, value, subtitle, icon: Icon, color = "indigo", delay = 0 }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600",
@@ -119,17 +122,26 @@ function StatCard({ label, value, subtitle, icon: Icon, color = "indigo", delay 
   );
 }
 
-// ─── Grade Card ─────────────────────────────────────────────────────────
+// ─── Grade Card
 
+/**
+ * Renders the grade card component.
+ */
 function GradeCard({ result, index }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
+  /**
+   * Loads grade color.
+   */
   const getGradeColor = (percentage) => {
     if (percentage >= 80) return "text-emerald-600 bg-emerald-50";
     if (percentage >= 60) return "text-amber-600 bg-amber-50";
     return "text-rose-600 bg-rose-50";
   };
 
+  /**
+   * Loads grade label.
+   */
   const getGradeLabel = (percentage) => {
     if (percentage >= 80) return "A";
     if (percentage >= 70) return "B";
@@ -144,7 +156,7 @@ function GradeCard({ result, index }) {
   const grade = getGradeLabel(percentage);
   const gradeColor = getGradeColor(percentage);
 
-  // ✅ Use new API fields
+  //  Use API fields
   const studentName = result.student_name || result.student?.name || "Student";
   const examName = result.exam_name || result.exam?.name || "Exam";
 
@@ -158,7 +170,7 @@ function GradeCard({ result, index }) {
     >
       <div className="p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Left: Info */}
+          {/* Left: Info*/}
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100/30 flex items-center justify-center flex-shrink-0">
               <BookOpen className="h-6 w-6 text-indigo-600" />
@@ -193,7 +205,7 @@ function GradeCard({ result, index }) {
             </div>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Actions*/}
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
@@ -205,7 +217,7 @@ function GradeCard({ result, index }) {
           </div>
         </div>
 
-        {/* Expanded Details */}
+        {/* Expanded Details*/}
         <AnimatePresence>
           {isExpanded && (
             <motion.div
@@ -265,8 +277,11 @@ function GradeCard({ result, index }) {
   );
 }
 
-// ─── Empty State ──────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the premium empty state component.
+ */
 function PremiumEmptyState({ icon: Icon, title, description, action }) {
   return (
     <motion.div
@@ -294,8 +309,12 @@ function PremiumEmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the grades component.
+ * Dispatches: fetchResults, fetchGradeSummary, fetchGradeScale, fetchParentLinks, setSelectedTerm.
+ */
 function Grades() {
   const dispatch = useDispatch();
 
@@ -312,7 +331,7 @@ function Grades() {
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
 
-  // ─── Load Data ──────────────────────────────────────────────────────
+  // ─── Load Data
   const loadData = async () => {
     try {
       await Promise.all([
@@ -331,7 +350,7 @@ function Grades() {
     loadData();
   }, [dispatch]);
 
-  // ─── Filter Results ──────────────────────────────────────────────────
+  // ─── Filter Results
   const filteredResults = useMemo(() => {
     let filtered = results || [];
 
@@ -362,7 +381,7 @@ function Grades() {
   }, [results, selectedChild, selectedTerm, debouncedSearchTerm]);
   const resultsPages = usePagination(filteredResults);
 
-  // ─── Stats ──────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = results?.length || 0;
     const avg = gradeSummary?.average || 0;
@@ -375,7 +394,7 @@ function Grades() {
     return { total, avg, passed };
   }, [results, gradeSummary]);
 
-  // ─── Refresh ──────────────────────────────────────────────────────
+  // ─── Refresh
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -395,7 +414,7 @@ function Grades() {
         {toast && <Toast {...toast} onClose={() => setToast(null)} />}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Grades"
         subtitle="View your children's academic performance"
@@ -421,7 +440,7 @@ function Grades() {
 
       <div className="mt-6" />
 
-      {/* ─── Stats ────────────────────────────────────────────────── */}
+      {/* ─── Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <StatCard
           label="Total Results"
@@ -457,7 +476,7 @@ function Grades() {
         />
       </div>
 
-      {/* ─── Error State ──────────────────────────────────────────────── */}
+      {/* ─── Error State*/}
       {error && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -475,7 +494,7 @@ function Grades() {
         </motion.div>
       )}
 
-      {/* ─── Filters ────────────────────────────────────────────────── */}
+      {/* ─── Filters*/}
       <div className="mt-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex-1 relative group">
@@ -498,11 +517,11 @@ function Grades() {
           </div>
         </div>
 
-        {/* Term Selector - Imported directly */}
+        {/* Term Selector - Imported directly*/}
         <TermSelector />
       </div>
 
-      {/* ─── Results List ────────────────────────────────────────────── */}
+      {/* ─── Results List*/}
       <div className="mt-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -547,7 +566,7 @@ function Grades() {
         )}
       </div>
 
-      {/* ─── Footer ────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
         <p>© 2024 Smart School Management System • Grades Module</p>
       </div>

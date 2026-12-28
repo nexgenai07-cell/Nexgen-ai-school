@@ -1,8 +1,6 @@
 /**
- * ============================================
  * TIMETABLE SLOT COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Renders a single cell in the timetable grid
  * Features:
  * - Empty slot with "Add" button (dashed border, hover effects)
@@ -12,10 +10,10 @@
  * - Click handlers for add/edit actions
  * - Hover effects with transitions
  * - Truncated text for long names
- * 
+ *
  * Dependencies:
  * - lucide-react for icons (Plus, Building)
- * 
+ *
  * Usage:
  * <TimetableSlot
  *   entry={entry}
@@ -28,19 +26,17 @@
  *   roomName="101"
  *   colorTone="admin"
  * />
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { Plus, Building } from "lucide-react";
 
 /**
- * ============================================
  * TIMETABLE SLOT COMPONENT
- * ============================================
- * 
+ *
  * Renders a single timetable cell with add/edit functionality
- * 
+ *
  * @param {Object} props - Component props
  * @param {Object|null} props.entry - Entry data or null if empty
  * @param {string} props.time - Time slot (e.g., "09:00")
@@ -52,7 +48,7 @@ import { Plus, Building } from "lucide-react";
  * @param {string} props.roomName - Room name for display
  * @param {string} props.colorTone - Color theme for border (admin, teacher, student, parent)
  * @returns {JSX.Element} Timetable slot UI
- * 
+ *
  * @example
  * // Empty slot
  * <TimetableSlot
@@ -62,7 +58,7 @@ import { Plus, Building } from "lucide-react";
  *   onAdd={() => openAddDrawer('Monday', '09:00')}
  *   onEdit={() => {}}
  * />
- * 
+ *
  * // Occupied slot
  * <TimetableSlot
  *   entry={entryData}
@@ -75,8 +71,8 @@ import { Plus, Building } from "lucide-react";
  *   roomName="101"
  *   colorTone="teacher"
  * />
- * ============================================
- */
+ *
+*/
 export default function TimetableSlot({
   entry,
   time,
@@ -88,10 +84,10 @@ export default function TimetableSlot({
   roomName,
   colorTone,
 }) {
-  // ─── Check if slot is empty ──────────────────────────────────────
+  // ─── Check if slot is empty
   const isEmpty = !entry;
 
-  // ─── Empty Slot ────────────────────────────────────────────────────
+  // ─── Empty Slot
   if (isEmpty) {
     return (
       <div
@@ -99,7 +95,7 @@ export default function TimetableSlot({
         onClick={() => onAdd(day, time)}
       >
         <div className="h-full flex flex-col md:flex-row items-center justify-center border-2 border-dashed border-gray-200 rounded-lg hover:border-[var(--color-admin-primary)] hover:bg-[var(--color-admin-light)]/20 transition-all">
-          {/* Add button - visible on hover */}
+          {/* Add button - visible on hover*/}
           <div className="flex flex-col md:flex-row-col items-center opacity-30 hover:opacity-70 transition-opacity">
             <Plus size={14} className="md:size-4 text-[var(--color-admin-primary)]" />
             <span className="text-[6px] md:text-[8px] font-bold uppercase text-[var(--color-admin-primary)] hidden sm:block">
@@ -111,7 +107,7 @@ export default function TimetableSlot({
     );
   }
 
-  // ─── Occupied Slot ─────────────────────────────────────────────────
+  // ─── Occupied Slot
   return (
     <div
       className="p-0.5 md:p-1.5 min-h-[55px] md:min-h-[80px] cursor-pointer transition-colors hover:bg-[var(--color-admin-light)]/30"
@@ -124,17 +120,17 @@ export default function TimetableSlot({
         className="h-full rounded-lg p-1.5 md:p-2 border-l-4 cursor-pointer hover:shadow-md transition-all [background:rgba(255,255,255,0.7)]!"
         ref={styleRef({ borderLeftColor: `var(--color-${colorTone || 'admin'}-primary)` })}
       >
-        {/* ─── Subject Name ─── */}
+        {/* ─── Subject Name ───*/}
         <p className="text-[10px] md:text-xs font-bold text-[var(--color-text-primary)] truncate">
           {subjectName || entry.subject}
         </p>
         
-        {/* ─── Teacher Name (hidden md:block md:hidden on small mobile) ─── */}
+        {/* ─── Teacher Name (hidden md:block md:hidden on small mobile) ───*/}
         <p className="text-[8px] md:text-[10px] text-[var(--color-text-muted)] truncate hidden sm:block">
           {teacherName || entry.teacher}
         </p>
         
-        {/* ─── Room (hidden md:block md:hidden on mobile, visible on desktop) ─── */}
+        {/* ─── Room (hidden md:block md:hidden on mobile, visible on desktop) ───*/}
         <div className="mt-0.5 hidden items-center gap-0.5 md:flex md:flex-row">
           <Building size={10} className="text-[var(--color-text-muted)]" />
           <span className="text-[8px] md:text-[9px] text-[var(--color-text-muted)] truncate">

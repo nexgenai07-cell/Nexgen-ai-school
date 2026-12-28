@@ -1,29 +1,20 @@
-﻿// src/modules/auth/store/authThunks.js
+/**
+ * Asynchronous authentication actions used by the auth slice and the auth screens.
+ */
+
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import authService from "@/api/auth.api";
 
 /**
- * ============================================
- * LOGIN USER
- * ============================================
- * 
- * Login user with email, password, and role
- * Stores tokens in localStorage
- * 
- * @param {Object} credentials - Login credentials
- * @param {string} credentials.email - User email
- * @param {string} credentials.password - User password
- * @param {string} credentials.role - User role (admin, teacher, student, parent, staff)
- * @returns {Promise<Object>} User data with tokens and role
+ * Signs the user in, saves the session and returns the user data.
+ * Rejects with a readable message that can be shown on the login form.
  */
 export const loginUser = createAsyncThunk(
   "auth/login",
   async (credentials, { rejectWithValue }) => {
     try {
-      // ✅ Call authService.login which should return tokens
       const response = await authService.login(credentials);
       
-      // ✅ Extract tokens from response
       const access = response.access;
       const refresh = response.refresh;
       
@@ -32,10 +23,8 @@ export const loginUser = createAsyncThunk(
         return rejectWithValue("Invalid response from server: missing tokens");
       }
       
-      // ✅ Get role from response or credentials
       const role = response.role || credentials.role || "student";
       
-      // ✅ Store auth data in localStorage
       const authData = {
         access: access,
         refresh: refresh,
@@ -53,7 +42,6 @@ export const loginUser = createAsyncThunk(
       }
       
       
-      // ✅ Return data for Redux state
       return {
         access: access,
         refresh: refresh,
@@ -63,6 +51,7 @@ export const loginUser = createAsyncThunk(
     } catch (error) {
       console.error("❌ Login error:", error);
       
+      // Choose the most helpful message: server reply, network problem, or general error.
       let errorMessage = "Login failed. Please check your credentials.";
       
       if (error.response) {
@@ -82,13 +71,8 @@ export const loginUser = createAsyncThunk(
 );
 
 /**
- * ============================================
- * FETCH USER PROFILE
- * ============================================
- * 
- * Fetch user profile based on role
- * 
- * @returns {Promise<Object>} User profile data
+ * Loads the current user's profile. If loading fails, a placeholder profile is
+ * returned so the interface can still be displayed.
  */
 export const fetchUserProfile = createAsyncThunk(
   "auth/fetchProfile",
@@ -100,7 +84,6 @@ export const fetchUserProfile = createAsyncThunk(
       const response = await authService.getProfile(role);
       
       if (!response) {
-        // Return fallback data
         return {
           id: 0,
           role_name: role,
@@ -121,15 +104,7 @@ export const fetchUserProfile = createAsyncThunk(
   }
 );
 
-/**
- * ============================================
- * REFRESH ACCESS TOKEN
- * ============================================
- * 
- * Refresh access token using refresh token
- * 
- * @returns {Promise<Object>} New access token
- */
+/** Renews the access token. The stored session is removed if renewal fails. */
 export const refreshAccessToken = createAsyncThunk(
   "auth/refreshToken",
   async (_, { rejectWithValue }) => {
@@ -147,7 +122,6 @@ export const refreshAccessToken = createAsyncThunk(
         return rejectWithValue("Invalid refresh response");
       }
       
-      // ✅ Update stored tokens
       authData.access = response.access;
       localStorage.setItem("auth_data", JSON.stringify(authData));
       localStorage.setItem("access_token", response.access);
@@ -157,7 +131,6 @@ export const refreshAccessToken = createAsyncThunk(
     } catch (error) {
       console.error("❌ Token refresh error:", error);
       
-      // Clear auth data on refresh failure
       localStorage.removeItem("auth_data");
       localStorage.removeItem("access_token");
       localStorage.removeItem("refresh_token");
@@ -168,16 +141,7 @@ export const refreshAccessToken = createAsyncThunk(
   }
 );
 
-/**
- * ============================================
- * REGISTER USER
- * ============================================
- * 
- * Register a new user
- * 
- * @param {Object} userData - User registration data
- * @returns {Promise<Object>} Created user data
- */
+/** Creates a new account and returns the server response. */
 export const registerUser = createAsyncThunk(
   "auth/register",
   async (userData, { rejectWithValue }) => {
@@ -193,16 +157,7 @@ export const registerUser = createAsyncThunk(
   }
 );
 
-/**
- * ============================================
- * REQUEST OTP
- * ============================================
- * 
- * Request OTP for password reset
- * 
- * @param {string} email - User email
- * @returns {Promise<Object>} OTP response
- */
+/** Requests a one time password for the given email address. */
 export const requestOtp = createAsyncThunk(
   "auth/requestOtp",
   async (email, { rejectWithValue }) => {
@@ -215,16 +170,7 @@ export const requestOtp = createAsyncThunk(
   }
 );
 
-/**
- * ============================================
- * FORGOT PASSWORD
- * ============================================
- * 
- * Forgot Password - Request OTP
- * 
- * @param {string} email - User email
- * @returns {Promise<Object>} Reset response
- */
+/** Starts the password reset process for the given email address. */
 export const forgotPassword = createAsyncThunk(
   "auth/forgotPassword",
   async (email, { rejectWithValue }) => {
@@ -237,19 +183,7 @@ export const forgotPassword = createAsyncThunk(
   }
 );
 
-/**
- * ============================================
- * CONFIRM OTP AND RESET
- * ============================================
- * 
- * Confirm OTP and Reset Password
- * 
- * @param {Object} data - Reset data
- * @param {string} data.email - User email
- * @param {string} data.otp - OTP code
- * @param {string} data.newPassword - New password
- * @returns {Promise<Object>} Reset response
- */
+/** Verifies the one time password and sets the new password. */
 export const confirmOtpAndReset = createAsyncThunk(
   "auth/confirmOtpAndReset",
   async ({ email, otp, newPassword }, { rejectWithValue }) => {
@@ -262,13 +196,7 @@ export const confirmOtpAndReset = createAsyncThunk(
   }
 );
 
-/**
- * ============================================
- * LOGOUT USER
- * ============================================
- * 
- * Logout user and clear all auth data
- */
+/** Signs the user out through the authentication service. */
 export const logoutUser = createAsyncThunk(
   "auth/logout",
   async () => {

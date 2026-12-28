@@ -1,4 +1,7 @@
-// src/components/admin/UserDetailModal.jsx
+/**
+ * User detail modal view.
+ */
+
 import { useEffect, useState } from "react";
 import {
   X,
@@ -48,6 +51,9 @@ const ROLE_COLORS = {
   staff: "from-slate-500 to-gray-500",
 };
 
+/**
+ * Renders the user detail modal component.
+ */
 const UserDetailModal = ({ user, role, onClose, onEdit }) => {
   const [isVisible, setIsVisible] = useState(false);
   const RoleIcon = ROLE_ICON[role] || User;
@@ -61,6 +67,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
     };
   }, []);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (date) => {
     if (!date) return "—";
     return new Date(date).toLocaleDateString('en-US', {
@@ -70,6 +79,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
     });
   };
 
+  /**
+   * Helper that handles format date short.
+   */
   const formatDateShort = (date) => {
     if (!date) return "—";
     return new Date(date).toLocaleDateString('en-US', {
@@ -80,6 +92,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
   };
 
   useEffect(() => {
+    /**
+     * Event handler for esc.
+     */
     const handleEsc = (e) => {
       if (e.key === 'Escape') {
         handleClose();
@@ -89,6 +104,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
 
+  /**
+   * Event handler for close.
+   */
   const handleClose = () => {
     setIsVisible(false);
     setTimeout(() => {
@@ -96,6 +114,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
     }, 300);
   };
 
+  /**
+   * Event handler for edit.
+   */
   const handleEdit = () => {
     setIsVisible(false);
     setTimeout(() => {
@@ -103,6 +124,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
     }, 300);
   };
 
+  /**
+   * Loads status color.
+   */
   const getStatusColor = (status) => {
     switch(status) {
       case 'active': return 'emerald';
@@ -117,7 +141,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
 
   return (
     <>
-      {/* Backdrop */}
+      {/* Backdrop*/}
       <div 
         className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] transition-opacity duration-300 ${
           isVisible ? 'opacity-100' : 'opacity-0'
@@ -125,7 +149,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
         onClick={handleClose}
       />
       
-      {/* Modal */}
+      {/* Modal*/}
       <div 
         className={`fixed inset-0 z-[10000] overflow-y-auto transition-all duration-300 ${
           isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
@@ -137,9 +161,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
           
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header with gradient */}
+          {/* Header with gradient*/}
           <div className={`bg-gradient-to-r ${gradientColor} px-6 pt-6 pb-8 relative`}>
-            {/* Decorative pattern */}
+            {/* Decorative pattern*/}
             <div className="absolute top-0 right-0 opacity-10">
               <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
                 <circle cx="150" cy="50" r="80" fill="white" />
@@ -181,9 +205,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
             </div>
           </div>
 
-          {/* Content */}
+          {/* Content*/}
           <div className="px-6 py-6">
-            {/* Quick Stats Row */}
+            {/* Quick Stats Row*/}
             <div className="grid grid-cols-3 gap-3 mb-6">
               <div className="bg-gray-50 rounded-xl p-3 text-center">
                 <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Status</p>
@@ -205,7 +229,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
               </div>
             </div>
 
-            {/* Divider with icon */}
+            {/* Divider with icon*/}
             <div className="relative mb-6">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200"></div>
@@ -217,9 +241,9 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
               </div>
             </div>
 
-            {/* User details - Grid Layout */}
+            {/* User details - Grid Layout*/}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Email */}
+              {/* Email*/}
               <div className="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group">
                 <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
                   <Mail className="w-4 h-4 text-blue-600" />
@@ -230,7 +254,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
                 </div>
               </div>
 
-              {/* Phone */}
+              {/* Phone*/}
               <div className="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group">
                 <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 transition-colors">
                   <Phone className="w-4 h-4 text-emerald-600" />
@@ -241,7 +265,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
                 </div>
               </div>
 
-              {/* Address */}
+              {/* Address*/}
               <div className="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group md:col-span-2">
                 <div className="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center shrink-0 group-hover:bg-amber-100 transition-colors">
                   <MapPin className="w-4 h-4 text-amber-600" />
@@ -252,7 +276,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
                 </div>
               </div>
 
-              {/* Joined Date */}
+              {/* Joined Date*/}
               <div className="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors group md:col-span-2">
                 <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0 group-hover:bg-indigo-100 transition-colors">
                   <CalendarDays className="w-4 h-4 text-indigo-600" />
@@ -264,7 +288,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
               </div>
             </div>
 
-            {/* Additional fields for teachers */}
+            {/* Additional fields for teachers*/}
             {role === "teacher" && (
               <>
                 <div className="relative my-6">
@@ -312,7 +336,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
               </>
             )}
 
-            {/* Additional fields for students */}
+            {/* Additional fields for students*/}
             {role === "student" && (
               <>
                 <div className="relative my-6">
@@ -350,7 +374,7 @@ const UserDetailModal = ({ user, role, onClose, onEdit }) => {
               </>
             )}
 
-            {/* Actions */}
+            {/* Actions*/}
             <div className="mt-8 flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-100">
               {onEdit && (
                 <button

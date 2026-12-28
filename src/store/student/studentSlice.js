@@ -1,4 +1,7 @@
-// src/modules/student/store/studentSlice.js
+/**
+ * Redux slice that holds the student state and updates it as requests progress.
+ */
+
 
 import { createSlice } from "@reduxjs/toolkit";
 import * as studentThunks from "./studentThunks";
@@ -54,7 +57,7 @@ const initialState = {
   submitting: false,
   error: null,
   successMessage: null,
-  // ✅ NEW: Track profile update attempt
+  //  Track profile update attempt
   profileUpdateAttempted: false,
 };
 
@@ -63,45 +66,102 @@ const studentSlice = createSlice({
   initialState,
 
   reducers: {
+    /**
+     * Sets selected fee.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setSelectedFee(state, action) {
       state.selectedFee = action.payload;
     },
+    /**
+     * Clears selected fee.
+     *
+     * @param state The state value used by this request.
+     */
     clearSelectedFee(state) {
       state.selectedFee = null;
     },
+    /**
+     * Sets active session.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     setActiveSession(state, action) {
       state.activeSession = action.payload;
     },
+    /**
+     * Handles the append message operation.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     appendMessage(state, action) {
       state.chatMessages.push(action.payload);
     },
+    /**
+     * Clears chat messages.
+     *
+     * @param state The state value used by this request.
+     */
     clearChatMessages(state) {
       state.chatMessages = [];
     },
+    /**
+     * Clears payment intent.
+     *
+     * @param state The state value used by this request.
+     */
     clearPaymentIntent(state) {
       state.paymentIntent = null;
     },
+    /**
+     * Clears student state.
+     */
     clearStudentState() {
       return initialState;
     },
+    /**
+     * Clears student error.
+     *
+     * @param state The state value used by this request.
+     */
     clearStudentError(state) {
       state.error = null;
     },
+    /**
+     * Clears success message.
+     *
+     * @param state The state value used by this request.
+     */
     clearSuccessMessage(state) {
       state.successMessage = null;
     },
+    /**
+     * Updates dashboard.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateDashboard(state, action) {
       state.dashboard = { ...state.dashboard, ...action.payload };
     },
-    // ✅ NEW: Reset profile update flag
+    //  Reset profile update flag
     resetProfileUpdateAttempt(state) {
       state.profileUpdateAttempted = false;
     },
   },
 
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     builder
-      // ─── Profile ──────────────────────────────────────────────────────
+      // Profile
       .addCase(studentThunks.fetchProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -114,7 +174,7 @@ const studentSlice = createSlice({
         state.loading = false;
         state.error = action.payload || "Failed to fetch profile";
       })
-      // ✅ UPDATED: Profile update now shows a message instead of updating
+      //  Profile update now shows a message instead of updating
       .addCase(studentThunks.updateProfile.pending, (state) => {
         state.submitting = true;
         state.error = null;
@@ -130,7 +190,7 @@ const studentSlice = createSlice({
         state.error = "Profile updates are managed by school administration. Please contact your school office for any changes.";
         state.profileUpdateAttempted = true;
       })
-      // ✅ NEW: Password change
+      //  Password change
       .addCase(studentThunks.changePassword.pending, (state) => {
         state.submitting = true;
         state.error = null;
@@ -144,7 +204,7 @@ const studentSlice = createSlice({
         state.error = action.payload || "Failed to change password";
       })
 
-      // ─── Attendance ──────────────────────────────────────────────────
+      // Attendance
       .addCase(studentThunks.fetchAttendance.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -164,7 +224,7 @@ const studentSlice = createSlice({
         state.behaviorLogs = action.payload;
       })
 
-      // ─── Report Card ──────────────────────────────────────────────────
+      // Report Card
       .addCase(studentThunks.fetchReportCard.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -178,7 +238,7 @@ const studentSlice = createSlice({
         state.error = action.payload || "Failed to fetch report card";
       })
 
-      // ─── Results ──────────────────────────────────────────────────────
+      // Results
       .addCase(studentThunks.fetchResults.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -192,7 +252,7 @@ const studentSlice = createSlice({
         state.error = action.payload || "Failed to fetch results";
       })
 
-      // ─── Grade Scale ──────────────────────────────────────────────────
+      // Grade Scale
       .addCase(studentThunks.fetchGradeScale.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -206,7 +266,7 @@ const studentSlice = createSlice({
         state.error = action.payload || "Failed to fetch grade scale";
       })
 
-      // ─── Exams ──────────────────────────────────────────────────────
+      // Exams
       .addCase(studentThunks.fetchExams.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -221,7 +281,7 @@ const studentSlice = createSlice({
         state.exams = [];
       })
 
-      // ─── Timetable ──────────────────────────────────────────────────
+      // Timetable
       .addCase(studentThunks.fetchTimetable.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -235,7 +295,7 @@ const studentSlice = createSlice({
         state.error = action.payload || "Failed to fetch timetable";
       })
 
-      // ─── Assignments ──────────────────────────────────────────────────
+      // Assignments
       .addCase(studentThunks.fetchAssignments.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -254,7 +314,7 @@ const studentSlice = createSlice({
         state.assignments = [];
       })
 
-      // ─── Submissions ──────────────────────────────────────────────────
+      // Submissions
       .addCase(studentThunks.fetchSubmissions.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -270,7 +330,7 @@ const studentSlice = createSlice({
         state.submissions = [];
       })
 
-      // ─── Submit Assignment ────────────────────────────────────────────
+      // Submit Assignment
       .addCase(studentThunks.submitAssignment.pending, (state) => {
         state.submitting = true;
         state.error = null;
@@ -294,7 +354,7 @@ const studentSlice = createSlice({
         state.successMessage = "Submission updated successfully.";
       })
 
-      // ─── Finance ──────────────────────────────────────────────────────
+      // Finance
       .addCase(studentThunks.fetchFees.fulfilled, (state, action) => {
         state.fees = action.payload || [];
         const pendingFees = (action.payload || []).filter(f => f.status === "pending" || f.status === "overdue");
@@ -311,7 +371,7 @@ const studentSlice = createSlice({
         state.successMessage = "Payment initialized successfully.";
       })
 
-      // ─── Events ──────────────────────────────────────────────────────
+      // Events
       .addCase(studentThunks.fetchEvents.fulfilled, (state, action) => {
         state.events = action.payload || [];
       })
@@ -328,7 +388,7 @@ const studentSlice = createSlice({
         state.certificates = action.payload || [];
       })
 
-      // ─── Transport ──────────────────────────────────────────────────
+      // Transport
       .addCase(studentThunks.fetchBusStudents.fulfilled, (state, action) => {
         state.busStudents = action.payload || [];
       })
@@ -339,7 +399,7 @@ const studentSlice = createSlice({
         state.routes = action.payload || [];
       })
 
-      // ─── Library ──────────────────────────────────────────────────
+      // Library
       .addCase(studentThunks.fetchBookIssues.fulfilled, (state, action) => {
         state.bookIssues = action.payload || [];
       })
@@ -347,7 +407,7 @@ const studentSlice = createSlice({
         state.bookIssueHistory = action.payload || [];
       })
 
-      // ─── Canteen ──────────────────────────────────────────────────
+      // Canteen
       .addCase(studentThunks.fetchMenuItems.fulfilled, (state, action) => {
         state.menuItems = action.payload || [];
       })
@@ -364,12 +424,12 @@ const studentSlice = createSlice({
         state.successMessage = "Order placed successfully.";
       })
 
-      // ─── Security ──────────────────────────────────────────────────
+      // Security
       .addCase(studentThunks.fetchEntryExitLogs.fulfilled, (state, action) => {
         state.entryExitLogs = action.payload || [];
       })
 
-      // ─── Documents ──────────────────────────────────────────────────
+      // Documents
       .addCase(studentThunks.fetchDocuments.fulfilled, (state, action) => {
         state.documents = action.payload || [];
       })
@@ -377,7 +437,7 @@ const studentSlice = createSlice({
         state.documentTypes = action.payload || [];
       })
 
-      // ─── Analytics ──────────────────────────────────────────────────
+      // Analytics
       .addCase(studentThunks.fetchPredictions.fulfilled, (state, action) => {
         state.predictions = action.payload || [];
       })
@@ -394,7 +454,7 @@ const studentSlice = createSlice({
         state.skillMapping = action.payload || [];
       })
 
-      // ─── Complaints ──────────────────────────────────────────────────
+      // Complaints
       .addCase(studentThunks.fetchComplaints.fulfilled, (state, action) => {
         state.complaints = action.payload || [];
       })
@@ -414,7 +474,7 @@ const studentSlice = createSlice({
         state.successMessage = "Complaint updated successfully.";
       })
 
-      // ─── Notifications ──────────────────────────────────────────────────
+      // Notifications
       .addCase(studentThunks.fetchNotifications.fulfilled, (state, action) => {
         state.notifications = action.payload || [];
         state.dashboard.unreadNotifications = (action.payload || []).filter(n => !n.is_read).length;
@@ -444,7 +504,7 @@ const studentSlice = createSlice({
         state.successMessage = "All notifications marked as read.";
       })
 
-      // ─── AI Chat ──────────────────────────────────────────────────────
+      // AI Chat
       .addCase(studentThunks.fetchChatSessions.fulfilled, (state, action) => {
         state.chatSessions = action.payload || [];
       })
@@ -489,55 +549,199 @@ export const {
   resetProfileUpdateAttempt,
 } = studentSlice.actions;
 
-// ─── Export Selectors ──────────────────────────────────────────────────────
+// Export Selectors
 
+/**
+ * Selects student profile.
+ */
 export const selectStudentProfile = (state) => state.student.profile;
+/**
+ * Selects student dashboard.
+ */
 export const selectStudentDashboard = (state) => state.student.dashboard;
+/**
+ * Selects student attendance.
+ */
 export const selectStudentAttendance = (state) => state.student.attendance;
+/**
+ * Selects student behavior logs.
+ */
 export const selectStudentBehaviorLogs = (state) => state.student.behaviorLogs;
+/**
+ * Selects student report card.
+ */
 export const selectStudentReportCard = (state) => state.student.reportCard;
+/**
+ * Selects student results.
+ */
 export const selectStudentResults = (state) => state.student.results;
+/**
+ * Selects student grade scale.
+ */
 export const selectStudentGradeScale = (state) => state.student.gradeScale;
+/**
+ * Selects student exams.
+ */
 export const selectStudentExams = (state) => state.student.exams;
+/**
+ * Selects student timetable.
+ */
 export const selectStudentTimetable = (state) => state.student.timetable;
+/**
+ * Selects student assignments.
+ */
 export const selectStudentAssignments = (state) => state.student.assignments;
+/**
+ * Selects student submissions.
+ */
 export const selectStudentSubmissions = (state) => state.student.submissions;
+/**
+ * Selects pending assignments.
+ */
 export const selectPendingAssignments = (state) => state.student.dashboard.pendingAssignments;
+/**
+ * Selects student fees.
+ */
 export const selectStudentFees = (state) => state.student.fees;
+/**
+ * Selects student payments.
+ */
 export const selectStudentPayments = (state) => state.student.payments;
+/**
+ * Selects student fee history.
+ */
 export const selectStudentFeeHistory = (state) => state.student.feeHistory;
+/**
+ * Selects student selected fee.
+ */
 export const selectStudentSelectedFee = (state) => state.student.selectedFee;
+/**
+ * Selects student payment intent.
+ */
 export const selectStudentPaymentIntent = (state) => state.student.paymentIntent;
+/**
+ * Selects fee due.
+ */
 export const selectFeeDue = (state) => state.student.dashboard.feeDue;
+/**
+ * Selects student events.
+ */
 export const selectStudentEvents = (state) => state.student.events;
+/**
+ * Selects student participations.
+ */
 export const selectStudentParticipations = (state) => state.student.participations;
+/**
+ * Selects student certificates.
+ */
 export const selectStudentCertificates = (state) => state.student.certificates;
+/**
+ * Selects student bus students.
+ */
 export const selectStudentBusStudents = (state) => state.student.busStudents;
+/**
+ * Selects student transport attendance.
+ */
 export const selectStudentTransportAttendance = (state) => state.student.transportAttendance;
+/**
+ * Selects student routes.
+ */
 export const selectStudentRoutes = (state) => state.student.routes;
+/**
+ * Selects student book issues.
+ */
 export const selectStudentBookIssues = (state) => state.student.bookIssues;
+/**
+ * Selects student book issue history.
+ */
 export const selectStudentBookIssueHistory = (state) => state.student.bookIssueHistory;
+/**
+ * Selects student menu items.
+ */
 export const selectStudentMenuItems = (state) => state.student.menuItems;
+/**
+ * Selects student orders.
+ */
 export const selectStudentOrders = (state) => state.student.orders;
+/**
+ * Selects student categories.
+ */
 export const selectStudentCategories = (state) => state.student.categories;
+/**
+ * Selects student entry exit logs.
+ */
 export const selectStudentEntryExitLogs = (state) => state.student.entryExitLogs;
+/**
+ * Selects student documents.
+ */
 export const selectStudentDocuments = (state) => state.student.documents;
+/**
+ * Selects student document types.
+ */
 export const selectStudentDocumentTypes = (state) => state.student.documentTypes;
+/**
+ * Selects student predictions.
+ */
 export const selectStudentPredictions = (state) => state.student.predictions;
+/**
+ * Selects student recommendations.
+ */
 export const selectStudentRecommendations = (state) => state.student.recommendations;
+/**
+ * Selects student goals.
+ */
 export const selectStudentGoals = (state) => state.student.studentGoals;
+/**
+ * Selects student skills.
+ */
 export const selectStudentSkills = (state) => state.student.studentSkills;
+/**
+ * Selects student skill mapping.
+ */
 export const selectStudentSkillMapping = (state) => state.student.skillMapping;
+/**
+ * Selects student complaints.
+ */
 export const selectStudentComplaints = (state) => state.student.complaints;
+/**
+ * Selects student notifications.
+ */
 export const selectStudentNotifications = (state) => state.student.notifications;
+/**
+ * Selects student unread count.
+ */
 export const selectStudentUnreadCount = (state) => state.student.unreadCount;
+/**
+ * Selects student chat sessions.
+ */
 export const selectStudentChatSessions = (state) => state.student.chatSessions;
+/**
+ * Selects student chat messages.
+ */
 export const selectStudentChatMessages = (state) => state.student.chatMessages;
+/**
+ * Selects student active session.
+ */
 export const selectStudentActiveSession = (state) => state.student.activeSession;
+/**
+ * Selects student loading.
+ */
 export const selectStudentLoading = (state) => state.student.loading;
+/**
+ * Selects student submitting.
+ */
 export const selectStudentSubmitting = (state) => state.student.submitting;
+/**
+ * Selects student error.
+ */
 export const selectStudentError = (state) => state.student.error;
+/**
+ * Selects student success message.
+ */
 export const selectStudentSuccessMessage = (state) => state.student.successMessage;
+/**
+ * Selects profile update attempted.
+ */
 export const selectProfileUpdateAttempted = (state) => state.student.profileUpdateAttempted;
 
 export default studentSlice.reducer;

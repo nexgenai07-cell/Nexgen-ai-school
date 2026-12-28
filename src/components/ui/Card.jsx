@@ -1,5 +1,7 @@
-// src/components/ui/Card.jsx
 
+/**
+ * Renders the card component.
+ */
 const Card = ({
   tone = "brand",
   title,
@@ -79,18 +81,30 @@ export const CardHeader = ({ children, className = "" }) => (
   <div className={`px-6 pt-6 pb-4 border-b border-gray-100 ${className}`}>{children}</div>
 );
 
+/**
+ * Renders the card title component.
+ */
 export const CardTitle = ({ children, className = "" }) => (
   <h3 className={`text-lg md:text-xl md:text-2xl font-semibold text-gray-800 ${className}`}>{children}</h3>
 );
 
+/**
+ * Renders the card description component.
+ */
 export const CardDescription = ({ children, className = "" }) => (
   <p className={`text-sm md:text-base md:text-base text-gray-500 ${className}`}>{children}</p>
 );
 
+/**
+ * Renders the card content component.
+ */
 export const CardContent = ({ children, className = "" }) => (
   <div className={`px-6 py-4 ${className}`}>{children}</div>
 );
 
+/**
+ * Renders the card footer component.
+ */
 export const CardFooter = ({ children, className = "" }) => (
   <div className={`px-6 py-4 border-t border-gray-100 bg-gray-50 ${className}`}>{children}</div>
 );

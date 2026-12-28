@@ -1,10 +1,13 @@
-// src/store/admin/adminEventSlice.js
+/**
+ * Redux slice that holds the admin event state and updates it as requests progress.
+ */
+
 
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   events: [],
-  participants: {},   // ← changed from [] to {}
+  participants: {},
   certificates: [],
   loading: false,
   error: null,
@@ -16,19 +19,47 @@ const adminEventSlice = createSlice({
   name: 'adminEvent',
   initialState,
   reducers: {
+    /**
+     * Clears event error.
+     *
+     * @param state The state value used by this request.
+     */
     clearEventError: (state) => { state.error = null; },
+    /**
+     * Clears event success.
+     *
+     * @param state The state value used by this request.
+     */
     clearEventSuccess: (state) => { state.successMessage = null; },
     // Events
     fetchEventsSuccess: (state, action) => {
       state.events = action.payload;
     },
+    /**
+     * Creates event success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     createEventSuccess: (state, action) => {
       state.events.push(action.payload);
     },
+    /**
+     * Updates event success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     updateEventSuccess: (state, action) => {
       const index = state.events.findIndex(e => e.id === action.payload.id);
       if (index !== -1) state.events[index] = action.payload;
     },
+    /**
+     * Deletes event success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     deleteEventSuccess: (state, action) => {
       state.events = state.events.filter(e => e.id !== action.payload);
       delete state.participants[action.payload]; // remove participants for deleted event
@@ -39,6 +70,12 @@ const adminEventSlice = createSlice({
     const { eventId, data } = action.payload;
     state.participants[eventId] = data; // already filtered
     },
+    /**
+     * Adds participant success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     addParticipantSuccess: (state, action) => {
       const newParticipant = action.payload;
       const eventId = newParticipant.event;
@@ -48,6 +85,12 @@ const adminEventSlice = createSlice({
         state.participants[eventId] = [newParticipant];
       }
     },
+    /**
+     * Removes participant success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     removeParticipantSuccess: (state, action) => {
       const participantId = action.payload;
       for (const eventId in state.participants) {
@@ -67,10 +110,21 @@ const adminEventSlice = createSlice({
     fetchCertificatesSuccess: (state, action) => {
       state.certificates = action.payload;
     },
+    /**
+     * Generates certificate success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     generateCertificateSuccess: (state, action) => {
       state.certificates.push(action.payload);
     },
   },
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     builder
       .addMatcher(

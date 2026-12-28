@@ -1,9 +1,16 @@
+/**
+ * Bus stop modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { busStopSchema } from "@/schemas/operations.schema";
 import { X, RefreshCw, CheckCircle, StopCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the bus stop modal component.
+ */
 const BusStopModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, routes }) => {
   const { errors, validate } = useZodValidation(busStopSchema, formData, isOpen);
 

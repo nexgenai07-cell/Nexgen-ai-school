@@ -1,4 +1,9 @@
-// src/modules/admin/pages/ClassSubjects.jsx
+/**
+ * Class subjects view.
+ *
+ * Data comes from: @/api/academics.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import SchemaForm from "@/components/shared/forms/SchemaForm";
@@ -27,13 +32,13 @@ import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as academicsEndpoints from "@/api/academics.api";
 import * as usersEndpoints from "@/api/users.api";
 
-// --- Helper Functions --------------------------------------------------
+// --- Helper Functions
 const getInitials = (name) => {
   if (!name) return "C";
   return name.charAt(0).toUpperCase();
 };
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const ClassSubjects = () => {
   const [classSubjects, setClassSubjects] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -59,13 +64,13 @@ const ClassSubjects = () => {
   });
   const pageSize = 10;
 
-  // --- Toast ------------------------------------------------------------
+  // --- Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch All Data ---------------------------------------------------
+  // --- Fetch All Data
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     setErrored(false);
@@ -103,7 +108,7 @@ const ClassSubjects = () => {
     fetchAllData();
   }, [fetchAllData]);
 
-  // --- Helper Functions -------------------------------------------------
+  // --- Helper Functions
   const getClassName = useCallback((item) => {
     if (!item) return "—";
     if (item.class_obj && typeof item.class_obj === 'object' && item.class_obj.name) {
@@ -146,7 +151,7 @@ const ClassSubjects = () => {
     return "Not assigned";
   }, [teachers]);
 
-  // --- Modal Handlers ---------------------------------------------------
+  // --- Modal Handlers
   const openAdd = useCallback(() => {
     setEditingItem(null);
     setFormData({ class_obj: "", subject: "", teacher: "" });
@@ -178,7 +183,7 @@ const ClassSubjects = () => {
     setSelectedItem(null);
   }, []);
 
-  // --- Form Submit ------------------------------------------------------
+  // --- Form Submit
   const handleSubmit = useCallback(async (values) => {
 
     setSaving(true);
@@ -209,7 +214,7 @@ const ClassSubjects = () => {
     }
   }, [editingItem, showToast]);
 
-  // --- Delete Handler ---------------------------------------------------
+  // --- Delete Handler
   const handleDelete = useCallback(async () => {
     if (!deletingItem) return;
     setSaving(true);
@@ -226,13 +231,13 @@ const ClassSubjects = () => {
     }
   }, [deletingItem, showToast]);
 
-  // --- Refresh Handler --------------------------------------------------
+  // --- Refresh Handler
   const handleRefresh = useCallback(async () => {
     await fetchAllData();
     showToast("Data refreshed", "success");
   }, [fetchAllData, showToast]);
 
-  // --- Filter Logic -----------------------------------------------------
+  // --- Filter Logic
   const filtered = useMemo(() => {
     if (!debouncedSearchTerm) return classSubjects;
     const search = debouncedSearchTerm.toLowerCase();
@@ -243,12 +248,12 @@ const ClassSubjects = () => {
     });
   }, [classSubjects, debouncedSearchTerm, getClassName, getSubjectName, getTeacherName]);
 
-  // --- Pagination -------------------------------------------------------
+  // --- Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(startIndex, startIndex + pageSize);
 
-  // --- Stats ------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => ({
     total: classSubjects.length,
     uniqueClasses: new Set(classSubjects.map(c => c.class_obj)).size,
@@ -256,7 +261,7 @@ const ClassSubjects = () => {
     assignedTeachers: new Set(classSubjects.filter(c => c.teacher).map(c => c.teacher)).size,
   }), [classSubjects]);
 
-  // --- Loading State ----------------------------------------------------
+  // --- Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -275,7 +280,7 @@ const ClassSubjects = () => {
     );
   }
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -306,7 +311,7 @@ const ClassSubjects = () => {
           }
         />
 
-        {/* Error Message */}
+        {/* Error Message*/}
         {errored && (
           <div className="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 md:px-4 py-3 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 md:w-5 md:h-5 text-amber-500 shrink-0 mt-0.5" />
@@ -317,7 +322,7 @@ const ClassSubjects = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Assignments</p>
@@ -341,9 +346,9 @@ const ClassSubjects = () => {
           </Card>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
-          {/* Search Bar */}
+          {/* Search Bar*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex-1 relative">
@@ -362,13 +367,13 @@ const ClassSubjects = () => {
             </div>
           </div>
 
-          {/* Table / Mobile Cards */}
+          {/* Table / Mobile Cards*/}
           <div className="overflow-x-auto">
             {pageItems.length === 0 ? (
               <EmptyState icon={BookOpen} title={searchTerm ? "No class subjects match your search" : "No class subjects found"} description={searchTerm ? "Try adjusting your search terms" : "Assign subjects to classes"} actionLabel="Assign Subject" onAction={openAdd} />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((item) => (
@@ -419,7 +424,7 @@ const ClassSubjects = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block">
                   <table className="w-full">
                     <thead>
@@ -490,7 +495,7 @@ const ClassSubjects = () => {
             )}
           </div>
 
-          {/* Pagination */}
+          {/* Pagination*/}
           {filtered.length > 0 && (
             <Pagination
               currentPage={currentPage}
@@ -504,7 +509,7 @@ const ClassSubjects = () => {
         </Card>
       </div>
 
-      {/* Add/Edit Modal */}
+      {/* Add/Edit Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} aria-hidden="true" />
@@ -538,7 +543,7 @@ const ClassSubjects = () => {
         </div>
       )}
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailModal} aria-hidden="true" />
@@ -608,7 +613,7 @@ const ClassSubjects = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}
@@ -621,7 +626,7 @@ const ClassSubjects = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

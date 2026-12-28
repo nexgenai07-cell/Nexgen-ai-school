@@ -1,9 +1,10 @@
+/**
+ * Redux slice that holds the admin notification state and updates it as requests progress.
+ */
+
 // // src/store/admin/adminNotificationSlice.js
 
-// import { createSlice } from '@reduxjs/toolkit';
-// // ─── Load saved sent notifications from localStorage ──────────────
-// const savedSent = JSON.parse(localStorage.getItem('sentNotifications') || '[]');
-// const initialState = {
+// // Load saved sent notifications from localStorage
 //   notifications: [],
 //   sentNotifications: savedSent,
 //   unreadCount: 0,
@@ -13,13 +14,12 @@
 //   successMessage: null,
 // };
 
-// const adminNotificationSlice = createSlice({
 //   name: 'adminNotification',
 //   initialState,
 //   reducers: {
 //     clearNotificationError: (state) => { state.error = null; },
 //     clearNotificationSuccess: (state) => { state.successMessage = null; },
-//     // ─── Success Reducers ──────────────────────────────────────────
+//     // Success Reducers
 //     fetchNotificationsSuccess: (state, action) => {
 //       state.notifications = action.payload;
 //     },
@@ -27,9 +27,6 @@
 //       state.unreadCount = action.payload;
 //     },
 //     markReadSuccess: (state, action) => {
-//       const id = action.payload;
-//       const notif = state.notifications.find(n => n.id === id);
-//       if (notif) {
 //         notif.is_read = true;
 //         state.unreadCount = Math.max(0, state.unreadCount - 1);
 //       }
@@ -40,9 +37,7 @@
 //     },
 //   sendNotificationSuccess: (state, action) => {
 //     // Get the original payload from meta.arg
-//     const originalPayload = action.meta?.arg || {};
 
-//     const newNotif = {
 //       id: action.payload?.id || Date.now(),
 //       message: originalPayload.message || action.payload?.detail || 'Notification sent',
 //       created_at: new Date().toISOString(),
@@ -52,13 +47,10 @@
 //     };
 
 //     // Add to Redux state
-//     state.sentNotifications.unshift(newNotif);
 //     // Save to localStorage
-//     localStorage.setItem('sentNotifications', JSON.stringify(state.sentNotifications));
 //     },
 //     clearSentNotifications: (state) => {
 //     state.sentNotifications = [];
-//     localStorage.removeItem('sentNotifications');
 //    },
 //   },
 //   extraReducers: (builder) => {
@@ -66,7 +58,6 @@
 //       .addMatcher(
 //         (action) => action.type.startsWith('adminNotification/') && action.type.endsWith('/pending'),
 //         (state, action) => {
-//           if (action.type.includes('sendNotification')) {
 //             state.submitting = true;
 //           } else {
 //             state.loading = true;
@@ -93,7 +84,6 @@
 //   },
 // });
 
-// export const {
 //   clearNotificationError,
 //   clearNotificationSuccess,
 //   fetchNotificationsSuccess,
@@ -104,13 +94,11 @@
 //   sendNotificationSuccess,
 // } = adminNotificationSlice.actions;
 
-// export default adminNotificationSlice.reducer;
-// src/store/admin/adminNotificationSlice.js
 
 import { createSlice } from '@reduxjs/toolkit';
 import { sendNotification } from './adminNotificationThunks'; // import the thunk
 
-// ─── Load saved sent notifications from localStorage ──────────────
+// Load saved sent notifications from localStorage
 const savedSent = JSON.parse(localStorage.getItem('sentNotifications') || '[]');
 
 const initialState = {
@@ -127,15 +115,37 @@ const adminNotificationSlice = createSlice({
   name: 'adminNotification',
   initialState,
   reducers: {
+    /**
+     * Clears notification error.
+     *
+     * @param state The state value used by this request.
+     */
     clearNotificationError: (state) => { state.error = null; },
+    /**
+     * Clears notification success.
+     *
+     * @param state The state value used by this request.
+     */
     clearNotificationSuccess: (state) => { state.successMessage = null; },
-    // ─── Success Reducers ──────────────────────────────────────────
+    // Success Reducers
     fetchNotificationsSuccess: (state, action) => {
       state.notifications = action.payload;
     },
+    /**
+     * Loads unread count success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     fetchUnreadCountSuccess: (state, action) => {
       state.unreadCount = action.payload;
     },
+    /**
+     * Marks read success.
+     *
+     * @param state The state value used by this request.
+     * @param action The action value used by this request.
+     */
     markReadSuccess: (state, action) => {
       const id = action.payload;
       const notif = state.notifications.find(n => n.id === id);
@@ -144,6 +154,11 @@ const adminNotificationSlice = createSlice({
         state.unreadCount = Math.max(0, state.unreadCount - 1);
       }
     },
+    /**
+     * Marks all read success.
+     *
+     * @param state The state value used by this request.
+     */
     markAllReadSuccess: (state) => {
       state.notifications = state.notifications.map(n => ({ ...n, is_read: true }));
       state.unreadCount = 0;
@@ -154,9 +169,14 @@ const adminNotificationSlice = createSlice({
       localStorage.removeItem('sentNotifications');
     },
   },
+  /**
+   * Handles the extra reducers operation.
+   *
+   * @param builder The builder value used by this request.
+   */
   extraReducers: (builder) => {
     builder
-      // ─── Handle sendNotification.fulfilled with meta.arg ──────
+      // Handle sendNotification.fulfilled with meta.arg
       .addCase(sendNotification.fulfilled, (state, action) => {
         const originalPayload = action.meta?.arg || {};
         const data = action.payload;
@@ -181,7 +201,7 @@ const adminNotificationSlice = createSlice({
         localStorage.setItem('sentNotifications', JSON.stringify(state.sentNotifications));
       })
 
-      // ─── Loading/error matchers ──────────────────────────────────
+      // Loading/error matchers
       .addMatcher(
         (action) => action.type.startsWith('adminNotification/') && action.type.endsWith('/pending'),
         (state, action) => {

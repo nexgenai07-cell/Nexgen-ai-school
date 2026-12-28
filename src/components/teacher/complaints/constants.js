@@ -1,6 +1,10 @@
+/**
+ * Definitions and helpers for constants.
+ */
+
 import { Clock, CheckCircle, XCircle, RefreshCw } from "lucide-react";
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants
 
 export const COMPLAINT_STATUS = {
   pending: { label: "Pending", color: "bg-amber-100 text-amber-700 border-amber-200", icon: Clock },

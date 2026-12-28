@@ -1,8 +1,15 @@
+/**
+ * Payroll modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { payrollSchema } from "@/schemas/operations.schema";
 import { X, RefreshCw, CheckCircle, DollarSign } from "lucide-react";
 
+/**
+ * Renders the payroll modal component.
+ */
 const PayrollModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, employees }) => {
   const { errors, validate } = useZodValidation(payrollSchema, formData, isOpen);
 

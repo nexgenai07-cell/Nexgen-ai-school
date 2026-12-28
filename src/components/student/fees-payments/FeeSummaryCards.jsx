@@ -1,9 +1,16 @@
+/**
+ * Fee summary cards view.
+ */
+
 import { useMemo } from "react";
 import { Clock, CheckCircle, AlertCircle, FileText } from "lucide-react";
 import StatCard from "./StatCard";
 
-// ─── Fee Summary Cards ─────────────────────────────────────────────────
+// ─── Fee Summary Cards
 
+/**
+ * Renders the fee summary cards component.
+ */
 function FeeSummaryCards({ fees }) {
   const stats = useMemo(() => {
     const total = fees?.length || 0;
@@ -19,6 +26,9 @@ function FeeSummaryCards({ fees }) {
     return { total, pending, paid, overdue, totalAmount, paidAmount, dueAmount };
   }, [fees]);
 
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',

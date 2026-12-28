@@ -1,15 +1,25 @@
+/**
+ * Notification card view.
+ */
+
 import { confirmDialog } from "@/utils/confirmDialog";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, Eye, Calendar, ChevronDown, Award, ArrowRight, MessageSquare, DollarSign, BookOpen, Users, CalendarDays, Check, Trash2, Circle, Loader2, User, UserCircle } from "lucide-react";
 import { getUserName, getSenderName } from "./utils";
 
-// ─── Notification Card ─────────────────────────────────────────────────
+// ─── Notification Card
 
+/**
+ * Renders the notification card component.
+ */
 function NotificationCard({ notification, onMarkRead, onViewDetails, onDelete }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -31,6 +41,9 @@ function NotificationCard({ notification, onMarkRead, onViewDetails, onDelete })
     }
   };
 
+  /**
+   * Loads type config.
+   */
   const getTypeConfig = (type) => {
     const map = {
       assignment: { icon: BookOpen, color: "bg-blue-100 text-blue-700", label: "Assignment" },
@@ -50,6 +63,9 @@ function NotificationCard({ notification, onMarkRead, onViewDetails, onDelete })
   const senderName = getSenderName(notification);
   const userName = getUserName(notification);
 
+  /**
+   * Event handler for delete.
+   */
   const handleDelete = async (e) => {
     e.stopPropagation();
     if (await confirmDialog("Are you sure you want to delete this notification?")) {
@@ -74,7 +90,7 @@ function NotificationCard({ notification, onMarkRead, onViewDetails, onDelete })
       
       <div className="p-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-          {/* Left: Notification Info */}
+          {/* Left: Notification Info*/}
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <div className={`h-12 w-12 rounded-xl ${typeConfig.color} flex items-center justify-center flex-shrink-0`}>
               <TypeIcon className="h-6 w-6" />
@@ -115,7 +131,7 @@ function NotificationCard({ notification, onMarkRead, onViewDetails, onDelete })
             </div>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Actions*/}
           <div className="flex items-center gap-2 flex-shrink-0">
             {!notification.is_read && (
               <button
@@ -154,7 +170,7 @@ function NotificationCard({ notification, onMarkRead, onViewDetails, onDelete })
           </div>
         </div>
 
-        {/* Expanded Details */}
+        {/* Expanded Details*/}
         <AnimatePresence>
           {isExpanded && (
             <motion.div

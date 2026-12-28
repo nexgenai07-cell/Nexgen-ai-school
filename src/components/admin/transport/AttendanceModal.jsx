@@ -1,9 +1,16 @@
+/**
+ * Attendance modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { busAttendanceSchema } from "@/schemas/operations.schema";
 import { X, RefreshCw, CheckCircle, CalendarDays } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the attendance modal component.
+ */
 const AttendanceModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, busStudents }) => {
   const { errors, validate } = useZodValidation(busAttendanceSchema, formData, isOpen);
 

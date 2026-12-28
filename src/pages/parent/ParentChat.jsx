@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT CHAT COMPONENT
- * ============================================
- * 
+ *
  * Purpose: AI chat assistant for parents
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Chat interface with AI assistant
@@ -14,17 +12,17 @@
  * - Send messages
  * - Typing indicator
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/chat/sessions/ - Get chat sessions
  * - POST /api/chat/sessions/ - Create session
  * - GET /api/chat/messages/ - Get messages
  * - POST /api/chat/messages/ - Send message
- * 
+ *
  * Usage:
  * <Route path="/parent/chat" element={<ParentChat />} />
- * ============================================
- */
+ *
+*/
 
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useRef } from "react";
@@ -60,6 +58,9 @@ import {
 
 import { selectParentError } from "@/store/parent/parentSlice";
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -75,6 +76,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads time ago.
+ */
 const getTimeAgo = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -94,8 +98,11 @@ const getTimeAgo = (dateString) => {
   }
 };
 
-// ─── Message Bubble Component ──────────────────────────────────────────
+// ─── Message Bubble Component
 
+/**
+ * Renders the message bubble component.
+ */
 const MessageBubble = ({ message, isUser }) => {
   return (
     <div className={`flex items-start gap-2 sm:gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
@@ -120,30 +127,34 @@ const MessageBubble = ({ message, isUser }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent chat component.
+ * Dispatches: fetchChatSessions, fetchChatMessages, createChatSession, deleteChatSession, createChatMessage.
+ */
 const ParentChat = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectors don't exist
   const sessions = useSelector((state) => state.parent.chatSessions || []);
   const messages = useSelector((state) => state.parent.chatMessages || []);
   const currentSession = useSelector((state) => state.parent.activeSession || null);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [input, setInput] = useState("");
   const [selectedSessionId, setSelectedSessionId] = useState(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs ─────────────────────────────────────────────────────────────
+  // ─── Refs
   const messagesEndRef = useRef(null);
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchChatSessions());
   }, [dispatch]);
@@ -154,12 +165,12 @@ const ParentChat = () => {
     }
   }, [dispatch, selectedSessionId]);
 
-  // ─── Auto-scroll to bottom ───────────────────────────────────────────
+  // ─── Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleNewChat = async () => {
     try {
       const result = await dispatch(createChatSession({
@@ -173,11 +184,18 @@ const ParentChat = () => {
     }
   };
 
+  /**
+   * Event handler for select session.
+   */
   const handleSelectSession = (sessionId) => {
     setSelectedSessionId(sessionId);
     setIsMobileSidebarOpen(false);
   };
 
+  /**
+   * Event handler for delete session.
+   * Dispatches: deleteChatSession.
+   */
   const handleDeleteSession = async (sessionId, e) => {
     e.stopPropagation();
     try {
@@ -191,6 +209,10 @@ const ParentChat = () => {
     }
   };
 
+  /**
+   * Event handler for send message.
+   * Dispatches: createChatMessage.
+   */
   const handleSendMessage = async () => {
     if (!input.trim() || sending || !selectedSessionId) return;
 
@@ -210,6 +232,9 @@ const ParentChat = () => {
     }
   };
 
+  /**
+   * Event handler for key press.
+   */
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -217,15 +242,18 @@ const ParentChat = () => {
     }
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -244,7 +272,7 @@ const ParentChat = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="AI Chat Assistant"
@@ -266,7 +294,7 @@ const ParentChat = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -279,9 +307,9 @@ const ParentChat = () => {
         </div>
       )}
 
-      {/* Chat Interface */}
+      {/* Chat Interface*/}
       <Card className="overflow-hidden border border-gray-100 h-[calc(100vh-280px)] min-h-[400px] flex flex-col sm:flex-row">
-        {/* Sidebar - Sessions */}
+        {/* Sidebar - Sessions*/}
         <div className={`${isMobileSidebarOpen ? 'block' : 'hidden'} sm:block absolute sm:relative inset-0 sm:inset-auto z-10 sm:z-auto bg-white sm:bg-transparent w-full sm:w-64 md:w-72 border-r border-gray-200 flex-shrink-0`}>
           <div className="p-3 sm:p-4 border-b border-gray-100 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
@@ -327,9 +355,9 @@ const ParentChat = () => {
           </div>
         </div>
 
-        {/* Main Chat Area */}
+        {/* Main Chat Area*/}
         <div className="flex-1 flex flex-col min-h-0 bg-white">
-          {/* Chat Header */}
+          {/* Chat Header*/}
           <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 shrink-0">
             <div className="flex items-center gap-2">
               <button
@@ -360,7 +388,7 @@ const ParentChat = () => {
             )}
           </div>
 
-          {/* Messages */}
+          {/* Messages*/}
           <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
             {!selectedSessionId ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
@@ -399,7 +427,7 @@ const ParentChat = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
+          {/* Input*/}
           <div className="p-2.5 sm:p-3 border-t border-gray-100 bg-white shrink-0">
             <div className="flex items-end gap-2">
               <div className="flex-1 relative">

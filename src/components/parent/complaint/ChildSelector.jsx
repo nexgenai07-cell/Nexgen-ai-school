@@ -1,7 +1,14 @@
+/**
+ * Child selector view.
+ */
+
 import { ChevronDown } from "lucide-react";
 
-// ─── Child Selector Component ─────────────────────────────────────────
+// ─── Child Selector Component
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children, loading }) => {
   if (loading) {
     return (

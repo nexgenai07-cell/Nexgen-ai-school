@@ -1,4 +1,9 @@
-// src/modules/admin/pages/FeeManagement.jsx
+/**
+ * Fee management view.
+ *
+ * Data comes from: @/api/finance.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -30,10 +35,13 @@ import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as financeEndpoints from "@/api/finance.api";
 import * as usersEndpoints from "@/api/users.api";
 
-/* ============================================================================
+/*
  * HELPERS
- * ========================================================================== */
+ **/
 
+/**
+ * Helper that handles format currency.
+ */
 const formatCurrency = (amount) =>
   new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(amount || 0);
 
@@ -53,10 +61,13 @@ const STATUS_ICONS = {
   waived: <XCircle className="w-3.5 h-3.5" />,
 };
 
-/* ============================================================================
+/*
  * API FUNCTIONS
- * ========================================================================== */
+ **/
 
+/**
+ * Loads students.
+ */
 const getStudents = async () => {
   try {
     const response = await usersEndpoints.fetchStudents();
@@ -67,6 +78,9 @@ const getStudents = async () => {
   }
 };
 
+/**
+ * Loads fee structures.
+ */
 const getFeeStructures = async () => {
   try {
     const response = await financeEndpoints.fetchFeeStructures();
@@ -77,6 +91,9 @@ const getFeeStructures = async () => {
   }
 };
 
+/**
+ * Loads fees.
+ */
 const getFees = async () => {
   try {
     const response = await financeEndpoints.fetchFees();
@@ -87,20 +104,32 @@ const getFees = async () => {
   }
 };
 
+/**
+ * Creates fee.
+ */
 const createFee = async (payload) => {
   const response = await financeEndpoints.createFees(payload);
   return response.data;
 };
 
+/**
+ * Updates fee.
+ */
 const updateFee = async (id, payload) => {
   const response = await financeEndpoints.updateFeesById(id, payload);
   return response.data;
 };
 
+/**
+ * Deletes fee.
+ */
 const deleteFee = async (id) => {
   await financeEndpoints.removeFeesById(id);
 };
 
+/**
+ * Loads payments.
+ */
 const getPayments = async () => {
   try {
     const response = await financeEndpoints.fetchPayments();
@@ -111,11 +140,17 @@ const getPayments = async () => {
   }
 };
 
+/**
+ * Creates payment.
+ */
 const createPayment = async (payload) => {
   const response = await financeEndpoints.createPayments(payload);
   return response.data;
 };
 
+/**
+ * Creates fee history entry.
+ */
 const createFeeHistoryEntry = async (payload) => {
   try {
     const response = await financeEndpoints.createFeeHistory(payload);
@@ -126,10 +161,13 @@ const createFeeHistoryEntry = async (payload) => {
   }
 };
 
-/* ============================================================================
+/*
  * ENHANCED FEE FUNCTIONS
- * ========================================================================== */
+ **/
 
+/**
+ * Loads fees with details.
+ */
 async function getFeesWithDetails() {
   const [fees, students, feeStructures, payments] = await Promise.all([
     getFees(),
@@ -188,6 +226,9 @@ async function getFeesWithDetails() {
   return { fees: enrichedFees, stats };
 }
 
+/**
+ * Records payment.
+ */
 async function recordPayment(fee, paymentData, changedByUserId) {
   const payment = await createPayment({
     fee: fee.id,
@@ -217,12 +258,15 @@ async function recordPayment(fee, paymentData, changedByUserId) {
   return { payment, newStatus };
 }
 
-/* ============================================================================
+/*
  * MAIN PAGE
- * ========================================================================== */
+ **/
 
 const PAGE_SIZE = 10;
 
+/**
+ * Renders the fee management component.
+ */
 const FeeManagement = () => {
   const currentUserId = useSelector((state) => state.auth?.user?.id);
 
@@ -270,6 +314,9 @@ const FeeManagement = () => {
     fetchAll();
   }, [fetchAll]);
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchAll();
@@ -290,15 +337,24 @@ const FeeManagement = () => {
   const startIndex = (page - 1) * PAGE_SIZE;
   const pageItems = filtered.slice(startIndex, startIndex + PAGE_SIZE);
 
+  /**
+   * Helper that handles open add.
+   */
   const openAdd = () => {
     setEditingFee(null);
     setModalOpen(true);
   };
+  /**
+   * Helper that handles open edit.
+   */
   const openEdit = (fee) => {
     setEditingFee(fee);
     setModalOpen(true);
   };
 
+  /**
+   * Event handler for submit fee.
+   */
   const handleSubmitFee = async (payload) => {
     if (editingFee) {
       await updateFee(editingFee.id, payload);
@@ -309,12 +365,18 @@ const FeeManagement = () => {
     await fetchAll();
   };
 
+  /**
+   * Event handler for delete fee.
+   */
   const handleDeleteFee = async () => {
     await deleteFee(deletingFee.id);
     setFees((prev) => prev.filter((f) => f.id !== deletingFee.id));
     setDeletingFee(null);
   };
 
+  /**
+   * Event handler for record payment.
+   */
   const handleRecordPayment = async (paymentPayload) => {
     await recordPayment(viewingFee, paymentPayload, currentUserId);
     setViewingFee(null);
@@ -341,7 +403,7 @@ const FeeManagement = () => {
   return (
     <FadeIn>
       <div className="space-y-6 px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
+        {/* Page Header*/}
         <PageHeader 
           title="Fee Management" 
           subtitle={`Manage student fees and track payments${fees.length > 0 ? ` — ${fees.length} total fees` : ""}`}
@@ -375,12 +437,12 @@ const FeeManagement = () => {
           </div>
         )}
 
-        {/* Stats */}
+        {/* Stats*/}
         <FeeStats stats={stats} formatCurrency={formatCurrency} />
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm border-gray-100">
-          {/* Filters */}
+          {/* Filters*/}
           <div className="p-4 sm:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
@@ -408,7 +470,7 @@ const FeeManagement = () => {
             </div>
           </div>
 
-          {/* Table */}
+          {/* Table*/}
           <div className="overflow-x-auto">
             {pageItems.length === 0 ? (
               <EmptyState icon={DollarSign} title={searchTerm || filterStatus !== "all" ? "No fees match your filters" : "No fees found"} description={searchTerm || filterStatus !== "all" ? "Try adjusting your search or status filter" : "Add a fee to get started"} />
@@ -505,7 +567,7 @@ const FeeManagement = () => {
         </Card>
       </div>
 
-      {/* Modals */}
+      {/* Modals*/}
       {modalOpen && (
         <FeeFormModal
           initialData={editingFee}

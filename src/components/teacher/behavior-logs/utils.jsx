@@ -1,7 +1,14 @@
+/**
+ * Utils view.
+ */
+
 import { ThumbsUp, ThumbsDown, AlertCircle, AlertTriangle, Info } from "lucide-react";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Helper that handles extract array.
+ */
 export const extractArray = (payload) => {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;
@@ -10,6 +17,9 @@ export const extractArray = (payload) => {
   return [];
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -23,6 +33,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format date time.
+ */
 export const formatDateTime = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -38,6 +51,9 @@ export const formatDateTime = (dateString) => {
   }
 };
 
+/**
+ * Loads type badge.
+ */
 export const getTypeBadge = (type) => {
   if (type === "positive") {
     return (
@@ -55,6 +71,9 @@ export const getTypeBadge = (type) => {
   );
 };
 
+/**
+ * Loads severity badge.
+ */
 export const getSeverityBadge = (severity) => {
   const config = {
     low: { color: "bg-green-50 text-green-700 border-green-200", label: "Low", icon: Info },
@@ -71,6 +90,9 @@ export const getSeverityBadge = (severity) => {
   );
 };
 
+/**
+ * Loads severity color.
+ */
 export const getSeverityColor = (severity) => {
   const map = {
     low: "border-l-green-500",
@@ -80,6 +102,9 @@ export const getSeverityColor = (severity) => {
   return map[severity] || "border-l-gray-500";
 };
 
+/**
+ * Loads random color.
+ */
 export const getRandomColor = (id) => {
   const colors = [
     "bg-blue-100 text-blue-700",
@@ -94,6 +119,9 @@ export const getRandomColor = (id) => {
   return colors[id % colors.length] || colors[0];
 };
 
+/**
+ * Loads initials.
+ */
 export const getInitials = (name) => {
   if (!name) return "S";
   const parts = name.split(" ");

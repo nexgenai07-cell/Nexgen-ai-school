@@ -1,4 +1,9 @@
-// src/modules/admin/pages/EventManagement.jsx
+/**
+ * Event management view.
+ *
+ * Data comes from: @/api/events.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Plus, X, RefreshCw, AlertCircle, CheckCircle } from "lucide-react";
@@ -22,7 +27,7 @@ import ParticipantDrawer from "@/components/admin/events/ParticipantDrawer";
 import EventDrawer from "@/components/admin/events/EventDrawer";
 
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const EventManagement = () => {
   const [events, setEvents] = useState([]);
   const [participants, setParticipants] = useState({});
@@ -63,7 +68,7 @@ const EventManagement = () => {
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Fetch Data --------------------------------------------------------
+  // --- Fetch Data
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -118,7 +123,7 @@ const EventManagement = () => {
     fetchStudents();
   }, [fetchEvents, fetchStudents]);
 
-  // --- Stats -------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => {
     const total = events.length;
     const scheduled = events.filter(e => getStatus(e.event_date).label === "Scheduled").length;
@@ -128,7 +133,7 @@ const EventManagement = () => {
     return { total, scheduled, upcoming, completed, participants: participantsCount };
   }, [events]);
 
-  // --- Filter Logic -----------------------------------------------------
+  // --- Filter Logic
   const filteredEvents = useMemo(() => {
     let filtered = events;
     
@@ -154,7 +159,7 @@ const EventManagement = () => {
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filteredEvents.slice(startIndex, startIndex + pageSize);
 
-  // --- Event Handlers ----------------------------------------------------
+  // --- Event Handlers
   const handleAddEvent = () => {
     setEventDrawerMode("add");
     setEventFormData({
@@ -168,6 +173,9 @@ const EventManagement = () => {
     setEventDrawerOpen(true);
   };
 
+  /**
+   * Event handler for edit event.
+   */
   const handleEditEvent = (event) => {
     setEventDrawerMode("edit");
     setEventFormData({
@@ -182,6 +190,9 @@ const EventManagement = () => {
     setEventDrawerOpen(true);
   };
 
+  /**
+   * Event handler for save event.
+   */
   const handleSaveEvent = async () => {
     
     if (!eventFormData.name || !eventFormData.event_date || !eventFormData.location) {
@@ -250,6 +261,9 @@ const EventManagement = () => {
     }
   };
 
+  /**
+   * Event handler for delete event.
+   */
   const handleDeleteEvent = async () => {
     if (!deletingEvent) return;
     setSaving(true);
@@ -266,12 +280,18 @@ const EventManagement = () => {
     }
   };
 
+  /**
+   * Event handler for view participants.
+   */
   const handleViewParticipants = async (event) => {
     setSelectedEvent(event);
     await fetchParticipantsForEvent(event.id);
     setParticipantDrawerOpen(true);
   };
 
+  /**
+   * Event handler for add participant.
+   */
   const handleAddParticipant = async () => {
     if (!participantFormData.student_id) {
       showToast("Please select a student", "error");
@@ -305,6 +325,9 @@ const EventManagement = () => {
     }
   };
 
+  /**
+   * Event handler for remove participant.
+   */
   const handleRemoveParticipant = async (participantId) => {
     setSaving(true);
     try {
@@ -325,6 +348,9 @@ const EventManagement = () => {
     }
   };
 
+  /**
+   * Event handler for generate certificates.
+   */
   const handleGenerateCertificates = async (eventId) => {
     const eventParticipants = participants[eventId] || [];
     if (eventParticipants.length === 0) {
@@ -337,13 +363,16 @@ const EventManagement = () => {
     }, 1500);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setRefreshing(true);
     await fetchEvents();
     showToast("Events refreshed successfully", "success");
   };
 
-  // --- Loading State ----------------------------------------------------
+  // --- Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -362,10 +391,10 @@ const EventManagement = () => {
     );
   }
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <div className="p-4 flex flex-col gap-5 min-h-screen bg-gray-50/50">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-4 right-4 z-50 max-w-sm w-full bg-white rounded-xl shadow-lg border border-gray-100 p-4 flex items-start gap-3 animate-slide-in-right ${toast.type === "success" ? "border-emerald-200" : "border-red-200"}`}>
           {toast.type === "success" ? (
@@ -410,10 +439,10 @@ const EventManagement = () => {
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <EventStats stats={stats} />
 
-      {/* Filters */}
+      {/* Filters*/}
       <EventFilters
         search={search}
         setSearch={setSearch}
@@ -421,7 +450,7 @@ const EventManagement = () => {
         setFilterStatus={setFilterStatus}
       />
 
-      {/* Table */}
+      {/* Table*/}
       <EventTable
         data={pageItems}
         currentPage={currentPage}
@@ -433,7 +462,7 @@ const EventManagement = () => {
         onViewParticipants={handleViewParticipants}
       />
 
-      {/* Bottom Section */}
+      {/* Bottom Section*/}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <FadeIn y={15} delay={0.4}>
           <CertificateIssuance
@@ -456,9 +485,9 @@ const EventManagement = () => {
         </FadeIn>
       </div>
 
-      {/* --- Drawers ------------------------------------------------------ */}
+      {/* --- Drawers*/}
 
-      {/* Event Drawer */}
+      {/* Event Drawer*/}
       <EventDrawer
         isOpen={eventDrawerOpen}
         onClose={() => {
@@ -472,7 +501,7 @@ const EventManagement = () => {
         loading={saving}
       />
 
-      {/* Participant Drawer */}
+      {/* Participant Drawer*/}
       <ParticipantDrawer
         isOpen={participantDrawerOpen}
         onClose={() => {
@@ -484,7 +513,7 @@ const EventManagement = () => {
         onRemove={handleRemoveParticipant}
       />
 
-      {/* Add Participant Drawer */}
+      {/* Add Participant Drawer*/}
       <AddParticipantDrawer
         isOpen={addParticipantDrawerOpen}
         onClose={() => {
@@ -499,7 +528,7 @@ const EventManagement = () => {
         loading={saving}
       />
 
-      {/* --- Delete Confirmation ------------------------------------------- */}
+      {/* --- Delete Confirmation*/}
       {deletingEvent && (
         <ConfirmDialog
           open={true}

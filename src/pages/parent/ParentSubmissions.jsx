@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT SUBMISSIONS COMPONENT
- * ============================================
- * 
+ *
  * Purpose: View child assignment submissions and grades
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Page header with title and breadcrumbs
  * - Child selector for filtering by child
@@ -15,14 +13,14 @@
  * - Download submission file
  * - Filter by status and subject
  * - Responsive design
- * 
+ *
  * API Endpoints:
  * - GET /api/assignments/submissions/ - Get submissions
- * 
+ *
  * Usage:
  * <Route path="/parent/submissions" element={<ParentSubmissions />} />
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -64,6 +62,9 @@ import {
 
 const ITEMS_PER_PAGE = 10;
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -77,6 +78,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status badge.
+ */
 const getStatusBadge = (status) => {
   const config = {
     submitted: { color: "bg-blue-50 text-blue-700 border-blue-200", icon: Clock },
@@ -97,8 +101,11 @@ const getStatusBadge = (status) => {
   );
 };
 
-// ─── Child Selector ──────────────────────────────────────────────────────
+// ─── Child Selector
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ onSelect, selectedChild, children }) => {
   if (!children || children.length === 0) return null;
 
@@ -121,8 +128,11 @@ const ChildSelector = ({ onSelect, selectedChild, children }) => {
   );
 };
 
-// ─── Submission Detail Drawer ──────────────────────────────────────────
+// ─── Submission Detail Drawer
 
+/**
+ * Renders the submission detail drawer component.
+ */
 const SubmissionDetailDrawer = ({ isOpen, onClose, submission }) => {
   if (!isOpen || !submission) return null;
 
@@ -211,12 +221,16 @@ const SubmissionDetailDrawer = ({ isOpen, onClose, submission }) => {
   );
 };
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent submissions component.
+ * Dispatches: fetchParentLinks, fetchSubmissions.
+ */
 const ParentSubmissions = () => {
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   // Use direct state access since selectSubmissions doesn't exist
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
@@ -224,7 +238,7 @@ const ParentSubmissions = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -234,16 +248,16 @@ const ParentSubmissions = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // ─── Refs for Animations ─────────────────────────────────────────────
+  // ─── Refs for Animations
   const containerRef = useRef(null);
 
-  // ─── Data Fetching ────────────────────────────────────────────────────
+  // ─── Data Fetching
   useEffect(() => {
     dispatch(fetchParentLinks());
     dispatch(fetchSubmissions());
   }, [dispatch]);
 
-  // ─── Get unique subjects for filter ─────────────────────────────────
+  // ─── Get unique subjects for filter
   const subjectOptions = useMemo(() => {
     const subjects = new Set();
     submissions.forEach(sub => {
@@ -253,7 +267,7 @@ const ParentSubmissions = () => {
     return Array.from(subjects);
   }, [submissions]);
 
-  // ─── Filter Logic ─────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredSubmissions = useMemo(() => {
     let filtered = submissions;
 
@@ -281,12 +295,12 @@ const ParentSubmissions = () => {
     return filtered;
   }, [submissions, selectedChild, debouncedSearchTerm, filterStatus, filterSubject]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredSubmissions.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredSubmissions.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: submissions.length,
     submitted: submissions.filter(s => s.status === "submitted" || s.status === "pending").length,
@@ -294,25 +308,37 @@ const ParentSubmissions = () => {
     late: submissions.filter(s => s.status === "late").length,
   }), [submissions]);
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
   const handleChildSelect = (childId) => {
     setCurrentPage(1);
   };
 
+  /**
+   * Event handler for view submission.
+   */
   const handleViewSubmission = (submission) => {
     setSelectedSubmission(submission);
     setIsDrawerOpen(true);
   };
 
+  /**
+   * Event handler for download.
+   */
   const handleDownload = (submission) => {
     showToast("Downloading submission...", "info");
   };
 
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -322,7 +348,7 @@ const ParentSubmissions = () => {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterSubject !== "all";
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && submissions.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
@@ -335,10 +361,10 @@ const ParentSubmissions = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50 p-3 sm:p-4 lg:p-6">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-3 sm:top-4 right-3 sm:right-4 z-50 max-w-[calc(100vw-24px)] sm:max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-2 sm:gap-3 animate-in slide-in-from-top-4 duration-300 ${
           toast.type === "success" ? "border-emerald-200" : toast.type === "error" ? "border-red-200" : "border-blue-200"
@@ -357,7 +383,7 @@ const ParentSubmissions = () => {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Submissions"
@@ -380,7 +406,7 @@ const ParentSubmissions = () => {
         />
       </FadeIn>
 
-      {/* Error */}
+      {/* Error*/}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
           <div className="flex items-start gap-2 sm:gap-3">
@@ -393,7 +419,7 @@ const ParentSubmissions = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards*/}
       <StaggerGroup className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <StaggerItem>
           <Card className="p-3 sm:p-4 border-l-4 border-l-blue-500">
@@ -425,7 +451,7 @@ const ParentSubmissions = () => {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* Filters */}
+      {/* Filters*/}
       <Card className="p-3 sm:p-4 border border-gray-100">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <ChildSelector selectedChild={selectedChild} onSelect={handleChildSelect}>{children}</ChildSelector>
@@ -466,14 +492,14 @@ const ParentSubmissions = () => {
         </div>
       </Card>
 
-      {/* Submissions List */}
+      {/* Submissions List*/}
       <Card className="overflow-hidden border border-gray-100">
         <div className="overflow-x-auto">
           {pageItems.length === 0 ? (
             <EmptyState icon={FileText} title="No submissions found" description={hasActiveFilters ? 'Try adjusting your filters' : 'Submissions will appear here'} />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block sm:hidden">
                 {pageItems.map((sub) => (
                   <div key={sub.id} className="p-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
@@ -510,7 +536,7 @@ const ParentSubmissions = () => {
                 ))}
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden sm:block">
                 <table className="w-full">
                   <thead>
@@ -586,7 +612,7 @@ const ParentSubmissions = () => {
         )}
       </Card>
 
-      {/* Submission Detail Drawer */}
+      {/* Submission Detail Drawer*/}
       <SubmissionDetailDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

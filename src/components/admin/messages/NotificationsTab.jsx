@@ -1,3 +1,7 @@
+/**
+ * Notifications tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Trash2, AlertCircle, CheckCircle, MessageSquare, Clock, Inbox } from "lucide-react";
@@ -6,6 +10,9 @@ import Card from "@/components/ui/Card";
 import Pagination from "@/components/admin/common/TablePagination";
 import { formatDateTime } from "./utils";
 
+/**
+ * Renders the notifications tab component.
+ */
 const NotificationsTab = ({
   notifications, loading, error, errorMessage,
   searchTerm, setSearchTerm,
@@ -35,7 +42,7 @@ const NotificationsTab = ({
         </div>
       )}
 
-      {/* Stats */}
+      {/* Stats*/}
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 md:gap-4">
         <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
           <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -96,7 +103,7 @@ const NotificationsTab = ({
             <EmptyState icon={Inbox} title="No notifications found" description="Notifications will appear here when sent" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block md:hidden">
                 <div className="divide-y divide-gray-100">
                   {pageItems.map((notification) => (
@@ -153,7 +160,7 @@ const NotificationsTab = ({
                 </div>
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full">
                   <thead>

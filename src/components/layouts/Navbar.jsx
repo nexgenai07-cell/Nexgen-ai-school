@@ -1,8 +1,6 @@
 /**
- * ============================================
  * NAVBAR COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Top navigation bar for authenticated dashboards
  * Features:
  * - User avatar with initials
@@ -14,7 +12,7 @@
  * - Role-based theming
  * - Fully responsive
  * - Hamburger menu for mobile
- * 
+ *
  * Usage:
  * <Navbar
  *   logo="Edupulse"
@@ -28,14 +26,17 @@
  *   onLogout={handleLogout}
  *   onMenuClick={toggleSidebar}
  * />
- * ============================================
- */
+ *
+*/
 
 import { useState, useCallback } from 'react';
 import { Bell, Settings, LogOut, Search, X, Menu } from 'lucide-react';
 import Searchbar from "@/components/layouts/SearchBar";
 import Badge from '@/components/ui/Badge';
 
+/**
+ * Renders the navbar component.
+ */
 function Navbar({
   logo,
   search,
@@ -68,11 +69,11 @@ function Navbar({
 
   return (
     <header className="border-b border-surface-muted bg-surface sticky top-0 z-30">
-      {/* -- MAIN ROW -- */}
+      {/* -- MAIN ROW --*/}
       <div className="flex h-14 sm:h-16 items-center justify-between gap-2 px-3 sm:px-4 md:px-6 lg:px-8">
-        {/* -- LEFT: Hamburger (mobile) + User Info -- */}
+        {/* -- LEFT: Hamburger (mobile) + User Info --*/}
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          {/* Hamburger Menu - Mobile Only */}
+          {/* Hamburger Menu - Mobile Only*/}
           {onMenuClick && (
             <button
               type="button"
@@ -84,7 +85,7 @@ function Navbar({
             </button>
           )}
 
-          {/* User Avatar + Name */}
+          {/* User Avatar + Name*/}
           {userName && (
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-brand-light text-xs sm:text-sm font-semibold text-brand-text">
@@ -103,7 +104,7 @@ function Navbar({
             </div>
           )}
 
-          {/* Logo */}
+          {/* Logo*/}
           {logo && (
             <span className="hidden md:inline text-base sm:text-lg font-semibold text-text-primary truncate">
               {logo}
@@ -111,16 +112,16 @@ function Navbar({
           )}
         </div>
 
-        {/* -- CENTER: Search Bar (tablet/desktop only) -- */}
+        {/* -- CENTER: Search Bar (tablet/desktop only) --*/}
         {search && (
           <div className="hidden md:block flex-1 max-w-xs lg:max-w-md mx-2 lg:mx-4">
             <Searchbar tone={tone} {...search} />
           </div>
         )}
 
-        {/* -- RIGHT: Actions -- */}
+        {/* -- RIGHT: Actions --*/}
         <div className="flex items-center gap-0.5 sm:gap-1 md:gap-2 shrink-0">
-          {/* Search toggle - mobile only */}
+          {/* Search toggle - mobile only*/}
           {search && (
             <button
               type="button"
@@ -132,7 +133,7 @@ function Navbar({
             </button>
           )}
 
-          {/* Notification Bell */}
+          {/* Notification Bell*/}
           {onNotificationClick && (
             <button
               type="button"
@@ -151,7 +152,7 @@ function Navbar({
             </button>
           )}
 
-          {/* Settings Icon */}
+          {/* Settings Icon*/}
           {onSettingsClick && (
             <button
               type="button"
@@ -164,7 +165,7 @@ function Navbar({
             </button>
           )}
 
-          {/* Logout Icon */}
+          {/* Logout Icon*/}
           {onLogout && (
             <button
               type="button"
@@ -179,7 +180,7 @@ function Navbar({
         </div>
       </div>
 
-      {/* -- MOBILE SEARCH ROW -- */}
+      {/* -- MOBILE SEARCH ROW --*/}
       {search && mobileSearchOpen && (
         <div className="border-t border-surface-muted px-3 py-2 md:hidden">
           <Searchbar tone={tone} {...search} size="sm" />

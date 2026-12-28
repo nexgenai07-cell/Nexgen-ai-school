@@ -1,4 +1,9 @@
-// src/modules/teacher/pages/TeacherPTM.jsx
+/**
+ * Teacher ptm view.
+ *
+ * Data comes from: @/store/teacher/teacherThunks, @/store/teacher/teacherSlice
+ */
+
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
@@ -11,7 +16,7 @@ import { Handshake, Calendar, Users, CheckCircle, Clock, Search, Filter, Chevron
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchPTM,
   updatePTMMeeting,
@@ -29,20 +34,20 @@ import StatCard from "@/components/teacher/ptm/StatCard";
 import MeetingDetailModal from "@/components/teacher/ptm/MeetingDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherPTM() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const ptm = useSelector(selectTeacherPTM);
   const loading = useSelector(selectTeacherLoading);
   const submitting = useSelector(selectTeacherSubmitting);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -57,7 +62,7 @@ export default function TeacherPTM() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -82,7 +87,7 @@ export default function TeacherPTM() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -98,7 +103,7 @@ export default function TeacherPTM() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Get meetings from PTM data ──────────────────────────────────────
+  // ─── Get meetings from PTM data
 
   const meetings = useMemo(() => {
     if (!ptm) return [];
@@ -123,14 +128,14 @@ export default function TeacherPTM() {
     return [];
   }, [ptm]);
 
-  // ─── Debug meetings structure ────────────────────────────────────────
+  // ─── Debug meetings structure
 
   useEffect(() => {
     if (meetings.length > 0) {
     }
   }, [meetings]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredMeetings = useMemo(() => {
     let filtered = Array.isArray(meetings) ? [...meetings] : [];
@@ -164,13 +169,13 @@ export default function TeacherPTM() {
     return filtered;
   }, [meetings, debouncedSearchTerm, filterStatus, filterDate]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredMeetings.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredMeetings.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const meetingsArray = Array.isArray(meetings) ? meetings : [];
@@ -212,13 +217,20 @@ export default function TeacherPTM() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all" || filterDate;
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view meeting.
+   */
   const handleViewMeeting = (meeting) => {
     setSelectedMeeting(meeting);
     setIsModalOpen(true);
   };
 
+  /**
+   * Event handler for update meeting.
+   * Dispatches: updatePTMMeeting.
+   */
   const handleUpdateMeeting = async (id, data) => {
     try {
       await dispatch(updatePTMMeeting({ id, data })).unwrap();
@@ -231,6 +243,9 @@ export default function TeacherPTM() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -239,6 +254,9 @@ export default function TeacherPTM() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -247,7 +265,7 @@ export default function TeacherPTM() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && meetings.length === 0) {
     return (
@@ -260,12 +278,12 @@ export default function TeacherPTM() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="PTM"
         subtitle="Manage Parent-Teacher Meetings"
@@ -285,7 +303,7 @@ export default function TeacherPTM() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -308,7 +326,7 @@ export default function TeacherPTM() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           title="Total Meetings"
@@ -347,11 +365,11 @@ export default function TeacherPTM() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -371,7 +389,7 @@ export default function TeacherPTM() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -393,7 +411,7 @@ export default function TeacherPTM() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -413,7 +431,7 @@ export default function TeacherPTM() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -424,7 +442,7 @@ export default function TeacherPTM() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Status Filter */}
+                  {/* Status Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -444,7 +462,7 @@ export default function TeacherPTM() {
                     </div>
                   </div>
 
-                  {/* Date Filter */}
+                  {/* Date Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Date</label>
                     <input
@@ -464,7 +482,7 @@ export default function TeacherPTM() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -482,7 +500,7 @@ export default function TeacherPTM() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredMeetings.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -524,7 +542,7 @@ export default function TeacherPTM() {
         </motion.div>
       )}
 
-      {/* ─── Meetings List ────────────────────────────────────────────── */}
+      {/* ─── Meetings List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -687,7 +705,7 @@ export default function TeacherPTM() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -738,12 +756,12 @@ export default function TeacherPTM() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • PTM Module</p>
       </div>
 
-      {/* ─── Meeting Detail Modal ────────────────────────────────────── */}
+      {/* ─── Meeting Detail Modal*/}
       <AnimatePresence>
         {isModalOpen && selectedMeeting && (
           <MeetingDetailModal

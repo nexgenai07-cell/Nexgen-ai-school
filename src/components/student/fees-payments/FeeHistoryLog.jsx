@@ -1,9 +1,19 @@
+/**
+ * Fee history log view.
+ */
+
 import { Clock, User } from "lucide-react";
 import { getFeeTitle, getChangedByName } from "./utils";
 
-// ─── Fee History ──────────────────────────────────────────────────────
+// ─── Fee History
 
+/**
+ * Renders the fee history log component.
+ */
 function FeeHistoryLog({ history, fees }) {
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -19,6 +29,9 @@ function FeeHistoryLog({ history, fees }) {
     }
   };
 
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -28,8 +41,11 @@ function FeeHistoryLog({ history, fees }) {
     }).format(amount || 0);
   };
 
+  /**
+   * Loads fee title for history.
+   */
   const getFeeTitleForHistory = (entry) => {
-    // ✅ 1. Check if entry has fee object
+    //  1. Check if entry has fee object
     if (entry.fee) {
       return getFeeTitle(entry.fee);
     }

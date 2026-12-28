@@ -1,13 +1,10 @@
-// src/modules/student/pages/Attendance.jsx
 
 /**
- * ============================================
  * STUDENT ATTENDANCE - REDESIGNED WITH IMPROVED UI/UX
- * ============================================
- * 
+ *
  * Purpose: View student attendance history with beautiful UI
  * Used by: Student module routes
- * 
+ *
  * Features:
  * - Beautiful gradient design with glass morphism
  * - Animated donut chart with smooth transitions
@@ -17,15 +14,15 @@
  * - Responsive design for all devices
  * - Loading skeleton states
  * - Error handling with retry
- * - New API fields: student_name, teacher_name, marked_by_name
- * 
+ * - API fields: student_name, teacher_name, marked_by_name
+ *
  * API Endpoints:
  * - GET /api/attendance/attendance/ - Get attendance records
- * 
+ *
  * Usage:
  * <Route path="/student/attendance" element={<Attendance />} />
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState } from "@/components/shared/ListState";
@@ -49,7 +46,7 @@ import {
 
 import PageHeader from "@/components/layouts/PageHeader";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchAttendance,
 } from "@/store/student/studentThunks";
@@ -60,7 +57,7 @@ import {
   selectStudentError,
 } from "@/store/student/studentSlice";
 
-// ─── Constants ──────────────────────────────────────────────────────────────
+// ─── Constants
 
 const STATUS_COLORS = {
   present: ["#34D399", "#0D9488"],
@@ -80,8 +77,11 @@ const STATUS_ICONS = {
 
 const ATTENDANCE_PER_PAGE = 6;
 
-// ─── Status Badge ──────────────────────────────────────────────────────────
+// ─── Status Badge
 
+/**
+ * Renders the status badge component.
+ */
 const StatusBadge = ({ status }) => {
   const configs = {
     present: { color: "bg-emerald-100 text-emerald-700 border-emerald-200", label: "Present" },
@@ -108,8 +108,11 @@ const StatusBadge = ({ status }) => {
   );
 };
 
-// ─── AttendanceDonut Component ─────────────────────────────────────────────
+// ─── AttendanceDonut Component
 
+/**
+ * Renders the attendance donut component.
+ */
 const AttendanceDonut = ({ present, absent, leave, late, percentage, size = 160, thickness = 18 }) => {
   const [mounted, setMounted] = useState(false);
   
@@ -133,7 +136,7 @@ const AttendanceDonut = ({ present, absent, leave, late, percentage, size = 160,
 
   return (
     <div className="relative flex items-center justify-center">
-      {/* Glow effect */}
+      {/* Glow effect*/}
       <div className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400/20 to-blue-500/20 blur-2xl scale-110" />
       
       <svg 
@@ -151,7 +154,7 @@ const AttendanceDonut = ({ present, absent, leave, late, percentage, size = 160,
           ))}
         </defs>
 
-        {/* Background circle */}
+        {/* Background circle*/}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -204,8 +207,11 @@ const AttendanceDonut = ({ present, absent, leave, late, percentage, size = 160,
   );
 };
 
-// ─── MetricCard Component ──────────────────────────────────────────────────
+// ─── MetricCard Component
 
+/**
+ * Renders the metric card component.
+ */
 const MetricCard = ({ label, value, icon: Icon, colors, delay }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
@@ -238,11 +244,17 @@ const MetricCard = ({ label, value, icon: Icon, colors, delay }) => (
   </motion.div>
 );
 
-// ─── Pagination Component ──────────────────────────────────────────────────
+// ─── Pagination Component
 
+/**
+ * Renders the pagination component.
+ */
 function Pagination({ currentPage, totalPages, onPageChange }) {
   if (totalPages <= 1) return null;
 
+  /**
+   * Loads page numbers.
+   */
   const getPageNumbers = () => {
     const pages = [];
     const windowSize = 1;
@@ -302,8 +314,11 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
   );
 }
 
-// ─── Loading Skeleton ─────────────────────────────────────────────────────
+// ─── Loading Skeleton
 
+/**
+ * Renders the attendance skeleton component.
+ */
 const AttendanceSkeleton = () => (
   <div className="space-y-4">
     {[...Array(3)].map((_, i) => (
@@ -323,25 +338,33 @@ const AttendanceSkeleton = () => (
   </div>
 );
 
-// ─── Main Component ─────────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the attendance component.
+ * Dispatches: fetchAttendance.
+ */
 function Attendance() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const attendance = useSelector(selectStudentAttendance);
   const loading = useSelector(selectStudentLoading);
   const error = useSelector(selectStudentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const currentYear = new Date().getFullYear();
   const [selectedMonth, setSelectedMonth] = useState("All Months");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // ─── Fetch Attendance ──────────────────────────────────────────────────
+  // ─── Fetch Attendance
 
   useEffect(() => {
+    /**
+     * Loads attendance data.
+     * Dispatches: fetchAttendance.
+     */
     const fetchAttendanceData = async () => {
       try {
         await dispatch(fetchAttendance()).unwrap();
@@ -356,7 +379,7 @@ function Attendance() {
     fetchAttendanceData();
   }, [dispatch, navigate]);
 
-  // ─── Computed Values ───────────────────────────────────────────────────
+  // ─── Computed Values
 
   const months = [
     "All Months",
@@ -420,16 +443,22 @@ function Attendance() {
     return sortedAttendance.slice(start, start + ATTENDANCE_PER_PAGE);
   }, [sortedAttendance, currentPage]);
 
+  /**
+   * Event handler for page change.
+   */
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
   };
 
+  /**
+   * Event handler for month change.
+   */
   const handleMonthChange = (e) => {
     setSelectedMonth(e.target.value);
   };
 
-  // ─── Loading State ─────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !attendance.length) {
     return (
@@ -449,7 +478,7 @@ function Attendance() {
     );
   }
 
-  // ─── Error State ──────────────────────────────────────────────────────
+  // ─── Error State
 
   if (error && !attendance.length) {
     return (
@@ -481,7 +510,7 @@ function Attendance() {
     );
   }
 
-  // ─── Render ────────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -494,11 +523,11 @@ function Attendance() {
           breadcrumbs={["Student", "Attendance"]}
         />
 
-        {/* ─── Stats Overview ─────────────────────────────────────────────── */}
+        {/* ─── Stats Overview*/}
         <div className="mt-6">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row items-center gap-8">
-              {/* Donut Chart */}
+              {/* Donut Chart*/}
               <div className="flex shrink-0 items-center justify-center lg:pr-8 lg:border-r lg:border-gray-200">
                 <AttendanceDonut
                   present={stats.present}
@@ -509,7 +538,7 @@ function Attendance() {
                 />
               </div>
 
-              {/* Stats Grid */}
+              {/* Stats Grid*/}
               <div className="grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
                 <MetricCard
                   label="Present Days"
@@ -542,7 +571,7 @@ function Attendance() {
               </div>
             </div>
 
-            {/* Summary Bar */}
+            {/* Summary Bar*/}
             <div className="mt-6 pt-6 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
@@ -574,10 +603,10 @@ function Attendance() {
           </div>
         </div>
 
-        {/* ─── Attendance History ──────────────────────────────────────────── */}
+        {/* ─── Attendance History*/}
         <div className="mt-6">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-            {/* Header */}
+            {/* Header*/}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -606,7 +635,7 @@ function Attendance() {
               </div>
             </div>
 
-            {/* Month Title */}
+            {/* Month Title*/}
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
               <h3 className="text-lg font-semibold text-gray-900">
                 {selectedMonth === "All Months" ? "All Records" : `${selectedMonth} ${currentYear}`}
@@ -616,7 +645,7 @@ function Attendance() {
               </span>
             </div>
 
-            {/* Attendance List */}
+            {/* Attendance List*/}
             {sortedAttendance.length === 0 ? (
               <EmptyState icon={Calendar} title={!attendance || attendance.length === 0 
                       ? "No attendance records found" 
@@ -631,7 +660,7 @@ function Attendance() {
                       const StatusIcon = STATUS_ICONS[item.status?.toLowerCase()] || Clock3;
                       const colors = STATUS_COLORS[item.status?.toLowerCase()] || STATUS_COLORS.present;
                       
-                      // Use new API fields
+                      // Use API fields
                       const studentName = item.student_name || item.student?.name || 'You';
                       const teacherName = item.teacher_name || item.marked_by_name || item.teacher?.name || 'Teacher';
                       const className = item.class_name || item.class_obj?.name || '';
@@ -645,7 +674,7 @@ function Attendance() {
                           whileHover={{ y: -2 }}
                           className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 transition-all hover:shadow-md"
                         >
-                          {/* Left accent bar */}
+                          {/* Left accent bar*/}
                           <div 
                             className="absolute left-0 top-0 h-full w-1 rounded-l-full"
                             ref={styleRef({ background: `linear-gradient(180deg, ${colors[0]}, ${colors[1]})` })}
@@ -697,7 +726,7 @@ function Attendance() {
                   </AnimatePresence>
                 </div>
 
-                {/* Pagination */}
+                {/* Pagination*/}
                 {totalPages > 1 && (
                   <div className="mt-6 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <p className="text-xs text-gray-500">
@@ -718,7 +747,7 @@ function Attendance() {
           </div>
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="mt-8 text-center text-xs text-gray-400">
           <p>© 2024 Smart School Management System • Attendance Module</p>
           <p className="mt-1">

@@ -1,7 +1,17 @@
+/**
+ * Definitions and helpers for teacher.schema.
+ */
+
 import { z } from "zod";
 
+/**
+ * Helper that handles choose.
+ */
 const choose = (message) => z.coerce.string().min(1, message);
 
+/**
+ * Helper that handles text.
+ */
 const text = (label, max, min = 1) =>
   z
     .string()
@@ -10,8 +20,14 @@ const text = (label, max, min = 1) =>
     .min(min, `${label} must be at least ${min} characters`)
     .max(max, `${label} must be ${max} characters or fewer`);
 
+/**
+ * Helper that handles note.
+ */
 const note = (label) => z.string().max(1000, `${label} must be 1000 characters or fewer`).optional();
 
+/**
+ * Helper that handles date.
+ */
 const date = (label) => z.string().min(1, `${label} is required`);
 
 const marks = z.coerce

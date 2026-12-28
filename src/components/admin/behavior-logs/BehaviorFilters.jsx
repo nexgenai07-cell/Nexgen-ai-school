@@ -1,8 +1,18 @@
+/**
+ * Behavior filters view.
+ */
+
 import { Search, Download, X } from "lucide-react";
 
+/**
+ * Renders the behavior filters component.
+ */
 const BehaviorFilters = ({ search, setSearch, filterSeverity, setFilterSeverity, onExport }) => {
   const hasFilters = Boolean(search) || filterSeverity !== "all";
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearch("");
     setFilterSeverity("all");

@@ -1,7 +1,13 @@
-// src/components/admin/FeeStats/index.jsx
+/**
+ * Fee stats view.
+ */
+
 import Card from "@/components/ui/Card";
 import { DollarSign, CheckCircle, Clock, AlertCircle } from "lucide-react";
 
+/**
+ * Renders the fee stats component.
+ */
 const FeeStats = ({ stats, formatCurrency }) => {
   const collectedPercent = stats.collected + stats.outstanding > 0
     ? Math.round((stats.collected / (stats.collected + stats.outstanding)) * 100)

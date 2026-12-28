@@ -1,20 +1,17 @@
-// src/modules/auth/services/authService.js
+/**
+ * Authentication service.
+ *
+ * Handles login, registration, token renewal, profile loading and logout, and
+ * keeps the session stored in the browser in step with the backend.
+ */
+
 import api from "@/lib/axiosInstance";
 
+/** Groups every authentication request and session storage operation. */
 class AuthService {
   /**
-   * ============================================
-   * LOGIN
-   * ============================================
-   * 
-   * Login user with email and password
-   * Stores tokens in localStorage for subsequent requests
-   * 
-   * @param {Object} credentials - Login credentials
-   * @param {string} credentials.email - User email
-   * @param {string} credentials.password - User password
-   * @param {string} credentials.role - Optional role (default: 'admin')
-   * @returns {Promise<Object>} User data with tokens
+   * Signs the user in and saves the returned tokens, user and role.
+   * Throws when the request fails or the response has no tokens.
    */
   async login(credentials) {
     try {
@@ -29,11 +26,10 @@ class AuthService {
         throw new Error("Invalid response from server: missing tokens");
       }
 
-      // ✅ Get user info if available, or use provided role
       const user = response.data.user || null;
+      // The role chosen on the login form takes priority over the role of the account.
       const role = credentials.role || user?.role || "student";
 
-      // ✅ Store auth data in localStorage
       const authData = {
         access,
         refresh,
@@ -51,7 +47,6 @@ class AuthService {
         localStorage.setItem("user_id", String(user.id));
       }
 
-
       return {
         ...response.data,
         role: role,
@@ -62,16 +57,7 @@ class AuthService {
     }
   }
 
-  /**
-   * ============================================
-   * REFRESH TOKEN
-   * ============================================
-   * 
-   * Refresh access token using refresh token
-   * 
-   * @param {string} refreshToken - Refresh token
-   * @returns {Promise<Object>} New access token
-   */
+  // Exchanges a refresh token for a new access token and saves it.
   async refreshToken(refreshToken) {
     try {
       const response = await api.post("/token/refresh/", {
@@ -81,7 +67,6 @@ class AuthService {
       const { access } = response.data;
 
       if (access) {
-        // ✅ Update stored tokens
         const authData = this.getAuthData();
         authData.access = access;
         localStorage.setItem("auth_data", JSON.stringify(authData));
@@ -95,16 +80,7 @@ class AuthService {
     }
   }
 
-  /**
-   * ============================================
-   * REGISTER
-   * ============================================
-   * 
-   * Register a new user
-   * 
-   * @param {Object} userData - User registration data
-   * @returns {Promise<Object>} Created user data
-   */
+  // Creates a new user account.
   async register(userData) {
     try {
       const response = await api.post("/register/", userData);
@@ -116,28 +92,20 @@ class AuthService {
   }
 
   /**
-   * ============================================
-   * GET PROFILE
-   * ============================================
-   * 
-   * Get current user profile based on role
-   * 
-   * @param {string} role - User role (student, teacher, admin, parent, staff)
-   * @returns {Promise<Object>} User profile data
+   * Loads the profile of the signed in user for the given role.
+   * If the role specific endpoint does not exist, the general profile endpoint is
+   * tried, and a minimal placeholder profile is returned as a last resort.
    */
   async getProfile(role) {
     try {
-      // Try role-specific endpoint first
       const response = await api.get(`/users/${role}/me/`);
       return response.data;
     } catch (error) {
       if (error.response?.status === 404) {
         try {
-          // Fallback to generic endpoint
           const response = await api.get("/users/me/");
           return response.data;
         } catch {
-          // Return basic info if all fails
           console.warn("⚠️ Could not fetch profile, using fallback");
           return {
             id: 0,
@@ -150,15 +118,7 @@ class AuthService {
     }
   }
 
-  /**
-   * ============================================
-   * GET AUTH DATA
-   * ============================================
-   * 
-   * Get auth data from localStorage
-   * 
-   * @returns {Object} Auth data
-   */
+  // Returns the stored session, or an empty object if it cannot be read.
   getAuthData() {
     try {
       const data = localStorage.getItem("auth_data");
@@ -168,68 +128,30 @@ class AuthService {
     }
   }
 
-  /**
-   * ============================================
-   * GET TOKEN
-   * ============================================
-   * 
-   * Get access token from localStorage
-   * 
-   * @returns {string|null} Access token
-   */
+  // Returns the current access token.
   getToken() {
     const authData = this.getAuthData();
     return authData.access || localStorage.getItem("access_token") || null;
   }
 
-  /**
-   * ============================================
-   * GET REFRESH TOKEN
-   * ============================================
-   * 
-   * Get refresh token from localStorage
-   * 
-   * @returns {string|null} Refresh token
-   */
+  // Returns the current refresh token.
   getRefreshToken() {
     const authData = this.getAuthData();
     return authData.refresh || localStorage.getItem("refresh_token") || null;
   }
 
-  /**
-   * ============================================
-   * GET USER ROLE
-   * ============================================
-   * 
-   * Get user role from localStorage
-   * 
-   * @returns {string|null} User role
-   */
+  // Returns the role saved for the current session.
   getUserRole() {
     const authData = this.getAuthData();
     return authData.role || localStorage.getItem("user_role") || null;
   }
 
-  /**
-   * ============================================
-   * IS AUTHENTICATED
-   * ============================================
-   * 
-   * Check if user is authenticated
-   * 
-   * @returns {boolean} True if authenticated
-   */
+  // Reports whether an access token is present. The token is not verified here.
   isAuthenticated() {
     return !!this.getToken();
   }
 
-  /**
-   * ============================================
-   * LOGOUT
-   * ============================================
-   * 
-   * Logout user and clear all auth data
-   */
+  // Clears the stored session and redirects to the login page.
   logout() {
     localStorage.removeItem("auth_data");
     localStorage.removeItem("access_token");
@@ -241,21 +163,12 @@ class AuthService {
     sessionStorage.removeItem("auth_data");
     
     
-    // ✅ Redirect to login if not already there
     if (!window.location.pathname.includes("/login")) {
       window.location.href = "/login";
     }
   }
 
-  /**
-   * ============================================
-   * UPDATE AUTH DATA
-   * ============================================
-   * 
-   * Update auth data in localStorage
-   * 
-   * @param {Object} data - Updated auth data
-   */
+  // Merges new values into the session and keeps the standalone keys in step.
   updateAuthData(data) {
     const current = this.getAuthData();
     const updated = { ...current, ...data };
@@ -273,10 +186,13 @@ class AuthService {
   }
 }
 
+/** A single shared instance is used across the application. */
 export default new AuthService();
 
+/** Changes the password of the signed in user. */
 export const createChangePassword = (...args) =>
   api.post("/auth/change-password/", ...args);
 
+/** Ends the user's sessions on all devices. */
 export const createLogoutAll = (...args) =>
   api.post("/auth/logout-all/", ...args);

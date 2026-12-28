@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Classes.jsx
+/**
+ * Classes view.
+ *
+ * Data comes from: @/api/academics.api
+ */
+
 import { useListQuery } from "@/hooks/useListQuery";
 import { useDebounce } from "@/hooks/useDebounce";
 import SchemaForm from "@/components/shared/forms/SchemaForm";
@@ -27,14 +32,17 @@ import Pagination from "@/components/admin/common/TablePagination";
 import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as academicsEndpoints from "@/api/academics.api";
 
-// --- Helper Functions --------------------------------------------------
+// --- Helper Functions
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "C";
   return name.charAt(0).toUpperCase();
 };
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const FIELDS = [
   { name: "name", label: "Class Name", placeholder: "e.g., Grade 10", required: true },
   { name: "academic_year", label: "Academic Year", placeholder: "e.g., 2026-2027", required: true },
@@ -43,6 +51,9 @@ const FIELDS = [
   { name: "status", serverName: "is_active", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }] },
 ];
 
+/**
+ * Renders the classes component.
+ */
 const Classes = () => {
   const { items: classes, setItems: setClasses, loading, errored, refetch: fetchClasses } = useListQuery(
     "admin-classes",
@@ -69,13 +80,13 @@ const Classes = () => {
 
 
 
-  // --- Toast ------------------------------------------------------------
+  // --- Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // --- Modal Handlers ---------------------------------------------------
+  // --- Modal Handlers
   const openAdd = useCallback(() => {
     setEditingClass(null);
     setFormData({
@@ -115,7 +126,7 @@ const Classes = () => {
     setSelectedClass(null);
   }, []);
 
-  // --- Form Submit ------------------------------------------------------
+  // --- Form Submit
   const handleSubmit = useCallback(async (values) => {
         
     setSaving(true);
@@ -148,7 +159,7 @@ const Classes = () => {
     }
   }, [editingClass, showToast]);
 
-  // --- Delete Handler ---------------------------------------------------
+  // --- Delete Handler
   const handleDelete = useCallback(async () => {
     if (!deletingClass) return;
     setSaving(true);
@@ -165,7 +176,7 @@ const Classes = () => {
     }
   }, [deletingClass, showToast]);
 
-  // --- Filter Logic -----------------------------------------------------
+  // --- Filter Logic
   const filtered = useMemo(() => {
     if (!debouncedSearchTerm) return classes;
     const search = debouncedSearchTerm.toLowerCase();
@@ -176,12 +187,12 @@ const Classes = () => {
     });
   }, [classes, debouncedSearchTerm]);
 
-  // --- Pagination -------------------------------------------------------
+  // --- Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(startIndex, startIndex + pageSize);
 
-  // --- Stats ------------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => ({
     total: classes.length,
     active: classes.filter(c => c.is_active).length,
@@ -189,10 +200,10 @@ const Classes = () => {
     totalSections: classes.reduce((sum, c) => sum + (c.sections_count || 0), 0),
   }), [classes]);
 
-  // --- Loading State ----------------------------------------------------
+  // --- Loading State
   if (loading) return <LoadingState label="Loading classes..." />;
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -224,7 +235,7 @@ const Classes = () => {
         />
 
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Classes</p>
@@ -248,9 +259,9 @@ const Classes = () => {
           </Card>
         </div>
 
-        {/* Main Card */}
+        {/* Main Card*/}
         <Card className="p-0 overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
-          {/* Search Bar */}
+          {/* Search Bar*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex-1 relative">
@@ -269,7 +280,7 @@ const Classes = () => {
             </div>
           </div>
 
-          {/* Table / Mobile Cards */}
+          {/* Table / Mobile Cards*/}
           <div className="overflow-x-auto">
             {pageItems.length === 0 ? (
               errored ? (
@@ -285,7 +296,7 @@ const Classes = () => {
               )
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((cls) => (
@@ -343,7 +354,7 @@ const Classes = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block">
                   <table className="w-full">
                     <thead>
@@ -422,7 +433,7 @@ const Classes = () => {
             )}
           </div>
 
-          {/* Pagination */}
+          {/* Pagination*/}
           {filtered.length > 0 && (
             <Pagination
               currentPage={currentPage}
@@ -436,7 +447,7 @@ const Classes = () => {
         </Card>
       </div>
 
-      {/* Add/Edit Class Modal */}
+      {/* Add/Edit Class Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} aria-hidden="true" />
@@ -466,7 +477,7 @@ const Classes = () => {
         </div>
       )}
 
-      {/* Class Detail Modal */}
+      {/* Class Detail Modal*/}
       {detailModalOpen && selectedClass && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailModal} aria-hidden="true" />
@@ -536,7 +547,7 @@ const Classes = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingClass && (
         <ConfirmDialog
           open={true}
@@ -549,7 +560,7 @@ const Classes = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

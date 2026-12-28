@@ -1,4 +1,9 @@
-// src/modules/admin/pages/AdminSettings.jsx
+/**
+ * Settings view.
+ *
+ * Data comes from: @/api/communication.api, @/api/finance.api, @/api/users.api
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { getFieldErrors } from "@/hooks/useZodValidation";
 import { passwordChangeSchema } from "@/schemas/user.schema";
@@ -21,20 +26,20 @@ import {
   Eye,
 } from 'lucide-react';
 
-// ─── Reusable Components ──────────────────────────────────────────────
+// ─── Reusable Components
 import PageHeader from "@/components/layouts/PageHeader";
 import Badge from '@/components/ui/Badge';
 import ConfirmDialog from "@/components/layouts/ConfirmDialog";
 import Card from "@/components/ui/Card";
 import { FadeIn, StaggerGroup, StaggerItem } from "@/components/admin/animations/index.jsx";
 
-// ─── API ──────────────────────────────────────────────────────────────
+// ─── API
 import api from "@/lib/axiosInstance";
 import * as communicationEndpoints from "@/api/communication.api";
 import * as financeEndpoints from "@/api/finance.api";
 import * as usersEndpoints from "@/api/users.api";
 
-// ─── API Endpoints ──────────────────────────────────────────────────
+// ─── API Endpoints
 const NOTIFICATIONS_API = "/communication/notifications/";
 const STUDENTS_API = "/users/students/";
 const TEACHERS_API = "/users/teachers/";
@@ -43,7 +48,7 @@ const PAYMENTS_API = "/finance/payments/";
 const FEES_API = "/finance/fees/";
 const COMPLAINTS_API = "/complaints/";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const formatCurrency = (amount) => {
   const numAmount = Number(amount);
   if (isNaN(numAmount) || numAmount === 0) {
@@ -60,6 +65,9 @@ const formatCurrency = (amount) => {
   }).format(numAmount);
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -73,7 +81,7 @@ const formatDate = (dateString) => {
   }
 };
 
-// ─── Change Password Modal ─────────────────────────────────────────────
+// ─── Change Password Modal
 const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -84,6 +92,9 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
 
   if (!isOpen) return null;
 
+  /**
+   * Event handler for submit.
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
@@ -217,11 +228,11 @@ const ChangePasswordModal = ({ isOpen, onClose, onSubmit, loading }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 export default function AdminSettings() {
   const navigate = useNavigate();
   
-  // ─── Get user ID ──────────────────────────────────────────────────
+  // ─── Get user ID
   const userId = useMemo(() => {
     try {
       const authData = localStorage.getItem('auth_data');
@@ -235,13 +246,13 @@ export default function AdminSettings() {
     return null;
   }, []);
 
-  // ─── State ──────────────────────────────────────────────────────────
+  // ─── State
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
 
-  // ─── Data State ──────────────────────────────────────────────────────
+  // ─── Data State
   const [userData, setUserData] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [students, setStudents] = useState([]);
@@ -251,7 +262,7 @@ export default function AdminSettings() {
   const [fees, setFees] = useState([]);
   const [complaints, setComplaints] = useState([]);
 
-  // ─── UI State ──────────────────────────────────────────────────────
+  // ─── UI State
   const [profileForm, setProfileForm] = useState({
     full_name: '',
     email: '',
@@ -269,13 +280,13 @@ export default function AdminSettings() {
     onConfirm: null,
   });
 
-  // ─── Toast Helper ──────────────────────────────────────────────────
+  // ─── Toast Helper
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Safe Fetch Helper ──────────────────────────────────────────────
+  // ─── Safe Fetch Helper
   const safeFetch = useCallback(async (url, fallbackData = []) => {
     try {
       const response = await api.get(url);
@@ -286,7 +297,7 @@ export default function AdminSettings() {
     }
   }, []);
 
-  // ─── Fetch All Data ──────────────────────────────────────────────────
+  // ─── Fetch All Data
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -356,7 +367,7 @@ export default function AdminSettings() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const totalStudents = students.length;
     const totalTeachers = teachers.length;
@@ -375,7 +386,7 @@ export default function AdminSettings() {
     };
   }, [students, teachers, parents, payments, fees, complaints]);
 
-  // ─── Fee Stats ──────────────────────────────────────────────────────
+  // ─── Fee Stats
   const feeStats = useMemo(() => {
     const totalBase = fees.reduce((sum, f) => sum + Number(f.amount || 0), 0);
     const totalRevenue = payments.reduce((sum, p) => sum + Number(p.amount_paid || 0), 0);
@@ -390,12 +401,12 @@ export default function AdminSettings() {
     };
   }, [fees, payments]);
 
-  // ─── Unread Count ──────────────────────────────────────────────────
+  // ─── Unread Count
   const unreadCount = useMemo(() => {
     return notifications.filter(n => !n.is_read).length;
   }, [notifications]);
 
-  // ─── Handlers ────────────────────────────────────────────────────
+  // ─── Handlers
 
   // Update profile
   const handleProfileUpdate = useCallback(async () => {
@@ -470,7 +481,7 @@ export default function AdminSettings() {
     }
   }, [fetchAllData, showToast]);
 
-  // ─── Dialog Handlers ──────────────────────────────────────────────
+  // ─── Dialog Handlers
   const showConfirmDialog = useCallback((title, message, confirmText, variant, onConfirm) => {
     setDialogState({
       isOpen: true,
@@ -565,7 +576,7 @@ export default function AdminSettings() {
     showToast('Settings refreshed', 'success');
   }, [fetchAllData, showToast]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -584,10 +595,10 @@ export default function AdminSettings() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="p-3 sm:p-4 md:p-6 space-y-6 bg-gray-50 min-h-screen">
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed top-4 right-4 left-4 sm:left-auto z-50 max-w-sm w-full bg-white rounded-xl shadow-lg border p-3 sm:p-4 flex items-start gap-3 animate-in slide-in-from-top-4 duration-300 ${toast.type === "success" ? "border-emerald-200" : "border-red-200"}`}>
           {toast.type === "success" ? (
@@ -602,7 +613,7 @@ export default function AdminSettings() {
         </div>
       )}
 
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn>
         <PageHeader
           title="Admin Settings"
@@ -635,7 +646,7 @@ export default function AdminSettings() {
         </div>
       )}
 
-      {/* ─── Row 1: Stats Overview ────────────────────────────────────── */}
+      {/* ─── Row 1: Stats Overview*/}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
           <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Students</p>
@@ -659,9 +670,9 @@ export default function AdminSettings() {
         </Card>
       </div>
 
-      {/* ─── Row 2: Profile + Notifications ────────────────────────── */}
+      {/* ─── Row 2: Profile + Notifications*/}
       <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
-        {/* Profile Card */}
+        {/* Profile Card*/}
         <StaggerItem>
           <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
             <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
@@ -726,7 +737,7 @@ export default function AdminSettings() {
           </div>
         </StaggerItem>
 
-        {/* Notifications Card */}
+        {/* Notifications Card*/}
         <StaggerItem>
           <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
             <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2 flex-wrap">
@@ -792,9 +803,9 @@ export default function AdminSettings() {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* ─── Row 3: Monthly Fee Cycle + Danger Zone ────────────────── */}
+      {/* ─── Row 3: Monthly Fee Cycle + Danger Zone*/}
       <StaggerGroup className="grid grid-cols-1 lg:grid-cols-10 gap-4 md:gap-5">
-        {/* Fee Cycle Card */}
+        {/* Fee Cycle Card*/}
         <StaggerItem className="lg:col-span-3">
           <div className="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 rounded-xl p-4 sm:p-6 shadow-lg text-white relative overflow-hidden hover:shadow-xl transition-shadow">
             <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10 blur-2xl" />
@@ -863,7 +874,7 @@ export default function AdminSettings() {
           </div>
         </StaggerItem>
 
-        {/* Danger Zone */}
+        {/* Danger Zone*/}
         <StaggerItem className="lg:col-span-7">
           <div className="bg-white rounded-xl border-2 border-red-200 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-3 mb-4">
@@ -877,7 +888,7 @@ export default function AdminSettings() {
             </div>
 
             <div className="divide-y divide-gray-200">
-              {/* Export Data */}
+              {/* Export Data*/}
               <div className="py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                 <div>
                   <p className="font-medium text-gray-800 text-sm sm:text-base">Export Data</p>
@@ -892,7 +903,7 @@ export default function AdminSettings() {
                 </button>
               </div>
 
-              {/* Clear Cache */}
+              {/* Clear Cache*/}
               <div className="py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                 <div>
                   <p className="font-medium text-gray-800 text-sm sm:text-base">Clear Cache</p>
@@ -907,7 +918,7 @@ export default function AdminSettings() {
                 </button>
               </div>
 
-              {/* Deactivate Account */}
+              {/* Deactivate Account*/}
               <div className="py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                 <div>
                   <p className="font-medium text-red-600 text-sm sm:text-base">Deactivate Account</p>
@@ -926,7 +937,7 @@ export default function AdminSettings() {
         </StaggerItem>
       </StaggerGroup>
 
-      {/* ─── Change Password Modal ─── */}
+      {/* ─── Change Password Modal ───*/}
       <ChangePasswordModal
         isOpen={isPasswordModalOpen}
         onClose={() => setIsPasswordModalOpen(false)}
@@ -934,7 +945,7 @@ export default function AdminSettings() {
         loading={isChangingPassword}
       />
 
-      {/* ─── Confirm Dialog ─── */}
+      {/* ─── Confirm Dialog ───*/}
       <ConfirmDialog
         isOpen={dialogState.isOpen}
         title={dialogState.title}

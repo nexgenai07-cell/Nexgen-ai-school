@@ -1,8 +1,12 @@
+/**
+ * Participant drawer view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { X, Users, UserMinus } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-// --- Participant Drawer -------------------------------------------------
+// --- Participant Drawer
 const ParticipantDrawer = ({ isOpen, onClose, event, participants, onRemove }) => {
   if (!isOpen || !event) return null;
 

@@ -1,4 +1,8 @@
-// --- Helper Functions --------------------------------------------------
+/**
+ * Definitions and helpers for utils.
+ */
+
+// --- Helper Functions
 export const formatCurrency = (amount) => {
   const numAmount = Number(amount);
   if (isNaN(numAmount) || numAmount === 0) {
@@ -15,6 +19,9 @@ export const formatCurrency = (amount) => {
   }).format(numAmount);
 };
 
+/**
+ * Helper that handles format date.
+ */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -28,6 +35,9 @@ export const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Loads status color.
+ */
 export const getStatusColor = (status, stock) => {
   if (status === "available" && stock > 0) {
     return "bg-emerald-50 text-emerald-700 border-emerald-200";
@@ -39,6 +49,9 @@ export const getStatusColor = (status, stock) => {
   return "bg-gray-50 text-gray-700 border-gray-200";
 };
 
+/**
+ * Loads status label.
+ */
 export const getStatusLabel = (status, stock) => {
   if (status === "unavailable" || stock === 0) return "Out of Stock";
   if (stock <= 5) return "Low Stock";

@@ -1,10 +1,17 @@
+/**
+ * Prediction detail modal view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { motion } from "framer-motion";
 import { X, Brain } from "lucide-react";
 import { formatDate, getRiskLevel, getPerformancePercentage, getPredictionDisplay, getRiskBadge, getPerformanceColor, getPredictionTypeBadge } from "./utils";
 
-// ─── Prediction Detail Modal ──────────────────────────────────────────
+// ─── Prediction Detail Modal
 
+/**
+ * Renders the prediction detail modal component.
+ */
 const PredictionDetailModal = ({ isOpen, prediction, onClose }) => {
   if (!isOpen || !prediction) return null;
 
@@ -40,7 +47,7 @@ const PredictionDetailModal = ({ isOpen, prediction, onClose }) => {
         </div>
 
         <div className="p-4 sm:p-6 space-y-4">
-          {/* Prediction Summary */}
+          {/* Prediction Summary*/}
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-gray-50 rounded-xl p-3 text-center">
               <p className="text-xs text-gray-500">Type</p>

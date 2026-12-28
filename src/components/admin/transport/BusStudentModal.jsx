@@ -1,9 +1,16 @@
+/**
+ * Bus student modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { busStudentSchema } from "@/schemas/operations.schema";
 import { Users, X, RefreshCw, CheckCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+/**
+ * Renders the bus student modal component.
+ */
 const BusStudentModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading, buses, busStops, students }) => {
   const { errors, validate } = useZodValidation(busStudentSchema, formData, isOpen);
 

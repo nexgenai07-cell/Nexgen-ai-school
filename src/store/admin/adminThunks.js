@@ -1,8 +1,11 @@
-// src/modules/admin/store/adminThunks.js
+/**
+ * Asynchronous Redux actions for the admin feature.
+ */
+
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import adminService from "@/api/roles/admin.api";
 
-// ============= Behavior Logs =============
+//  Behavior Logs
 export const fetchBehaviorLogs = createAsyncThunk(
   "admin/fetchBehaviorLogs",
   async (params) => {
@@ -11,6 +14,10 @@ export const fetchBehaviorLogs = createAsyncThunk(
   }
 );
 
+/**
+ * Loads behavior stats.
+ * Uses adminService.getBehaviorStats.
+ */
 export const fetchBehaviorStats = createAsyncThunk(
   "admin/fetchBehaviorStats",
   async () => {
@@ -19,6 +26,10 @@ export const fetchBehaviorStats = createAsyncThunk(
   }
 );
 
+/**
+ * Updates behavior log status.
+ * Uses adminService.updateBehaviorLogStatus.
+ */
 export const updateBehaviorLogStatus = createAsyncThunk(
   "admin/updateBehaviorLogStatus",
   async ({ logId, status }) => {
@@ -27,6 +38,10 @@ export const updateBehaviorLogStatus = createAsyncThunk(
   }
 );
 
+/**
+ * Creates behavior log.
+ * Uses adminService.createBehaviorLog.
+ */
 export const createBehaviorLog = createAsyncThunk(
   "admin/createBehaviorLog",
   async (data) => {
@@ -35,6 +50,10 @@ export const createBehaviorLog = createAsyncThunk(
   }
 );
 
+/**
+ * Exports behavior logs.
+ * Uses adminService.exportBehaviorLogs.
+ */
 export const exportBehaviorLogs = createAsyncThunk(
   "admin/exportBehaviorLogs",
   async (params) => {
@@ -43,7 +62,7 @@ export const exportBehaviorLogs = createAsyncThunk(
   }
 );
 
-// ============= Students =============
+//  Students
 export const fetchStudents = createAsyncThunk(
   "admin/fetchStudents",
   async (params) => {
@@ -52,6 +71,10 @@ export const fetchStudents = createAsyncThunk(
   }
 );
 
+/**
+ * Creates student.
+ * Uses adminService.createStudent.
+ */
 export const createStudent = createAsyncThunk(
   "admin/createStudent",
   async (data) => {
@@ -60,6 +83,10 @@ export const createStudent = createAsyncThunk(
   }
 );
 
+/**
+ * Updates student.
+ * Uses adminService.updateStudent.
+ */
 export const updateStudent = createAsyncThunk(
   "admin/updateStudent",
   async ({ id, data }) => {
@@ -68,6 +95,10 @@ export const updateStudent = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes student.
+ * Uses adminService.deleteStudent.
+ */
 export const deleteStudent = createAsyncThunk(
   "admin/deleteStudent",
   async (id) => {
@@ -76,7 +107,7 @@ export const deleteStudent = createAsyncThunk(
   }
 );
 
-// ============= Teachers =============
+//  Teachers
 export const fetchTeachers = createAsyncThunk(
   "admin/fetchTeachers",
   async (params) => {
@@ -85,6 +116,10 @@ export const fetchTeachers = createAsyncThunk(
   }
 );
 
+/**
+ * Creates teacher.
+ * Uses adminService.createTeacher.
+ */
 export const createTeacher = createAsyncThunk(
   "admin/createTeacher",
   async (data) => {
@@ -93,6 +128,10 @@ export const createTeacher = createAsyncThunk(
   }
 );
 
+/**
+ * Updates teacher.
+ * Uses adminService.updateTeacher.
+ */
 export const updateTeacher = createAsyncThunk(
   "admin/updateTeacher",
   async ({ id, data }) => {
@@ -101,6 +140,10 @@ export const updateTeacher = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes teacher.
+ * Uses adminService.deleteTeacher.
+ */
 export const deleteTeacher = createAsyncThunk(
   "admin/deleteTeacher",
   async (id) => {
@@ -109,7 +152,7 @@ export const deleteTeacher = createAsyncThunk(
   }
 );
 
-// ============= Parents =============
+//  Parents
 export const fetchParents = createAsyncThunk(
   "admin/fetchParents",
   async (params) => {
@@ -118,7 +161,7 @@ export const fetchParents = createAsyncThunk(
   }
 );
 
-// ============= Fees =============
+//  Fees
 export const fetchFees = createAsyncThunk(
   "admin/fetchFees",
   async (params) => {
@@ -127,6 +170,10 @@ export const fetchFees = createAsyncThunk(
   }
 );
 
+/**
+ * Loads fee stats.
+ * Uses adminService.getFeeStats.
+ */
 export const fetchFeeStats = createAsyncThunk(
   "admin/fetchFeeStats",
   async () => {
@@ -135,6 +182,10 @@ export const fetchFeeStats = createAsyncThunk(
   }
 );
 
+/**
+ * Creates fee.
+ * Uses adminService.createFee.
+ */
 export const createFee = createAsyncThunk(
   "admin/createFee",
   async (data) => {
@@ -143,6 +194,10 @@ export const createFee = createAsyncThunk(
   }
 );
 
+/**
+ * Updates fee.
+ * Uses adminService.updateFee.
+ */
 export const updateFee = createAsyncThunk(
   "admin/updateFee",
   async ({ id, data }) => {
@@ -151,6 +206,10 @@ export const updateFee = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes fee challan.
+ * Uses adminService.deleteFeeChallan.
+ */
 export const deleteFeeChallan = createAsyncThunk(
   "admin/deleteFeeChallan",
   async (id) => {
@@ -159,6 +218,10 @@ export const deleteFeeChallan = createAsyncThunk(
   }
 );
 
+/**
+ * Records payment.
+ * Uses adminService.recordPayment.
+ */
 export const recordPayment = createAsyncThunk(
   "admin/recordPayment",
   async (data) => {
@@ -167,6 +230,10 @@ export const recordPayment = createAsyncThunk(
   }
 );
 
+/**
+ * Generates challans.
+ * Uses adminService.generateChallans.
+ */
 export const generateChallans = createAsyncThunk(
   "admin/generateChallans",
   async (data) => {
@@ -175,7 +242,7 @@ export const generateChallans = createAsyncThunk(
   }
 );
 
-// ============= Complaints =============
+//  Complaints
 export const fetchComplaints = createAsyncThunk(
   "admin/fetchComplaints",
   async (params) => {
@@ -184,6 +251,10 @@ export const fetchComplaints = createAsyncThunk(
   }
 );
 
+/**
+ * Loads complaint stats.
+ * Uses adminService.getComplaintStats.
+ */
 export const fetchComplaintStats = createAsyncThunk(
   "admin/fetchComplaintStats",
   async () => {
@@ -192,6 +263,10 @@ export const fetchComplaintStats = createAsyncThunk(
   }
 );
 
+/**
+ * Updates complaint status.
+ * Uses adminService.updateComplaintStatus.
+ */
 export const updateComplaintStatus = createAsyncThunk(
   "admin/updateComplaintStatus",
   async ({ id, status }) => {
@@ -200,6 +275,10 @@ export const updateComplaintStatus = createAsyncThunk(
   }
 );
 
+/**
+ * Assigns complaint.
+ * Uses adminService.assignComplaint.
+ */
 export const assignComplaint = createAsyncThunk(
   "admin/assignComplaint",
   async ({ id, assigneeId }) => {
@@ -208,7 +287,7 @@ export const assignComplaint = createAsyncThunk(
   }
 );
 
-// ============= Notifications =============
+//  Notifications
 export const sendNotification = createAsyncThunk(
   "admin/sendNotification",
   async (data) => {
@@ -217,7 +296,7 @@ export const sendNotification = createAsyncThunk(
   }
 );
 
-// ============= Timetable =============
+//  Timetable
 export const fetchTimetable = createAsyncThunk(
   "admin/fetchTimetable",
   async (params) => {
@@ -226,6 +305,10 @@ export const fetchTimetable = createAsyncThunk(
   }
 );
 
+/**
+ * Creates timetable entry.
+ * Uses adminService.createTimetableEntry.
+ */
 export const createTimetableEntry = createAsyncThunk(
   "admin/createTimetableEntry",
   async (data) => {
@@ -234,6 +317,10 @@ export const createTimetableEntry = createAsyncThunk(
   }
 );
 
+/**
+ * Updates timetable entry.
+ * Uses adminService.updateTimetableEntry.
+ */
 export const updateTimetableEntry = createAsyncThunk(
   "admin/updateTimetableEntry",
   async ({ id, data }) => {
@@ -242,6 +329,10 @@ export const updateTimetableEntry = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes timetable entry.
+ * Uses adminService.deleteTimetableEntry.
+ */
 export const deleteTimetableEntry = createAsyncThunk(
   "admin/deleteTimetableEntry",
   async (id) => {
@@ -250,7 +341,7 @@ export const deleteTimetableEntry = createAsyncThunk(
   }
 );
 
-// ============= Class Sections =============
+//  Class Sections
 export const fetchClassSections = createAsyncThunk(
   "admin/fetchClassSections",
   async (params) => {
@@ -259,7 +350,7 @@ export const fetchClassSections = createAsyncThunk(
   }
 );
 
-// ============= Events =============
+//  Events
 export const fetchEvents = createAsyncThunk(
   "admin/fetchEvents",
   async (params) => {
@@ -268,6 +359,10 @@ export const fetchEvents = createAsyncThunk(
   }
 );
 
+/**
+ * Creates event.
+ * Uses adminService.createEvent.
+ */
 export const createEvent = createAsyncThunk(
   "admin/createEvent",
   async (data) => {
@@ -276,6 +371,10 @@ export const createEvent = createAsyncThunk(
   }
 );
 
+/**
+ * Updates event.
+ * Uses adminService.updateEvent.
+ */
 export const updateEvent = createAsyncThunk(
   "admin/updateEvent",
   async ({ id, data }) => {
@@ -284,6 +383,10 @@ export const updateEvent = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes event.
+ * Uses adminService.deleteEvent.
+ */
 export const deleteEvent = createAsyncThunk(
   "admin/deleteEvent",
   async (id) => {
@@ -292,7 +395,7 @@ export const deleteEvent = createAsyncThunk(
   }
 );
 
-// ============= Users =============
+//  Users
 export const fetchUsers = createAsyncThunk(
   "admin/fetchUsers",
   async (params) => {
@@ -301,6 +404,10 @@ export const fetchUsers = createAsyncThunk(
   }
 );
 
+/**
+ * Creates user.
+ * Uses adminService.createUser.
+ */
 export const createUser = createAsyncThunk(
   "admin/createUser",
   async (data) => {
@@ -309,6 +416,10 @@ export const createUser = createAsyncThunk(
   }
 );
 
+/**
+ * Updates user.
+ * Uses adminService.updateUser.
+ */
 export const updateUser = createAsyncThunk(
   "admin/updateUser",
   async ({ id, data }) => {
@@ -317,6 +428,10 @@ export const updateUser = createAsyncThunk(
   }
 );
 
+/**
+ * Deletes user.
+ * Uses adminService.deleteUser.
+ */
 export const deleteUser = createAsyncThunk(
   "admin/deleteUser",
   async (id) => {
@@ -325,6 +440,10 @@ export const deleteUser = createAsyncThunk(
   }
 );
 
+/**
+ * Approves user.
+ * Uses adminService.approveUser.
+ */
 export const approveUser = createAsyncThunk(
   "admin/approveUser",
   async (id) => {
@@ -333,7 +452,7 @@ export const approveUser = createAsyncThunk(
   }
 );
 
-// ============= All Users =============
+//  All Users
 export const fetchAllUsers = createAsyncThunk(
   "admin/fetchAllUsers",
   async (params) => {
@@ -342,7 +461,7 @@ export const fetchAllUsers = createAsyncThunk(
   }
 );
 
-// ============= Settings =============
+//  Settings
 export const fetchSettings = createAsyncThunk(
   "admin/fetchSettings",
   async (params) => {
@@ -351,7 +470,7 @@ export const fetchSettings = createAsyncThunk(
   }
 );
 
-// ============= Change Password =============
+//  Change Password
 export const changePassword = createAsyncThunk(
   "admin/changePassword",
   async (data) => {
@@ -360,7 +479,7 @@ export const changePassword = createAsyncThunk(
   }
 );
 
-// ============= Dashboard =============
+//  Dashboard
 export const fetchDashboardStats = createAsyncThunk(
   "admin/fetchDashboardStats",
   async () => {

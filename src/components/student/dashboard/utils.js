@@ -1,5 +1,12 @@
-// ─── Smart Name Resolution ────────────────────────────────────────────
+/**
+ * Definitions and helpers for utils.
+ */
 
+// ─── Smart Name Resolution
+
+/**
+ * Loads user name.
+ */
 export const getUserName = (profile) => {
   if (!profile) return null;
   if (profile.user_name && profile.user_name !== 'null') return profile.user_name;
@@ -12,6 +19,9 @@ export const getUserName = (profile) => {
   return null;
 };
 
+/**
+ * Loads class name.
+ */
 export const getClassName = (profile) => {
   if (!profile) return null;
   if (profile.class_name && profile.class_name !== 'null') return profile.class_name;
@@ -23,6 +33,9 @@ export const getClassName = (profile) => {
   return null;
 };
 
+/**
+ * Loads parent name.
+ */
 export const getParentName = (profile) => {
   if (!profile) return null;
   if (profile.parent_name && profile.parent_name !== 'null') return profile.parent_name;

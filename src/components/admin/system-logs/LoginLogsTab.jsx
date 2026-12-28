@@ -1,3 +1,7 @@
+/**
+ * Login logs tab view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { useMemo } from "react";
 import { Search, Clock, CheckCircle, XCircle, X, AlertCircle, Shield, User } from "lucide-react";
@@ -6,6 +10,9 @@ import Card from "@/components/ui/Card";
 import Pagination from "@/components/admin/common/TablePagination";
 import { formatDateTime } from "./utils";
 
+/**
+ * Renders the login logs tab component.
+ */
 const LoginLogsTab = ({ 
   logs, loading, error, errorMessage,
   searchTerm, setSearchTerm,
@@ -92,7 +99,7 @@ const LoginLogsTab = ({
             <EmptyState icon={Shield} title="No login logs found" description="Login logs will appear here as users log in" />
           ) : (
             <>
-              {/* Mobile Card View */}
+              {/* Mobile Card View*/}
               <div className="block md:hidden">
                 <div className="divide-y divide-gray-100">
                   {pageItems.map((log) => (
@@ -126,7 +133,7 @@ const LoginLogsTab = ({
                 </div>
               </div>
 
-              {/* Desktop Table View */}
+              {/* Desktop Table View*/}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full">
                   <thead>

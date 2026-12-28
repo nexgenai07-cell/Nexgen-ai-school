@@ -1,8 +1,6 @@
 /**
- * ============================================
  * PAGE HEADER COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Reusable page header for dashboard pages
  * Features:
  * - Page title and subtitle display
@@ -14,10 +12,10 @@
  * - Decorative depth layers
  * - Entrance animation
  * - Custom styling support
- * 
+ *
  * Dependencies:
  * - lucide-react for icons (ChevronRight, Home)
- * 
+ *
  * Usage:
  * <PageHeader
  *   title="Dashboard"
@@ -27,16 +25,15 @@
  *   action={<Button>Add Student</Button>}
  *   bgColor="bg-student-light"
  * />
- * ============================================
- */
+ *
+*/
 
 import { ChevronRight, Home } from "lucide-react";
 
 /**
- * ============================================
  * PAGE HEADER COMPONENT
- * ============================================
- */
+ *
+*/
 function PageHeader({
   title,
   subtitle,
@@ -72,7 +69,7 @@ function PageHeader({
         ${className}
       `}
     >
-      {/* ─── Decorative Depth Layers ─── */}
+      {/* ─── Decorative Depth Layers ───*/}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-10 sm:-right-14 -top-10 sm:-top-14 h-32 sm:h-48 w-32 sm:w-48 rounded-full bg-white/40 blur-3xl"
@@ -83,11 +80,11 @@ function PageHeader({
         
       />
 
-      {/* ============================================
+      {/*
           LEFT SECTION
-          ============================================ */}
+*/}
       <div className="relative min-w-0 flex-1">
-        {/* ─── Breadcrumbs ─── */}
+        {/* ─── Breadcrumbs ───*/}
         {breadcrumbs.length > 0 && (
           <div className="mb-2 sm:mb-3 flex flex-wrap items-center gap-1 text-[10px] sm:text-xs font-medium uppercase tracking-wide text-text-secondary">
             <Home size={10} className="sm:w-3 sm:h-3 shrink-0 opacity-60" />
@@ -105,7 +102,7 @@ function PageHeader({
           </div>
         )}
 
-        {/* ─── Title with Icon ─── */}
+        {/* ─── Title with Icon ───*/}
         <div className="flex items-center gap-2 sm:gap-3">
           {Icon && (
             <div className="flex h-9 w-9 sm:h-10 sm:w-10 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-xl bg-white/70 text-text-primary shadow-sm backdrop-blur-sm">
@@ -117,7 +114,7 @@ function PageHeader({
           </h1>
         </div>
 
-        {/* ─── Subtitle ─── */}
+        {/* ─── Subtitle ───*/}
         {subtitle && (
           <p className="mt-1 sm:mt-2 text-sm sm:text-base text-text-secondary break-words">
             {subtitle}
@@ -125,16 +122,16 @@ function PageHeader({
         )}
       </div>
 
-      {/* ============================================
+      {/*
           RIGHT SECTION
-          ============================================ */}
+*/}
       {(action || actions) && (
         <div className="relative shrink-0 mt-2 sm:mt-0">
           {action || actions}
         </div>
       )}
 
-      {/* ─── Entrance Animation Styles ─── */}
+      {/* ─── Entrance Animation Styles ───*/}
       
     </div>
   );

@@ -1,10 +1,14 @@
-﻿import { useLayoutEffect, useEffect, useState } from "react";
+/**
+ * Index view.
+ */
+
+import { useLayoutEffect, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-// ─── FadeIn ──────────────────────────────────────────────────────────────
+// ─── FadeIn
 export function FadeIn({
   children,
   delay = 0,
@@ -28,7 +32,7 @@ export function FadeIn({
   );
 }
 
-// ─── StaggerGroup ──────────────────────────────────────────────────────
+// ─── StaggerGroup
 const containerVariants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.15, delayChildren: 0.05 } },
@@ -38,6 +42,9 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
 };
 
+/**
+ * Renders the stagger group component.
+ */
 export function StaggerGroup({
   children,
   className = "",
@@ -59,6 +66,9 @@ export function StaggerGroup({
   );
 }
 
+/**
+ * Renders the stagger item component.
+ */
 export function StaggerItem({ children, className = "" }) {
   return (
     <motion.div className={className} variants={itemVariants}>
@@ -67,7 +77,7 @@ export function StaggerItem({ children, className = "" }) {
   );
 }
 
-// ─── useChartReveal ─────────────────────────────────────────────────────
+// ─── useChartReveal
 export function useChartReveal(containerRef, setup, deps = []) {
   useLayoutEffect(() => {
     if (!containerRef.current) return;
@@ -79,7 +89,7 @@ export function useChartReveal(containerRef, setup, deps = []) {
   }, deps);
 }
 
-// ─── useCountUp ─────────────────────────────────────────────────────────
+// ─── useCountUp
 export function useCountUp(value, { duration = 1.2, decimals = 0, start = true } = {}) {
   const [display, setDisplay] = useState(0);
   useEffect(() => {

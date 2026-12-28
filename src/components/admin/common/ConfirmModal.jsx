@@ -1,6 +1,12 @@
-// src/components/admin/ConfirmDialog.jsx
+/**
+ * Confirm modal view.
+ */
+
 import { X, AlertTriangle } from 'lucide-react';
 
+/**
+ * Renders the confirm dialog component.
+ */
 const ConfirmDialog = ({
   isOpen,
   title,
@@ -30,7 +36,7 @@ const ConfirmDialog = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-md bg-white rounded-xl shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95">
-        {/* Header */}
+        {/* Header*/}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div className="flex items-center gap-3">
             {variantIcons[variant] && variantIcons[variant]}
@@ -44,12 +50,12 @@ const ConfirmDialog = ({
           </button>
         </div>
 
-        {/* Body */}
+        {/* Body*/}
         <div className="p-6">
           <p className="text-sm text-gray-600">{message}</p>
         </div>
 
-        {/* Footer */}
+        {/* Footer*/}
         <div className="flex gap-3 px-6 py-4 border-t border-gray-200">
           <button
             onClick={onCancel}

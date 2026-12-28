@@ -1,4 +1,7 @@
-// src/modules/admin/pages/BehaviorLogs.jsx
+/**
+ * Behavior logs view.
+ */
+
 import { LoadingState } from "@/components/shared/ListState";
 import { useState } from "react";
 import { CheckCircle, AlertCircle, X, RefreshCw, Calendar, Shield, FileText, MessageSquare } from "lucide-react";
@@ -14,7 +17,7 @@ import BehaviorFilters from "@/components/admin/behavior-logs/BehaviorFilters";
 import BehaviorTable from "@/components/admin/behavior-logs/BehaviorTable";
 import { getInitials, formatDate, getSeverityBadgeClass } from "@/utils/behaviorHelpers";
 
-// ─── Mobile Drawer Component ──────────────────────────────────────────
+// ─── Mobile Drawer Component
 const MobileDrawer = ({ isOpen, onClose, log, loading }) => {
   if (!isOpen || !log) return null;
 
@@ -39,7 +42,7 @@ const MobileDrawer = ({ isOpen, onClose, log, loading }) => {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Student & Teacher */}
+              {/* Student & Teacher*/}
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-sm font-bold shrink-0">
                   {getInitials(log.student_name)}
@@ -54,7 +57,7 @@ const MobileDrawer = ({ isOpen, onClose, log, loading }) => {
                 </div>
               </div>
 
-              {/* Date & Severity */}
+              {/* Date & Severity*/}
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-gray-50 rounded-xl p-3">
                   <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
@@ -76,7 +79,7 @@ const MobileDrawer = ({ isOpen, onClose, log, loading }) => {
                 </div>
               </div>
 
-              {/* Description */}
+              {/* Description*/}
               <div className="bg-gray-50 rounded-xl p-3">
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1.5">
                   <FileText className="w-3.5 h-3.5" />
@@ -87,7 +90,7 @@ const MobileDrawer = ({ isOpen, onClose, log, loading }) => {
                 </p>
               </div>
 
-              {/* Action Taken */}
+              {/* Action Taken*/}
               <div className="bg-gray-50 rounded-xl p-3">
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1.5">
                   <MessageSquare className="w-3.5 h-3.5" />
@@ -114,7 +117,7 @@ const MobileDrawer = ({ isOpen, onClose, log, loading }) => {
   );
 };
 
-// ─── Desktop Drawer Component ──────────────────────────────────────────
+// ─── Desktop Drawer Component
 const DesktopDrawer = ({ isOpen, onClose, log, loading }) => {
   if (!isOpen || !log) return null;
 
@@ -139,7 +142,7 @@ const DesktopDrawer = ({ isOpen, onClose, log, loading }) => {
             </div>
           ) : (
             <div className="space-y-5">
-              {/* Student & Teacher */}
+              {/* Student & Teacher*/}
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 text-sm font-bold shrink-0">
                   {getInitials(log.student_name)}
@@ -154,7 +157,7 @@ const DesktopDrawer = ({ isOpen, onClose, log, loading }) => {
                 </div>
               </div>
 
-              {/* Date & Severity */}
+              {/* Date & Severity*/}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
@@ -176,7 +179,7 @@ const DesktopDrawer = ({ isOpen, onClose, log, loading }) => {
                 </div>
               </div>
 
-              {/* Description */}
+              {/* Description*/}
               <div>
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1.5">
                   <FileText className="w-3.5 h-3.5" />
@@ -187,7 +190,7 @@ const DesktopDrawer = ({ isOpen, onClose, log, loading }) => {
                 </div>
               </div>
 
-              {/* Action Taken */}
+              {/* Action Taken*/}
               <div>
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1.5">
                   <MessageSquare className="w-3.5 h-3.5" />
@@ -214,10 +217,13 @@ const DesktopDrawer = ({ isOpen, onClose, log, loading }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const BehaviorLogs = () => {
   const [toast, setToast] = useState({ message: "", type: "", visible: false });
   
+  /**
+   * Helper that handles show toast.
+   */
   const showToast = (message, type = "success") => {
     setToast({ message, type, visible: true });
     setTimeout(() => setToast({ message: "", type: "", visible: false }), 4000);
@@ -259,7 +265,7 @@ const BehaviorLogs = () => {
 
   return (
     <div className="p-3 sm:p-4 lg:p-6 flex flex-col gap-4 sm:gap-5 min-h-screen bg-gray-50">
-      {/* Toast */}
+      {/* Toast*/}
       {toast.visible && (
         <div className="fixed top-4 right-4 z-50 max-w-sm w-full bg-white rounded-lg shadow-lg border border-gray-200 p-4 flex items-start gap-3 animate-in slide-in-from-right duration-300 mx-3 sm:mx-0">
           {toast.type === "success" ? (
@@ -277,7 +283,7 @@ const BehaviorLogs = () => {
         </div>
       )}
        
-      {/* Page Header */}
+      {/* Page Header*/}
       <FadeIn y={10} duration={0.5}>
         <PageHeader
           title="Behavior Management"
@@ -286,7 +292,7 @@ const BehaviorLogs = () => {
         />
       </FadeIn>
       
-      {/* Stats + Recent Logs */}
+      {/* Stats + Recent Logs*/}
       <FadeIn y={15} delay={0.1}>
         <BehaviorStats
           logs={filteredByDate} 
@@ -295,7 +301,7 @@ const BehaviorLogs = () => {
         />
       </FadeIn>
 
-      {/* Filters */}
+      {/* Filters*/}
       <BehaviorFilters
         search={search}
         setSearch={setSearch}
@@ -304,7 +310,7 @@ const BehaviorLogs = () => {
         onExport={() => exportCSV(filtered)}
       />
 
-      {/* Table */}
+      {/* Table*/}
       <FadeIn y={15} delay={0.3}>
         <BehaviorTable
           data={paginatedData}
@@ -317,7 +323,7 @@ const BehaviorLogs = () => {
         />
       </FadeIn>
       
-      {/* Desktop Drawer */}
+      {/* Desktop Drawer*/}
       <DesktopDrawer
         isOpen={isDrawerOpen}
         onClose={() => {
@@ -328,7 +334,7 @@ const BehaviorLogs = () => {
         loading={loadingDetail}
       />
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer*/}
       <MobileDrawer
         isOpen={isDrawerOpen}
         onClose={() => {

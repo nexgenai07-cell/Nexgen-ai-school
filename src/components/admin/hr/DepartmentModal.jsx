@@ -1,8 +1,15 @@
+/**
+ * Department modal view.
+ */
+
 import FieldError from "@/components/shared/forms/FieldError";
 import { useZodValidation } from "@/hooks/useZodValidation";
 import { departmentSchema } from "@/schemas/operations.schema";
 import { X, RefreshCw, CheckCircle, Building2 } from "lucide-react";
 
+/**
+ * Renders the department modal component.
+ */
 const DepartmentModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loading }) => {
   const { errors, validate } = useZodValidation(departmentSchema, formData, isOpen);
 

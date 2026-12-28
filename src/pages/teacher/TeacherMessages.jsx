@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherMessages.jsx
 
 /**
- * ============================================
- * TEACHER MESSAGES - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER MESSAGES - COMPLETE
+ *
  * Purpose: View and send messages
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - View messages list
  * - Send new messages
@@ -22,7 +19,7 @@
  * - GSAP animations
  * - Framer Motion transitions
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/communication/messages/ - Get messages
  * - POST /api/communication/messages/ - Send message
@@ -30,16 +27,16 @@
  * - DELETE /api/communication/messages/{id}/ - Delete message
  * - GET /api/users/students/ - Get students (for recipient selection)
  * - GET /api/users/teachers/me - Get teacher profile
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - sender_name instead of sender?.name or sender?.user?.name
  * - receiver_name instead of receiver?.name or receiver?.user?.name
  * - user_name for notifications (if applicable)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { confirmDialog } from "@/utils/confirmDialog";
@@ -53,7 +50,7 @@ import { MessageSquare, Search, Eye, Reply, Trash2, Mail, MailOpen, Filter, Chev
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchMessages,
   sendMessage,
@@ -78,13 +75,13 @@ import MessageDetailModal from "@/components/teacher/messages/MessageDetailModal
 import ComposeMessageModal from "@/components/teacher/messages/ComposeMessageModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherMessages() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const messages = useSelector(selectTeacherMessages);
   const students = useSelector(selectTeacherStudents);
   const profile = useSelector(selectTeacherProfile);
@@ -93,7 +90,7 @@ export default function TeacherMessages() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
@@ -110,7 +107,7 @@ export default function TeacherMessages() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Create student map for fallback ──────────────────────────────────
+  // ─── Create student map for fallback
   const studentMap = useMemo(() => {
     const map = {};
     students.forEach(s => {
@@ -119,10 +116,10 @@ export default function TeacherMessages() {
     return map;
   }, [students]);
 
-  // ─── Smart Name Resolution using API fields ────────────────────────────
+  // ─── Smart Name Resolution using API fields
   
   const getSenderName = useCallback((message) => {
-    // ✅ 1. PRIORITY: Use sender_name from API (this is the new field!)
+    //  1. PRIORITY: Use sender_name from API (this is the new field!)
     if (message.sender_name && message.sender_name !== 'Unknown' && message.sender_name !== 'null') {
       return message.sender_name;
     }
@@ -142,7 +139,7 @@ export default function TeacherMessages() {
   }, [studentMap, profile]);
 
   const getReceiverName = useCallback((message) => {
-    // ✅ 1. PRIORITY: Use receiver_name from API (this is the new field!)
+    //  1. PRIORITY: Use receiver_name from API (this is the new field!)
     if (message.receiver_name && message.receiver_name !== 'Unknown' && message.receiver_name !== 'null') {
       return message.receiver_name;
     }
@@ -161,14 +158,14 @@ export default function TeacherMessages() {
     return `User ${message.receiver}`;
   }, [studentMap, profile]);
 
-  // ─── Debug: Log message data when loaded ──────────────────────────────
+  // ─── Debug: Log message data when loaded
   
   useEffect(() => {
     if (messages.length > 0) {
     }
   }, [messages]);
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -190,7 +187,7 @@ export default function TeacherMessages() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -206,7 +203,7 @@ export default function TeacherMessages() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredMessages = useMemo(() => {
     let filtered = Array.isArray(messages) ? [...messages] : [];
@@ -216,7 +213,7 @@ export default function TeacherMessages() {
       filtered = filtered.filter(m =>
         (m.subject || "").toLowerCase().includes(search) ||
         (m.message || m.content || m.text || "").toLowerCase().includes(search) ||
-        // ✅ Search using sender_name and receiver_name
+        //  Search using sender_name and receiver_name
         (m.sender_name || "").toLowerCase().includes(search) ||
         (m.receiver_name || "").toLowerCase().includes(search)
       );
@@ -231,13 +228,13 @@ export default function TeacherMessages() {
     return filtered;
   }, [messages, debouncedSearchTerm, filterStatus]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredMessages.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredMessages.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const messagesArray = Array.isArray(messages) ? messages : [];
@@ -255,26 +252,39 @@ export default function TeacherMessages() {
 
   const hasActiveFilters = searchTerm || filterStatus !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for view message.
+   */
   const handleViewMessage = (message) => {
     setSelectedMessage(message);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for compose.
+   */
   const handleCompose = () => {
     setReplyTo(null);
     setIsComposeOpen(true);
   };
 
+  /**
+   * Event handler for reply.
+   */
   const handleReply = (message) => {
     setReplyTo(message);
     setIsComposeOpen(true);
   };
 
+  /**
+   * Event handler for send message.
+   * Dispatches: sendMessage.
+   */
   const handleSendMessage = async (data) => {
     try {
-      // ✅ Do NOT include sender_name or receiver_name in POST data
+      //  Do NOT include sender_name or receiver_name in POST data
       // These are read-only fields from the API
       const postData = {
         receiver: data.receiver,
@@ -291,10 +301,14 @@ export default function TeacherMessages() {
     }
   };
 
+  /**
+   * Event handler for mark read.
+   * Dispatches: updateMessage.
+   */
   const handleMarkRead = async (id) => {
     setActionLoading(true);
     try {
-      // ✅ Do NOT include sender_name or receiver_name in PATCH data
+      //  Do NOT include sender_name or receiver_name in PATCH data
       await dispatch(updateMessage({ id, data: { is_read: true } })).unwrap();
       toast.success("Message marked as read");
       await fetchAllData();
@@ -305,6 +319,10 @@ export default function TeacherMessages() {
     }
   };
 
+  /**
+   * Event handler for delete message.
+   * Dispatches: deleteMessage.
+   */
   const handleDeleteMessage = async (id) => {
     setActionLoading(true);
     try {
@@ -318,6 +336,9 @@ export default function TeacherMessages() {
     }
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -326,6 +347,9 @@ export default function TeacherMessages() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -333,7 +357,7 @@ export default function TeacherMessages() {
     setShowFilters(false);
   };
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && messages.length === 0) {
     return (
@@ -346,12 +370,12 @@ export default function TeacherMessages() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Messages"
         subtitle="View and send messages"
@@ -379,7 +403,7 @@ export default function TeacherMessages() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -402,7 +426,7 @@ export default function TeacherMessages() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
           title="Total Messages"
@@ -427,11 +451,11 @@ export default function TeacherMessages() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -451,7 +475,7 @@ export default function TeacherMessages() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -473,7 +497,7 @@ export default function TeacherMessages() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -493,7 +517,7 @@ export default function TeacherMessages() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -555,7 +579,7 @@ export default function TeacherMessages() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredMessages.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -590,7 +614,7 @@ export default function TeacherMessages() {
         </motion.div>
       )}
 
-      {/* ─── Messages List ────────────────────────────────────────────── */}
+      {/* ─── Messages List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -626,7 +650,7 @@ export default function TeacherMessages() {
           )}
         </div>
       ) : viewMode === "card" ? (
-        // ─── Card View ──────────────────────────────────────────────
+        // ─── Card View
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -635,7 +659,7 @@ export default function TeacherMessages() {
         >
           {pageItems.map((message) => {
             const isRead = message.is_read === true || message.is_read === 'true';
-            // ✅ Get names using the smart resolvers that prioritize sender_name/receiver_name
+            //  Get names using the smart resolvers that prioritize sender_name/receiver_name
             const senderName = getSenderName(message);
             getReceiverName(message);
             const colorClass = getRandomColor(message.sender || 0);
@@ -719,7 +743,7 @@ export default function TeacherMessages() {
           })}
         </motion.div>
       ) : (
-        // ─── Table View ──────────────────────────────────────────────
+        // ─── Table View
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px]">
@@ -735,7 +759,7 @@ export default function TeacherMessages() {
               <tbody className="divide-y divide-gray-100">
                 {pageItems.map((message) => {
                   const isRead = message.is_read === true || message.is_read === 'true';
-                  // ✅ Get names using the smart resolvers
+                  //  Get names using the smart resolvers
                   const senderName = getSenderName(message);
                   const receiverName = getReceiverName(message);
                   
@@ -813,7 +837,7 @@ export default function TeacherMessages() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -864,7 +888,7 @@ export default function TeacherMessages() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Messages Module</p>
         <p className="mt-1">
@@ -874,7 +898,7 @@ export default function TeacherMessages() {
         </p>
       </div>
 
-      {/* ─── Message Detail Modal ────────────────────────────────────── */}
+      {/* ─── Message Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedMessage && (
           <MessageDetailModal
@@ -894,7 +918,7 @@ export default function TeacherMessages() {
         )}
       </AnimatePresence>
 
-      {/* ─── Compose Message Modal ────────────────────────────────────── */}
+      {/* ─── Compose Message Modal*/}
       <AnimatePresence>
         {isComposeOpen && (
           <ComposeMessageModal

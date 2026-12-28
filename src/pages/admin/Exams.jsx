@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Exams.jsx
+/**
+ * Exams view.
+ *
+ * Data comes from: @/api/academics.api, @/api/exams.api, @/api/users.api
+ */
+
 import { useState, useEffect, useCallback } from "react";
 import { Plus, X, RefreshCw, AlertCircle, CheckCircle, BookOpen, Award, FileQuestion, PenTool, Sparkles } from "lucide-react";
 import PageHeader from "@/components/layouts/PageHeader";
@@ -18,19 +23,19 @@ import StudentAnswersTab from "@/components/admin/exams/StudentAnswersTab";
 import AiAutoCheckingTab from "@/components/admin/exams/AiAutoCheckingTab";
 
 
-// ============= MAIN COMPONENT =============
+//  MAIN COMPONENT
 const Exams = () => {
-  // ---- Tab State ----
+  //  Tab State
   const [activeTab, setActiveTab] = useState("exams");
   
-  // ---- Shared State ----
+  //  Shared State
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [deletingItem, setDeletingItem] = useState(null);
   const [saving] = useState(false);
   const [toast, setToast] = useState(null);
   
-  // ---- Exams State ----
+  //  Exams State
   const [exams, setExams] = useState([]);
   const [, setClasses] = useState([]);
   const [, setSubjects] = useState([]);
@@ -44,7 +49,7 @@ const Exams = () => {
   const [filterType, setFilterType] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
   
-  // ---- Grade Scale State ----
+  //  Grade Scale State
   const [grades, setGrades] = useState([]);
   const [loadingGrades, setLoadingGrades] = useState(true);
   const [gradesError, setGradesError] = useState(false);
@@ -52,7 +57,7 @@ const Exams = () => {
   const [gradeSearchTerm, setGradeSearchTerm] = useState("");
   const [gradeCurrentPage, setGradeCurrentPage] = useState(1);
   
-  // ---- Questions State ----
+  //  Questions State
   const [questions, setQuestions] = useState([]);
   const [loadingQuestions, setLoadingQuestions] = useState(true);
   const [questionsError, setQuestionsError] = useState(false);
@@ -60,7 +65,7 @@ const Exams = () => {
   const [questionSearchTerm, setQuestionSearchTerm] = useState("");
   const [questionCurrentPage, setQuestionCurrentPage] = useState(1);
   
-  // ---- Student Answers State ----
+  //  Student Answers State
   const [studentAnswers, setStudentAnswers] = useState([]);
   const [loadingAnswers, setLoadingAnswers] = useState(true);
   const [answersError, setAnswersError] = useState(false);
@@ -68,7 +73,7 @@ const Exams = () => {
   const [answerSearchTerm, setAnswerSearchTerm] = useState("");
   const [answerCurrentPage, setAnswerCurrentPage] = useState(1);
   
-  // ---- AI Auto Checking State ----
+  //  AI Auto Checking State
   const [aiChecks, setAiChecks] = useState([]);
   const [loadingAiChecks, setLoadingAiChecks] = useState(true);
   const [aiChecksError, setAiChecksError] = useState(false);
@@ -78,11 +83,14 @@ const Exams = () => {
   
   const pageSize = 10;
 
-  // ============= EFFECTS =============
+  //  EFFECTS
   useEffect(() => {
     fetchAllData();
   }, []);
 
+  /**
+   * Loads all data.
+   */
   const fetchAllData = () => {
     fetchExams();
     fetchClasses();
@@ -94,13 +102,13 @@ const Exams = () => {
     fetchAiChecks();
   };
 
-  // ============= TOAST =============
+  //  TOAST
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ============= EXAMS API =============
+  //  EXAMS API
   const fetchExams = async () => {
     setLoadingExams(true);
     setExamsError(false);
@@ -119,6 +127,9 @@ const Exams = () => {
     }
   };
 
+  /**
+   * Loads classes.
+   */
   const fetchClasses = async () => {
     try {
       const response = await academicsEndpoints.fetchClasses();
@@ -129,6 +140,9 @@ const Exams = () => {
     }
   };
 
+  /**
+   * Loads subjects.
+   */
   const fetchSubjects = async () => {
     try {
       const response = await academicsEndpoints.fetchSubjects();
@@ -139,6 +153,9 @@ const Exams = () => {
     }
   };
 
+  /**
+   * Loads teachers.
+   */
   const fetchTeachers = async () => {
     try {
       const response = await usersEndpoints.fetchTeachers();
@@ -149,7 +166,7 @@ const Exams = () => {
     }
   };
 
-  // ============= GRADE SCALE API =============
+  //  GRADE SCALE API
   const fetchGrades = async () => {
     setLoadingGrades(true);
     setGradesError(false);
@@ -168,7 +185,7 @@ const Exams = () => {
     }
   };
 
-  // ============= QUESTIONS API =============
+  //  QUESTIONS API
   const fetchQuestions = async () => {
     setLoadingQuestions(true);
     setQuestionsError(false);
@@ -187,7 +204,7 @@ const Exams = () => {
     }
   };
 
-  // ============= STUDENT ANSWERS API =============
+  //  STUDENT ANSWERS API
   const fetchStudentAnswers = async () => {
     setLoadingAnswers(true);
     setAnswersError(false);
@@ -206,7 +223,7 @@ const Exams = () => {
     }
   };
 
-  // ============= AI AUTO CHECKING API =============
+  //  AI AUTO CHECKING API
   const fetchAiChecks = async () => {
     setLoadingAiChecks(true);
     setAiChecksError(false);
@@ -225,7 +242,7 @@ const Exams = () => {
     }
   };
 
-  // ============= HELPER FUNCTIONS =============
+  //  HELPER FUNCTIONS
   const getClassName = (exam) => {
     if (!exam) return "—";
     const name = exam.class_name || exam.class_obj;
@@ -234,6 +251,9 @@ const Exams = () => {
     return "—";
   };
 
+  /**
+   * Loads subject name.
+   */
   const getSubjectName = (exam) => {
     if (!exam) return "—";
     const name = exam.subject_name || exam.subject;
@@ -242,6 +262,9 @@ const Exams = () => {
     return "—";
   };
 
+  /**
+   * Loads teacher name.
+   */
   const getTeacherName = (exam) => {
     if (!exam) return "—";
     const name = exam.teacher_name || exam.teacher;
@@ -250,6 +273,9 @@ const Exams = () => {
     return "—";
   };
 
+  /**
+   * Loads student name.
+   */
   const getStudentName = (item) => {
     if (!item) return "—";
     const name = item.student || item.student_name;
@@ -258,6 +284,9 @@ const Exams = () => {
     return "—";
   };
 
+  /**
+   * Loads exam name.
+   */
   const getExamName = (item) => {
     if (!item) return "—";
     const name = item.exam || item.exam_name;
@@ -266,23 +295,32 @@ const Exams = () => {
     return "—";
   };
 
+  /**
+   * Helper that handles open detail.
+   */
   const openDetail = (item) => {
     setSelectedItem(item);
     setDetailModalOpen(true);
   };
 
+  /**
+   * Helper that handles close detail modal.
+   */
   const closeDetailModal = () => {
     setDetailModalOpen(false);
     setSelectedItem(null);
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setFilterStatus("all");
     setFilterType("all");
     setSearchTerm("");
   };
 
-  // ============= TAB CONFIGURATION =============
+  //  TAB CONFIGURATION
   const tabs = [
     { id: "exams", label: "Exams", icon: <BookOpen className="w-4 h-4" />, count: exams.length },
     { id: "grade-scale", label: "Grade Scale", icon: <Award className="w-4 h-4" />, count: grades.length },
@@ -291,7 +329,7 @@ const Exams = () => {
     { id: "ai-auto-checking", label: "AI Auto Check", icon: <Sparkles className="w-4 h-4" />, count: aiChecks.length },
   ];
 
-  // ============= MAIN RETURN =============
+  //  MAIN RETURN
   return (
     <FadeIn>
       <div className="space-y-6 px-4 sm:px-6 lg:px-8">
@@ -307,11 +345,8 @@ const Exams = () => {
               </Button>
               <Button variant="primary" onClick={() => {
                   if (activeTab === "exams") {
-                    // openAddExam();
                   } else if (activeTab === "grade-scale") {
-                    // openAddGrade();
                   } else if (activeTab === "questions") {
-                    // openAddQuestion();
                   }
                 }} className="flex items-center gap-2"
               >
@@ -322,7 +357,7 @@ const Exams = () => {
           }
         />
 
-        {/* Tabs */}
+        {/* Tabs*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="-mb-px flex gap-2 sm:gap-4 min-w-max" aria-label="Tabs">
             {tabs.map((tab) => {
@@ -350,7 +385,7 @@ const Exams = () => {
           </nav>
         </div>
 
-        {/* Tab Content */}
+        {/* Tab Content*/}
         {activeTab === "exams" && (
           <ExamsTab 
             exams={exams} 
@@ -457,7 +492,7 @@ const Exams = () => {
         )}
       </div>
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailModal} />
@@ -499,7 +534,7 @@ const Exams = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingItem && (
         <ConfirmDialog
           open={true}
@@ -515,7 +550,7 @@ const Exams = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 ${toast.type === "success" ? "bg-emerald-600" : toast.type === "error" ? "bg-red-600" : "bg-blue-600"} text-white text-sm px-5 py-3 rounded-xl shadow-xl animate-in slide-in-from-bottom-4 duration-300 flex items-center gap-2`}>
           {toast.type === "success" && <CheckCircle className="w-4 h-4" />}

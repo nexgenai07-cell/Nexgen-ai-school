@@ -1,4 +1,9 @@
-// src/modules/admin/pages/HR.jsx
+/**
+ * Hr view.
+ *
+ * Data comes from: @/api/hr.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -38,6 +43,9 @@ import PayrollModal from "@/components/admin/hr/PayrollModal";
 import DetailsModal from "@/components/admin/hr/DetailsModal";
 
 
+/**
+ * Helper for hr.
+ */
 const HR = () => {
   const [activeTab, setActiveTab] = useState("departments");
   
@@ -203,6 +211,9 @@ const HR = () => {
     });
   }, [payroll, debouncedSearchTerm, getEmployeeName]);
 
+  /**
+   * Loads page items.
+   */
   const getPageItems = (items) => {
     const totalPages = Math.max(1, Math.ceil(items.length / itemsPerPage));
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -444,6 +455,9 @@ const HR = () => {
     }
   }, [deletingItem, showToast]);
 
+  /**
+   * Helper that handles open modal.
+   */
   const openModal = (type, mode, item = null) => {
     setModalType(type);
     setModalMode(mode);
@@ -532,7 +546,7 @@ const HR = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Employees</p>
@@ -556,7 +570,7 @@ const HR = () => {
           </Card>
         </div>
 
-        {/* Tabs - Responsive */}
+        {/* Tabs - Responsive*/}
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex gap-0.5 sm:gap-1 -mb-px min-w-max" aria-label="Tabs">
             {TABS.map((tab) => {
@@ -591,9 +605,9 @@ const HR = () => {
           </nav>
         </div>
 
-        {/* ─── Tab Content ────────────────────────────────────────────────── */}
+        {/* ─── Tab Content*/}
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
-          {/* ─── Search & Filters ────────────────────────────────────────── */}
+          {/* ─── Search & Filters*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
@@ -657,14 +671,14 @@ const HR = () => {
             </div>
           </div>
 
-          {/* ─── Departments Tab ───────────────────────────────────────── */}
+          {/* ─── Departments Tab*/}
           {activeTab === "departments" && (
             <div className="overflow-x-auto">
               {departments.length === 0 ? (
                 <EmptyState icon={Building2} title="No Departments Found" description="Create a department to get started." />
               ) : (
                 <>
-                  {/* Mobile Card View */}
+                  {/* Mobile Card View*/}
                   <div className="block md:hidden">
                     <div className="divide-y divide-gray-100">
                       {deptPage.items.map((dept) => (
@@ -692,7 +706,7 @@ const HR = () => {
                     </div>
                   </div>
 
-                  {/* Desktop Table View */}
+                  {/* Desktop Table View*/}
                   <div className="hidden md:block">
                     <table className="w-full">
                       <thead>
@@ -729,14 +743,14 @@ const HR = () => {
             </div>
           )}
 
-          {/* ─── Employees Tab ──────────────────────────────────────────── */}
+          {/* ─── Employees Tab*/}
           {activeTab === "employees" && (
             <div className="overflow-x-auto">
               {employees.length === 0 ? (
                 <EmptyState icon={Users} title="No Employees Found" description="Add an employee to get started." />
               ) : (
                 <>
-                  {/* Mobile Card View */}
+                  {/* Mobile Card View*/}
                   <div className="block md:hidden">
                     <div className="divide-y divide-gray-100">
                       {empPage.items.map((emp) => {
@@ -772,7 +786,7 @@ const HR = () => {
                     </div>
                   </div>
 
-                  {/* Desktop Table View */}
+                  {/* Desktop Table View*/}
                   <div className="hidden md:block">
                     <table className="w-full">
                       <thead>
@@ -824,14 +838,14 @@ const HR = () => {
             </div>
           )}
 
-          {/* ─── Leaves Tab ────────────────────────────────────────────── */}
+          {/* ─── Leaves Tab*/}
           {activeTab === "leaves" && (
             <div className="overflow-x-auto">
               {leaves.length === 0 ? (
                 <EmptyState icon={Calendar} title="No Leave Records Found" description="Request a leave to get started." />
               ) : (
                 <>
-                  {/* Mobile Card View */}
+                  {/* Mobile Card View*/}
                   <div className="block md:hidden">
                     <div className="divide-y divide-gray-100">
                       {leavePage.items.map((leave) => {
@@ -865,7 +879,7 @@ const HR = () => {
                     </div>
                   </div>
 
-                  {/* Desktop Table View */}
+                  {/* Desktop Table View*/}
                   <div className="hidden md:block">
                     <table className="w-full">
                       <thead>
@@ -913,14 +927,14 @@ const HR = () => {
             </div>
           )}
 
-          {/* ─── Payroll Tab ────────────────────────────────────────────── */}
+          {/* ─── Payroll Tab*/}
           {activeTab === "payroll" && (
             <div className="overflow-x-auto">
               {payroll.length === 0 ? (
                 <EmptyState icon={DollarSign} title="No Payroll Records Found" description="Create a payroll record to get started." />
               ) : (
                 <>
-                  {/* Mobile Card View */}
+                  {/* Mobile Card View*/}
                   <div className="block md:hidden">
                     <div className="divide-y divide-gray-100">
                       {payrollPage.items.map((p) => {
@@ -956,7 +970,7 @@ const HR = () => {
                     </div>
                   </div>
 
-                  {/* Desktop Table View */}
+                  {/* Desktop Table View*/}
                   <div className="hidden md:block">
                     <table className="w-full">
                       <thead>
@@ -1006,7 +1020,7 @@ const HR = () => {
             </div>
           )}
 
-          {/* ─── Performance Tab ────────────────────────────────────────── */}
+          {/* ─── Performance Tab*/}
           {activeTab === "performance" && (
             <div className="p-4 sm:p-6">
               <div className="text-center py-8 sm:py-12">
@@ -1056,7 +1070,7 @@ const HR = () => {
         </Card>
       </div>
 
-      {/* ─── Modals ──────────────────────────────────────────────────────── */}
+      {/* ─── Modals*/}
       
       {modalOpen && modalType === "department" && (
         <DepartmentModal
@@ -1120,7 +1134,7 @@ const HR = () => {
         users={users}
       />
 
-      {/* ─── Confirm Dialogs ─────────────────────────────────────────────── */}
+      {/* ─── Confirm Dialogs*/}
       {deletingItem && deleteType === "department" && (
         <ConfirmDialog open={true} title="Delete Department" message={`Are you sure you want to delete "${deletingItem.name}"? This action cannot be undone.`} confirmLabel="Delete" onConfirm={handleDeleteDepartment} onCancel={() => setDeletingItem(null)} loading={saving} />
       )}
@@ -1137,7 +1151,7 @@ const HR = () => {
         <ConfirmDialog open={true} title="Delete Payroll" message={`Are you sure you want to delete this payroll record? This action cannot be undone.`} confirmLabel="Delete" onConfirm={handleDeletePayroll} onCancel={() => setDeletingItem(null)} loading={saving} />
       )}
 
-      {/* ─── Toast ────────────────────────────────────────────────────────── */}
+      {/* ─── Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

@@ -1,10 +1,7 @@
-// src/modules/student/pages/Profile.jsx
 
 /**
- * ============================================
  * STUDENT PROFILE - READ-ONLY WITH VIEW ACCESS
- * ============================================
- * 
+ *
  * Clean, professional student profile with:
  * - Modern design matching Teacher Profile
  * - Smooth animations
@@ -12,14 +9,14 @@
  * - Real data integration
  * - Responsive design
  * - Stats from API
- * - Updated to use new API field names (user_name, class_name, parent_name)
- * 
+ * - Updated to use API fields names (user_name, class_name, parent_name)
+ *
  * PERMISSIONS:
  * - Students can VIEW their profile (GET /users/students/me/)
  * - Students CANNOT UPDATE their profile (no PATCH permission)
  * - Students can VIEW attendance, results, fees
- * ============================================
- */
+ *
+*/
 
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect } from "react";
@@ -54,7 +51,7 @@ import {
   UserCheck,
 } from "lucide-react";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchProfile,
   fetchAttendance,
@@ -70,7 +67,7 @@ import {
   selectStudentError,
 } from "@/store/student/studentSlice";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
 // Helper to get student name from various possible locations
 const getStudentName = (profile) => {
@@ -111,11 +108,17 @@ const getParentName = (profile) => {
          null;
 };
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name || name === "Student") return "S";
   return name.split(" ").slice(0, 2).map((n) => n[0]).join("").toUpperCase() || "S";
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -129,10 +132,13 @@ const formatDate = (dateString) => {
   }
 };
 
-// ─── Components ─────────────────────────────────────────────────────────
+// ─── Components
 
-// ─── Status Badge ──────────────────────────────────────────────────────
+// ─── Status Badge
 
+/**
+ * Renders the status badge component.
+ */
 function StatusBadge({ status }) {
   const styles = {
     active: { bg: "bg-white/20", text: "text-white", dot: "bg-white", label: "Active" },
@@ -150,8 +156,11 @@ function StatusBadge({ status }) {
   );
 }
 
-// ─── Stat Card ─────────────────────────────────────────────────────────
+// ─── Stat Card
 
+/**
+ * Renders the stat card component.
+ */
 function StatCard({ label, value, icon: Icon, color = "indigo", delay = 0, isLoading = false }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600",
@@ -188,8 +197,11 @@ function StatCard({ label, value, icon: Icon, color = "indigo", delay = 0, isLoa
   );
 }
 
-// ─── Info Item ─────────────────────────────────────────────────────────
+// ─── Info Item
 
+/**
+ * Renders the info item component.
+ */
 function InfoItem({ label, value, icon: Icon, isEditing, name, onChange, type = "text", placeholder, readOnly = false }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b border-gray-50 last:border-0 gap-2 sm:gap-4">
@@ -218,8 +230,11 @@ function InfoItem({ label, value, icon: Icon, isEditing, name, onChange, type = 
   );
 }
 
-// ─── Quick Action ──────────────────────────────────────────────────────
+// ─── Quick Action
 
+/**
+ * Renders the quick action component.
+ */
 function QuickAction({ icon: Icon, label, color = "indigo", onClick }) {
   const colors = {
     indigo: "bg-indigo-50 text-indigo-600 hover:bg-indigo-100",
@@ -246,8 +261,11 @@ function QuickAction({ icon: Icon, label, color = "indigo", onClick }) {
   );
 }
 
-// ─── Info Banner ──────────────────────────────────────────────────────
+// ─── Info Banner
 
+/**
+ * Renders the info banner component.
+ */
 function InfoBanner() {
   return (
     <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
@@ -264,8 +282,11 @@ function InfoBanner() {
   );
 }
 
-// ─── Loading State ─────────────────────────────────────────────────────
+// ─── Loading State
 
+/**
+ * Renders the loading state component.
+ */
 function LoadingState() {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
@@ -277,13 +298,17 @@ function LoadingState() {
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the profile component.
+ * Dispatches: fetchProfile, fetchAttendance, fetchResults, fetchFees.
+ */
 function Profile() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const profile = useSelector(selectStudentProfile);
   const attendance = useSelector(selectStudentAttendance);
   const results = useSelector(selectStudentResults);
@@ -291,11 +316,11 @@ function Profile() {
   const loading = useSelector(selectStudentLoading);
   const error = useSelector(selectStudentError);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [dataFetched, setDataFetched] = useState(false);
   const [statsLoading, setStatsLoading] = useState(true);
 
-  // ─── Calculate Stats ──────────────────────────────────────────────────
+  // ─── Calculate Stats
   const attendancePct = attendance?.length > 0 
     ? Math.round((attendance.filter(a => a.status?.toLowerCase() === "present").length / attendance.length) * 100)
     : 0;
@@ -305,14 +330,18 @@ function Profile() {
     : 0;
   const pendingFees = fees?.filter(f => f.status?.toLowerCase() === "pending" || f.status?.toLowerCase() === "overdue").length || 0;
 
-  // ─── Get Name, Email, Class, Parent using helpers ──────────────────
+  // ─── Get Name, Email, Class, Parent using helpers
   const fullName = getStudentName(profile);
   const userEmail = getStudentEmail(profile);
   const classDisplay = getStudentClass(profile);
   const parentName = getParentName(profile);
 
-  // ─── Fetch Profile ────────────────────────────────────────────────────
+  // ─── Fetch Profile
   useEffect(() => {
+    /**
+     * Loads data.
+     * Dispatches: fetchProfile.
+     */
     const fetchData = async () => {
       try {
         await dispatch(fetchProfile()).unwrap();
@@ -325,8 +354,12 @@ function Profile() {
     fetchData();
   }, [dispatch]);
 
-  // ─── Fetch Stats ──────────────────────────────────────────────────────
+  // ─── Fetch Stats
   useEffect(() => {
+    /**
+     * Loads stats.
+     * Dispatches: fetchAttendance, fetchResults, fetchFees.
+     */
     const fetchStats = async () => {
       setStatsLoading(true);
       try {
@@ -342,7 +375,7 @@ function Profile() {
     fetchStats();
   }, [dispatch]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && !dataFetched) {
     return (
       <div className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto">
@@ -357,7 +390,7 @@ function Profile() {
     );
   }
 
-  // ─── Error State ─────────────────────────────────────────────────────
+  // ─── Error State
   if (error && !dataFetched) {
     return (
       <div className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto">
@@ -384,14 +417,14 @@ function Profile() {
     );
   }
 
-  // ─── No Data ─────────────────────────────────────────────────────────
+  // ─── No Data
   if (!profile) {
     return (
       <EmptyState icon={PageHeader} title="No profile data" description="Your profile information is not available." />
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   const initials = getInitials(fullName);
   const userStatus = profile?.user?.status || profile?.status || "active";
 
@@ -418,10 +451,10 @@ function Profile() {
         bgColor="bg-indigo-50" 
       />
 
-      {/* ─── Info Banner ────────────────────────────────────────────── */}
+      {/* ─── Info Banner*/}
       <InfoBanner />
 
-      {/* ─── Profile Header - Full Color ────────────────────────────── */}
+      {/* ─── Profile Header - Full Color*/}
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -431,7 +464,7 @@ function Profile() {
         
         <div className="relative px-4 sm:px-6 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            {/* Avatar */}
+            {/* Avatar*/}
             <div className="relative">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white/30 bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl font-bold text-white shadow-lg">
                 {initials}
@@ -441,7 +474,7 @@ function Profile() {
               </div>
             </div>
 
-            {/* Name & Details */}
+            {/* Name & Details*/}
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-xl sm:text-2xl font-bold text-white">
@@ -472,7 +505,7 @@ function Profile() {
               </div>
             </div>
 
-            {/* View Only Badge */}
+            {/* View Only Badge*/}
             <div className="flex items-center gap-2">
               <span className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 text-white rounded-xl text-xs font-medium backdrop-blur-sm border border-white/10">
                 <Lock className="h-3.5 w-3.5" />
@@ -483,7 +516,7 @@ function Profile() {
         </div>
       </motion.div>
 
-      {/* ─── Stats Row ────────────────────────────────────────────────── */}
+      {/* ─── Stats Row*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard 
           label="Attendance" 
@@ -519,9 +552,9 @@ function Profile() {
         />
       </div>
 
-      {/* ─── Details Grid ────────────────────────────────────────────── */}
+      {/* ─── Details Grid*/}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {/* Personal Details - READ ONLY */}
+        {/* Personal Details - READ ONLY*/}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -587,7 +620,7 @@ function Profile() {
             )}
           </div>
           
-          {/* Update notice */}
+          {/* Update notice*/}
           <div className="mt-4 p-3 bg-gray-50 rounded-xl border border-gray-100">
             <p className="text-xs text-gray-500 flex items-center gap-1.5">
               <Info className="h-3.5 w-3.5 text-gray-400" />
@@ -596,14 +629,14 @@ function Profile() {
           </div>
         </motion.div>
 
-        {/* Quick Info & Quick Actions */}
+        {/* Quick Info & Quick Actions*/}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
           className="space-y-4"
         >
-          {/* Quick Info Card */}
+          {/* Quick Info Card*/}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
             <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Clock className="h-5 w-5 text-amber-500" />
@@ -618,7 +651,7 @@ function Profile() {
             </div>
           </div>
 
-          {/* Quick Actions - Single instance */}
+          {/* Quick Actions - Single instance*/}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6">
             <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-amber-500" />

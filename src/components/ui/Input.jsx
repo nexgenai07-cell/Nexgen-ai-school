@@ -1,5 +1,7 @@
-// src/components/ui/Input.jsx
 
+/**
+ * Renders the input component.
+ */
 export const Input = ({
   label,
   type = "text",

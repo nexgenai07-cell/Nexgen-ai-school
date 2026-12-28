@@ -1,10 +1,20 @@
+/**
+ * Payment history view.
+ */
+
 import { EmptyState } from "@/components/shared/ListState";
 import { CreditCard, Calendar, CheckCircle, History, User, Hash } from "lucide-react";
 import { getStudentName, getFeeTitle } from "./utils";
 
-// ─── Payment History ──────────────────────────────────────────────────
+// ─── Payment History
 
+/**
+ * Renders the payment history component.
+ */
 function PaymentHistory({ payments, fees }) {
+  /**
+   * Helper that handles format currency.
+   */
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -14,6 +24,9 @@ function PaymentHistory({ payments, fees }) {
     }).format(amount || 0);
   };
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
     try {
@@ -27,12 +40,15 @@ function PaymentHistory({ payments, fees }) {
     }
   };
 
+  /**
+   * Loads fee title for payment.
+   */
   const getFeeTitleForPayment = (payment) => {
-    // ✅ 1. PRIORITY: Use fee_title from API (new field!)
+    //  1. PRIORITY: Use fee_title from API (new field!)
     if (payment.fee_title && payment.fee_title !== 'null') {
       return payment.fee_title;
     }
-    // ✅ 2. FALLBACK: Find fee by ID and get title
+    //  2. FALLBACK: Find fee by ID and get title
     if (payment.fee) {
       const fee = fees?.find(f => f.id === payment.fee);
       if (fee) return getFeeTitle(fee);
@@ -40,12 +56,15 @@ function PaymentHistory({ payments, fees }) {
     return "Unknown Fee";
   };
 
+  /**
+   * Loads student name for payment.
+   */
   const getStudentNameForPayment = (payment) => {
-    // ✅ 1. PRIORITY: Use student_name from API (new field!)
+    //  1. PRIORITY: Use student_name from API (new field!)
     if (payment.student_name && payment.student_name !== 'null') {
       return payment.student_name;
     }
-    // ✅ 2. FALLBACK: Find fee by ID and get student name
+    //  2. FALLBACK: Find fee by ID and get student name
     if (payment.fee) {
       const fee = fees?.find(f => f.id === payment.fee);
       if (fee) return getStudentName(fee);

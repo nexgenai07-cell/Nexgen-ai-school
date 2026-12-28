@@ -1,6 +1,10 @@
+/**
+ * Stats card view.
+ */
+
 import Card from "@/components/ui/Card";
 
-// --- Stats Card Component ----------------------------------------------
+// --- Stats Card Component
 const StatsCard = ({ label, value, icon: Icon, iconBg, iconColor, subtitle }) => (
   <Card className="p-4 hover:shadow-md transition-shadow duration-200 border-l-4 border-l-blue-500">
     <div className="flex items-center justify-between">

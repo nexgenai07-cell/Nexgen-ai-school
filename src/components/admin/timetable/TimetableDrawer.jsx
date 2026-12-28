@@ -1,8 +1,6 @@
 /**
- * ============================================
  * TIMETABLE DRAWER COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Add or edit timetable entries in a sliding drawer
  * Features:
  * - Add/Edit mode switching
@@ -14,7 +12,7 @@
  * - Real-time conflict indicators (Teacher, Room, Class availability)
  * - Form validation with required fields
  * - Loading state during save
- * 
+ *
  * Dependencies:
  * - lucide-react for icons (AlertCircle, X, Check)
  * - @/components/ui/Button for action buttons
@@ -22,7 +20,7 @@
  * - @/components/admin/Drawer for sliding panel
  * - @/components/ui/Badge for status indicators
  * - @/utils/helpers for DAYS and TIME_SLOTS constants
- * 
+ *
  * Usage:
  * <TimetableDrawer
  *   isOpen={isOpen}
@@ -41,8 +39,8 @@
  *   updating={isUpdating}
  *   subjects={subjectList}
  * />
- * ============================================
- */
+ *
+*/
 
 import { AlertCircle, X, Check } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -51,12 +49,10 @@ import Drawer from "@/components/admin/common/Drawer";
 import Badge from "@/components/ui/Badge";
 
 /**
- * ============================================
  * TIMETABLE DRAWER COMPONENT
- * ============================================
- * 
+ *
  * Renders a drawer for adding/editing timetable entries
- * 
+ *
  * @param {Object} props - Component props
  * @param {boolean} props.isOpen - Controls drawer visibility
  * @param {Function} props.onClose - Callback function to close the drawer
@@ -74,7 +70,7 @@ import Badge from "@/components/ui/Badge";
  * @param {boolean} props.updating - Loading state for save operation
  * @param {Array} props.subjects - Array of subject objects for teacher lookup
  * @returns {JSX.Element} Timetable drawer UI
- * 
+ *
  * @example
  * const [isOpen, setIsOpen] = useState(false);
  * const [formData, setFormData] = useState({
@@ -86,7 +82,7 @@ import Badge from "@/components/ui/Badge";
  *   teacher: '',
  *   room: ''
  * });
- * 
+ *
  * <TimetableDrawer
  *   isOpen={isOpen}
  *   onClose={() => setIsOpen(false)}
@@ -104,8 +100,8 @@ import Badge from "@/components/ui/Badge";
  *   updating={isSaving}
  *   subjects={subjectList}
  * />
- * ============================================
- */
+ *
+*/
 export default function TimetableDrawer({
   isOpen,
   onClose,
@@ -124,16 +120,14 @@ export default function TimetableDrawer({
   subjects,
 }) {
   /**
-   * ============================================
    * FILTER TEACHERS
-   * ============================================
-   * 
+   *
    * Filters teachers based on both class_section AND subject
    * Returns only teachers assigned to the selected class and subject
    * Falls back to all teachers if no match found
-   * 
+   *
    * @returns {Array} Filtered teacher options
-   */
+*/
   const getFilteredTeachers = () => {
     if (!formData.class_section || !formData.subject) {
       return teacherOptions;
@@ -158,15 +152,13 @@ export default function TimetableDrawer({
   const filteredTeachers = getFilteredTeachers();
 
   /**
-   * ============================================
    * GET ASSIGNED TEACHER NAME
-   * ============================================
-   * 
+   *
    * Finds the assigned teacher name for the selected class and subject
    * Used to display a helpful suggestion below the subject dropdown
-   * 
+   *
    * @returns {string|null} Teacher name or null if not found
-   */
+*/
   const getAssignedTeacherName = () => {
     if (!formData.class_section || !formData.subject) return null;
     const matchedSubject = subjects.find(
@@ -185,21 +177,25 @@ export default function TimetableDrawer({
   const assignedTeacherName = getAssignedTeacherName();
 
   /**
-   * ============================================
    * GET DISPLAY VALUES
-   * ============================================
-   * 
+   *
    * Helper functions to get formatted display values for read-only fields
-   */
+*/
   const getClassDisplay = () => {
     if (!formData.class_section) return "Select a class above";
     return classOptions.find((c) => c.value === Number(formData.class_section))?.label || "Unknown class";
   };
 
+  /**
+   * Loads day display.
+   */
   const getDayDisplay = () => {
     return formData.day || "Not selected";
   };
 
+  /**
+   * Loads time display.
+   */
   const getTimeDisplay = (time) => {
     return time || "Not selected";
   };
@@ -233,7 +229,7 @@ export default function TimetableDrawer({
         </div>
       }
     >
-      {/* ─── Error Display ─── */}
+      {/* ─── Error Display ───*/}
       {drawerError && (
         <div className="mb-4 p-3 bg-[var(--color-danger-bg)] border border-[var(--color-danger-border)] rounded-lg flex items-start gap-2 text-sm text-[var(--color-danger-text)]">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
@@ -242,7 +238,7 @@ export default function TimetableDrawer({
       )}
 
       <div className="space-y-4">
-        {/* ─── Class (Read-Only) ─────────────────────────────────────── */}
+        {/* ─── Class (Read-Only)*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
             Class & Section
@@ -255,7 +251,7 @@ export default function TimetableDrawer({
           </p>
         </div>
 
-        {/* ─── Day (Read-Only) ───────────────────────────────────────── */}
+        {/* ─── Day (Read-Only)*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
             Day
@@ -268,7 +264,7 @@ export default function TimetableDrawer({
           </p>
         </div>
 
-        {/* ─── Subject ────────────────────────────────────────────────── */}
+        {/* ─── Subject*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
             Subject <span className="text-[var(--color-danger)]">*</span>
@@ -282,7 +278,7 @@ export default function TimetableDrawer({
             tone="admin"
             size="md"
           />
-          {/* Assigned teacher suggestion */}
+          {/* Assigned teacher suggestion*/}
           {assignedTeacherName && (
             <p className="text-[10px] text-[var(--color-text-muted)] mt-1">
               This subject is assigned to{" "}
@@ -294,7 +290,7 @@ export default function TimetableDrawer({
           )}
         </div>
 
-        {/* ─── Teacher ────────────────────────────────────────────────── */}
+        {/* ─── Teacher*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
             Teacher <span className="text-[var(--color-danger)]">*</span>
@@ -311,7 +307,7 @@ export default function TimetableDrawer({
                 : "Select teacher"
             }
           />
-          {/* No teacher warning */}
+          {/* No teacher warning*/}
           {filteredTeachers.length === 0 && formData.class_section && formData.subject && (
             <p className="text-[10px] text-[var(--color-danger)] mt-1">
               No teacher is assigned to this subject for this class. Please assign a teacher first in Subjects tab.
@@ -319,7 +315,7 @@ export default function TimetableDrawer({
           )}
         </div>
 
-        {/* ─── Room ───────────────────────────────────────────────────── */}
+        {/* ─── Room*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
             Room <span className="text-[var(--color-danger)]">*</span>
@@ -333,7 +329,7 @@ export default function TimetableDrawer({
           />
         </div>
 
-        {/* ─── Time (Read-Only) ──────────────────────────────────────── */}
+        {/* ─── Time (Read-Only)*/}
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
@@ -356,14 +352,14 @@ export default function TimetableDrawer({
           Time is set when you click a slot in the timetable grid
         </p>
 
-        {/* ─── Live Validation ────────────────────────────────────────── */}
+        {/* ─── Live Validation*/}
         {conflictResult && (
           <div className="bg-[var(--color-surface-dim)] rounded-lg p-4 border border-gray-200">
             <h4 className="text-[10px] uppercase font-bold text-[var(--color-text-muted)] tracking-wider mb-3">
               Live Validation Check
             </h4>
             <div className="space-y-2.5">
-              {/* Teacher Availability */}
+              {/* Teacher Availability*/}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {conflictResult.teacher ? <X size={16} className="text-[var(--color-danger)]" /> : <Check size={16} className="text-[var(--color-success)]" />}
@@ -374,7 +370,7 @@ export default function TimetableDrawer({
                 </Badge>
               </div>
               
-              {/* Room Availability */}
+              {/* Room Availability*/}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {conflictResult.room ? <X size={16} className="text-[var(--color-danger)]" /> : <Check size={16} className="text-[var(--color-success)]" />}
@@ -385,7 +381,7 @@ export default function TimetableDrawer({
                 </Badge>
               </div>
               
-              {/* Class Availability */}
+              {/* Class Availability*/}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {conflictResult.class ? <X size={16} className="text-[var(--color-danger)]" /> : <Check size={16} className="text-[var(--color-success)]" />}
@@ -397,7 +393,7 @@ export default function TimetableDrawer({
               </div>
             </div>
 
-            {/* ─── Conflict Details ─── */}
+            {/* ─── Conflict Details ───*/}
             {(conflictResult.teacher || conflictResult.room || conflictResult.class) && (
               <div className="mt-3 p-3 bg-[var(--color-danger-bg)] border border-[var(--color-danger)]/20 rounded-lg">
                 <p className="text-[11px] text-[var(--color-danger)] leading-relaxed">

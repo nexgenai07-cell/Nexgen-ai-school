@@ -1,4 +1,7 @@
-// src/modules/public/HomePage.jsx
+/**
+ * Home page view.
+ */
+
 import { styleRef } from "@/utils/styleRef";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,7 +27,7 @@ import LandingNavbar from "@/components/public/LandingNavbar";
 import Footer from "@/components/layouts/Footer";
 import '@/styles/animations.css';
 
-// ─── Scroll-reveal hook ─────────────────────────────────────────────────────────
+// ─── Scroll-reveal hook
 function useReveal(options = {}) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -52,7 +55,7 @@ function useReveal(options = {}) {
   return [ref, isVisible];
 }
 
-// ─── Role cards config ─────────────────────────────────────────────────────────
+// ─── Role cards config
 const ROLES = [
   {
     key: 'admin',
@@ -128,7 +131,7 @@ const ROLES = [
   },
 ];
 
-// ─── Module tiles ──────────────────────────────────────────────────────────────
+// ─── Module tiles
 const MODULES = [
   { label: 'Attendance Tracking',  icon: CheckCircle,   bg: 'bg-blue-50',   iconColor: 'text-blue-600',   border: 'border-blue-200'   },
   { label: 'Fee Management',       icon: FileText,      bg: 'bg-emerald-50', iconColor: 'text-emerald-600', border: 'border-emerald-200' },
@@ -140,7 +143,7 @@ const MODULES = [
   { label: 'Complaint Management', icon: Settings,      bg: 'bg-purple-50', iconColor: 'text-purple-600',  border: 'border-purple-200'  },
 ];
 
-// ─── Mobile hero role badge strip ──────────────────────────────────────────────
+// ─── Mobile hero role badge strip
 const MOBILE_ROLE_BADGES = [
   { label: 'Admin',   bg: 'bg-blue-600'   },
   { label: 'Teacher', bg: 'bg-emerald-600' },
@@ -148,17 +151,17 @@ const MOBILE_ROLE_BADGES = [
   { label: 'Parent',  bg: 'bg-purple-600'  },
 ];
 
-// ─── Dashboard preview ─────────────────────────────────────────────────────────
+// ─── Dashboard preview
 function DashboardPreview() {
   return (
     <div className="relative w-full max-w-xl mx-auto">
-      {/* Background glow */}
+      {/* Background glow*/}
       <div
         aria-hidden="true" 
         className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-emerald-500/20 to-purple-500/20 blur-3xl rounded-3xl scale-95 pointer-events-none animate-blob-slow"
       />
       <div className="relative bg-white/95 backdrop-blur-md border border-white/50 shadow-soft rounded-2xl p-4 sm:p-5 animate-enter [--stagger:5]!" >
-        {/* Window controls */}
+        {/* Window controls*/}
         <div className="flex items-center justify-between mb-3 sm:mb-4">
           <div aria-hidden="true" className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
@@ -169,7 +172,7 @@ function DashboardPreview() {
           <div aria-hidden="true" className="w-12 sm:w-16 h-3.5 bg-gray-100 rounded-full" />
         </div>
 
-        {/* Stats Grid */}
+        {/* Stats Grid*/}
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mb-3 sm:mb-4">
           {[
             { label: 'Students', color: 'bg-blue-600',   Icon: Users         },
@@ -193,7 +196,7 @@ function DashboardPreview() {
           })}
         </div>
 
-        {/* Activity Chart */}
+        {/* Activity Chart*/}
         <div aria-hidden="true" className="bg-gray-50 rounded-xl p-2 sm:p-3">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <p className="text-gray-500 text-[10px] sm:text-xs font-medium">Activity Overview</p>
@@ -219,7 +222,7 @@ function DashboardPreview() {
   );
 }
 
-// ─── Reveal wrapper ─────────────────────────────────────────────────────────────
+// ─── Reveal wrapper
 function Reveal({ as: Tag = 'div', index = 0, className = '', children, ...rest }) {
   const [ref, isVisible] = useReveal();
   return (
@@ -239,16 +242,16 @@ else if (forwarded) forwarded.current = element;
   );
 }
 
-// ─── Home Page ────────────────────────────────────────────────────────────────
+// ─── Home Page
 function HomePage() {
   const navigate = useNavigate();
 
-  // ─── Navigate with role ──────────────────────────────────────────────
+  // ─── Navigate with role
   const handleRegister = useCallback((role) => {
     navigate(`/register${role ? `?role=${role}` : ''}`);
   }, [navigate]);
 
-  // ─── Set smooth scroll behavior ──────────────────────────────────────────
+  // ─── Set smooth scroll behavior
   useEffect(() => {
     document.documentElement.classList.add("scroll-smooth");
     return () => {
@@ -260,12 +263,12 @@ function HomePage() {
     <div className="min-h-screen bg-white font-sans overflow-x-hidden">
       <LandingNavbar />
 
-      {/* ══════════════════════════════ HERO (dark) ═══════════════════════════ */}
+      {/*  HERO (dark)*/}
       <section
         id="hero"
         className="relative bg-[#0a0e1a] bg-[radial-gradient(ellipse_at_top_left,rgba(37,99,235,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(124,58,237,0.20),transparent_55%)] pt-16 sm:pt-20 pb-20 sm:pb-28 overflow-hidden"
       >
-        {/* Background decorations */}
+        {/* Background decorations*/}
         <div aria-hidden="true" className="absolute inset-0 bg-grid-dark pointer-events-none" />
         <div aria-hidden="true" className="absolute top-0 left-1/3 w-48 sm:w-72 md:w-96 h-48 sm:h-72 md:h-96 bg-blue-500/25 rounded-full blur-3xl pointer-events-none animate-blob" />
         <div aria-hidden="true" className="absolute bottom-0 right-1/4 w-48 sm:w-64 md:w-72 h-48 sm:w-64 md:h-72 bg-purple-500/25 rounded-full blur-3xl pointer-events-none animate-blob-slow" />
@@ -273,7 +276,7 @@ function HomePage() {
 
         <div className="max-w-7xl mx-auto relative px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            {/* Left Content */}
+            {/* Left Content*/}
             <div className="space-y-4 pl-0 sm:pl-4 lg:pl-6">
               <span className="inline-flex items-center gap-2 bg-white/5 border border-white/10 backdrop-blur-sm text-white/80 text-[10px] sm:text-xs font-medium px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full animate-enter [--stagger:0]!" >
                 <Star size={8} className="sm:w-[10px] sm:h-[10px] text-amber-400 animate-pulse-soft" aria-hidden="true" />
@@ -291,7 +294,7 @@ function HomePage() {
                 communication, all connected under one intelligent system.
               </p>
 
-              {/* CTA Buttons */}
+              {/* CTA Buttons*/}
               <div className="flex flex-wrap gap-2 sm:gap-3 pt-1 animate-enter [--stagger:3]!" >
                 <button
                   type="button"
@@ -311,7 +314,7 @@ function HomePage() {
                 </button>
               </div>
 
-              {/* Feature tags */}
+              {/* Feature tags*/}
               <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1 animate-enter [--stagger:4]!" >
                 {[
                   'No payment required',
@@ -328,7 +331,7 @@ function HomePage() {
                 ))}
               </div>
 
-              {/* Mobile role badges */}
+              {/* Mobile role badges*/}
               <div className="flex flex-wrap gap-1 pt-1 lg:hidden animate-enter [--stagger:5]!"  aria-hidden="true">
                 {MOBILE_ROLE_BADGES.map((b) => (
                   <span
@@ -341,7 +344,7 @@ function HomePage() {
               </div>
             </div>
 
-            {/* Dashboard Preview (Desktop) */}
+            {/* Dashboard Preview (Desktop)*/}
             <div className="hidden lg:block">
               <DashboardPreview />
             </div>
@@ -349,7 +352,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════ ROLE CARDS (light) ════════════════════ */}
+      {/*  ROLE CARDS (light)*/}
       <section id="roles" className="py-16 sm:py-20 lg:py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="text-center mb-10 sm:mb-12 lg:mb-16">
@@ -373,19 +376,19 @@ function HomePage() {
                   index={i}
                   className={`${role.bg} border ${role.border} rounded-2xl p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden`}
                 >
-                  {/* Background gradient */}
+                  {/* Background gradient*/}
                   <div
                     className="absolute bottom-0 right-0 w-32 sm:w-48 h-32 sm:h-48 rounded-full blur-3xl opacity-20 pointer-events-none transition-opacity duration-500 group-hover:opacity-30"
                     ref={styleRef({ background: `radial-gradient(circle at bottom right, ${role.accent.replace('text-', '')}, transparent 70%)` })}
                   />
 
-                  {/* Blurred circle behind icon */}
+                  {/* Blurred circle behind icon*/}
                   <div
                     className="absolute -top-4 -left-8 w-16 sm:w-20 h-16 sm:h-20 rounded-full blur-2xl opacity-10 pointer-events-none"
                     ref={styleRef({ background: `radial-gradient(circle, ${role.accent.replace('text-', '')}, transparent 70%)` })}
                   />
 
-                  {/* Role header */}
+                  {/* Role header*/}
                   <div className="flex items-center gap-3 relative z-10">
                     <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${role.iconBg} shadow-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200`}>
                       <Icon size={16} className="sm:w-[18px] sm:h-[18px] text-white" aria-hidden="true" />
@@ -396,7 +399,7 @@ function HomePage() {
                     </div>
                   </div>
 
-                  {/* Feature list */}
+                  {/* Feature list*/}
                   <ul className="space-y-1.5 sm:space-y-2 flex-1 relative z-10">
                     {role.features.map((f) => (
                       <li key={f} className="flex items-start gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
@@ -406,7 +409,7 @@ function HomePage() {
                     ))}
                   </ul>
 
-                  {/* Register CTA */}
+                  {/* Register CTA*/}
                   <button
                     type="button"
                     onClick={() => handleRegister(role.key)}
@@ -422,7 +425,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════ MODULES ═══════════════════════════════ */}
+      {/*  MODULES*/}
       <section id="modules" className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white to-blue-50/20 relative">
         <div className="max-w-7xl mx-auto relative px-4 sm:px-6 lg:px-8">
           <Reveal className="text-center mb-10 sm:mb-12 lg:mb-16">
@@ -457,14 +460,14 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════ CTA ════════════════════════════════════ */}
+      {/*  CTA*/}
       <section className="py-14 sm:py-16 lg:py-20 bg-gradient-to-br from-blue-500/15 via-emerald-500/15 to-purple-500/15 relative overflow-hidden">
         <div className="max-w-xl mx-auto relative px-4 sm:px-6">
           <Reveal className="relative bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border border-white/40 text-center px-6 sm:px-8 py-8 sm:py-10 lg:py-12 overflow-hidden">
-            {/* Top accent bar */}
+            {/* Top accent bar*/}
             <div aria-hidden="true" className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-600 via-emerald-600 to-purple-600" />
 
-            {/* Icon */}
+            {/* Icon*/}
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-600 via-emerald-600 to-purple-600 flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-lg shadow-blue-600/20">
               <GraduationCap size={20} className="sm:w-[24px] sm:h-[24px] text-white" aria-hidden="true" />
             </div>
@@ -476,7 +479,7 @@ function HomePage() {
               Register your account and wait for admin approval. Takes under 2 minutes.
             </p>
 
-            {/* CTA Buttons */}
+            {/* CTA Buttons*/}
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 type="button"

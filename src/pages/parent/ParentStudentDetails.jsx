@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PARENT STUDENT DETAILS PAGE
- * ============================================
- * 
+ *
  * Purpose: View detailed information about a child
  * Used by: Parent module routes
- * 
+ *
  * Features:
  * - Student profile information
  * - Academic details (class, section, admission)
@@ -14,7 +12,7 @@
  * - Attendance summary
  * - Fee summary
  * - Quick stats
- * 
+ *
  * Dependencies:
  * - react for component
  * - react-redux for state management
@@ -23,11 +21,11 @@
  * - @/components/ui/Badge for status indicators
  * - @/modules/parent/store/parentThunks for data fetching
  * - @/modules/parent/store/parentSlice for selectors
- * 
+ *
  * Usage:
  * <Route path="/parent/student-details" element={<ParentStudentDetails />} />
- * ============================================
- */
+ *
+*/
 
 import { EmptyState, LoadingState } from "@/components/shared/ListState";
 import { useEffect, useState } from "react";
@@ -63,6 +61,10 @@ import {
   selectParentLoading,
 } from "@/store/parent/parentSlice";
 
+/**
+ * Renders the parent student details component.
+ * Dispatches: fetchStudentById, fetchAttendanceStats, fetchFeeSummary.
+ */
 const ParentStudentDetails = () => {
   const dispatch = useDispatch();
   const selectedChild = useSelector(selectSelectedChild);
@@ -83,6 +85,9 @@ const ParentStudentDetails = () => {
 
   const childData = childDetails[selectedChild] || {};
 
+  /**
+   * Helper that handles format date.
+   */
   const formatDate = (date) => {
     if (!date) return "N/A";
     const d = new Date(date);
@@ -124,7 +129,7 @@ const ParentStudentDetails = () => {
         bgColor="bg-parent-light"
       />
 
-      {/* ─── Student Profile Header ────────────────────────────────────── */}
+      {/* ─── Student Profile Header*/}
       <Card>
         <div className="p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -156,7 +161,7 @@ const ParentStudentDetails = () => {
         </div>
       </Card>
 
-      {/* ─── Quick Stats ────────────────────────────────────────────────── */}
+      {/* ─── Quick Stats*/}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <Card className="p-4 text-center">
           <div className="flex items-center justify-center gap-2 text-blue-600">
@@ -197,7 +202,7 @@ const ParentStudentDetails = () => {
         </Card>
       </div>
 
-      {/* ─── Tab Navigation ────────────────────────────────────────────── */}
+      {/* ─── Tab Navigation*/}
       <div className="flex flex-wrap gap-2 border-b border-gray-200">
         <button
           onClick={() => setActiveTab("profile")}
@@ -240,7 +245,7 @@ const ParentStudentDetails = () => {
         </button>
       </div>
 
-      {/* ─── Profile Tab ────────────────────────────────────────────────── */}
+      {/* ─── Profile Tab*/}
       {activeTab === "profile" && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -338,7 +343,7 @@ const ParentStudentDetails = () => {
         </Card>
       )}
 
-      {/* ─── Academic Tab ────────────────────────────────────────────────── */}
+      {/* ─── Academic Tab*/}
       {activeTab === "academic" && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -381,7 +386,7 @@ const ParentStudentDetails = () => {
               </div>
             </div>
 
-            {/* ─── Attendance Summary ──────────────────────────────────── */}
+            {/* ─── Attendance Summary*/}
             <div className="mt-6 pt-6 border-t border-gray-200">
               <h4 className="text-sm font-semibold text-text-primary mb-3">Attendance Summary</h4>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -404,7 +409,7 @@ const ParentStudentDetails = () => {
               </div>
             </div>
 
-            {/* ─── Fee Summary ──────────────────────────────────────────── */}
+            {/* ─── Fee Summary*/}
             <div className="mt-6 pt-6 border-t border-gray-200">
               <h4 className="text-sm font-semibold text-text-primary mb-3">Fee Summary</h4>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -430,7 +435,7 @@ const ParentStudentDetails = () => {
         </Card>
       )}
 
-      {/* ─── Contact Tab ────────────────────────────────────────────────── */}
+      {/* ─── Contact Tab*/}
       {activeTab === "contact" && (
         <Card>
           <div className="p-4 sm:p-6">
@@ -469,7 +474,7 @@ const ParentStudentDetails = () => {
               </div>
             </div>
 
-            {/* ─── Parent/Guardian Information ──────────────────────────── */}
+            {/* ─── Parent/Guardian Information*/}
             <div className="mt-6 pt-6 border-t border-gray-200">
               <h4 className="text-sm font-semibold text-text-primary mb-3">Parent/Guardian Information</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">

@@ -1,11 +1,14 @@
-// src/services/settingsService.js
+/**
+ * API requests for the setting feature.
+ */
+
 
 import api from "@/lib/axiosInstance";
 
 const settingsService = {
   /**
    * GET /auth/profile
-   */
+*/
   getProfile: async () => {
     const { data } = await api.get("/auth/profile");
     return data;
@@ -13,7 +16,7 @@ const settingsService = {
 
   /**
    * PATCH /auth/profile
-   */
+*/
   updateProfile: async (profileData) => {
     const { data } = await api.patch(
       "/auth/profile",
@@ -24,7 +27,7 @@ const settingsService = {
 
   /**
    * PUT /auth/profile
-   */
+*/
   replaceProfile: async (profileData) => {
     const { data } = await api.put(
       "/auth/profile",
@@ -35,7 +38,7 @@ const settingsService = {
 
   /**
    * PUT /auth/change-password
-   */
+*/
   changePassword: async (passwordData) => {
     const { data } = await api.put(
       "/auth/change-password",

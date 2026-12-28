@@ -1,11 +1,9 @@
 /**
- * ============================================
  * PENDING APPROVAL PAGE
- * ============================================
- * 
+ *
  * Purpose: Show pending approval status for newly registered users
  * Used by: Users who have registered but not yet approved
- * 
+ *
  * Features:
  * - Real API integration with Redux
  * - Auto-checks approval status on load
@@ -13,15 +11,15 @@
  * - Uses sessionStorage for temporary credentials
  * - Toast notifications for status updates
  * - Role-based redirect mapping
- * 
+ *
  * Flow:
  * 1. User registers → credentials stored in sessionStorage
  * 2. User redirected to PendingApproval
  * 3. Auto-check status on page load
  * 4. If approved → redirect to dashboard
  * 5. If pending → show waiting screen with refresh button
- * ============================================
- */
+ *
+*/
 
 import { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -31,7 +29,7 @@ import { MoreHorizontal, Hourglass, RefreshCw, CheckCircle2, AlertCircle, ArrowL
 import Button from '@/components/ui/Button';
 import { loginUser, fetchUserProfile } from "@/store/auth/authThunks";
 
-// ─── Role redirect map ──────────────────────────────────────────────────────
+// ─── Role redirect map
 const ROLE_REDIRECTS = {
   admin: '/admin/dashboard',
   teacher: '/teacher/dashboard',
@@ -41,24 +39,24 @@ const ROLE_REDIRECTS = {
 
 /**
  * PendingApproval Component
- * 
+ *
  * @component
  * @returns {JSX.Element} Rendered pending approval page
- */
+*/
 function PendingApproval() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const { user, loading, error, isAuthenticated } = useSelector((state) => state.auth);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('info');
   const [isChecking, setIsChecking] = useState(false);
 
-  // ─── Toast Helpers ──────────────────────────────────────────────────────
+  // ─── Toast Helpers
   const showToastMessage = useCallback((message, type = 'info') => {
     setToastMessage(message);
     setToastType(type);
@@ -66,7 +64,7 @@ function PendingApproval() {
     setTimeout(() => setShowToast(false), 4000);
   }, []);
 
-  // ─── Effect 1: Auto-redirect if user is Active ──────────────────────────
+  // ─── Effect 1: Auto-redirect if user is Active
   useEffect(() => {
     if (isAuthenticated && user?.status === 'Active') {
       const role = user?.role_name?.toLowerCase();
@@ -75,7 +73,7 @@ function PendingApproval() {
     }
   }, [isAuthenticated, user, navigate]);
 
-  // ─── Effect 2: Auto-check status on page load ──────────────────────────
+  // ─── Effect 2: Auto-check status on page load
   useEffect(() => {
     const storedEmail = sessionStorage.getItem('pending_email');
     const storedPassword = sessionStorage.getItem('pending_password');
@@ -94,7 +92,7 @@ function PendingApproval() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run once on mount
 
-  // ─── Handler: Check Status ──────────────────────────────────────────────
+  // ─── Handler: Check Status
   const handleCheckStatus = useCallback(async () => {
     const storedEmail = sessionStorage.getItem('pending_email');
     const storedPassword = sessionStorage.getItem('pending_password');
@@ -128,7 +126,7 @@ function PendingApproval() {
     }
   }, [dispatch, navigate, showToastMessage, user?.status, isChecking]);
 
-  // ─── Handler: Back to Login ──────────────────────────────────────────────
+  // ─── Handler: Back to Login
   const handleBackToLogin = useCallback(() => {
     // Clear stored credentials
     sessionStorage.removeItem('pending_email');
@@ -136,12 +134,12 @@ function PendingApproval() {
     navigate('/login');
   }, [navigate]);
 
-  // ─── Render ──────────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 sm:px-6">
       <div className="w-full max-w-md space-y-6 text-center">
         
-        {/* Icon */}
+        {/* Icon*/}
         <div className="relative flex justify-center pt-2">
           <div
             className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center rounded-full bg-amber-50/80 [animation:pending-float_6s_ease-in-out_infinite]!"
@@ -156,7 +154,7 @@ function PendingApproval() {
           </div>
         </div>
 
-        {/* Heading */}
+        {/* Heading*/}
         <div>
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Account Under Review</h2>
           <p className="mt-2 text-sm md:text-base text-gray-600 px-2">
@@ -166,13 +164,13 @@ function PendingApproval() {
           </p>
         </div>
 
-        {/* Status badge */}
+        {/* Status badge*/}
         <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-700">
           <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
           Status: Pending Verification
         </div>
 
-        {/* Redux Error (if any) */}
+        {/* Redux Error (if any)*/}
         {error && (
           <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 border border-red-200">
             <div className="flex items-center gap-2">
@@ -182,7 +180,7 @@ function PendingApproval() {
           </div>
         )}
 
-        {/* Refresh Status button */}
+        {/* Refresh Status button*/}
         <Button
           type="button"
           fullWidth
@@ -200,7 +198,7 @@ function PendingApproval() {
           {isChecking || loading ? 'Checking...' : 'Refresh Status'}
         </Button>
 
-        {/* Back to Login */}
+        {/* Back to Login*/}
         <Button
           variant="secondary"
           type="button"
@@ -212,7 +210,7 @@ function PendingApproval() {
           Back to Login
         </Button>
 
-        {/* Toast */}
+        {/* Toast*/}
         {showToast && (
           <div className="fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 max-w-full md:max-w-md animate-in slide-in-from-bottom-4 duration-300">
             <div className={`flex items-center gap-2 rounded-xl px-4 md:px-5 py-3 text-xs md:text-sm font-medium shadow-lg ${

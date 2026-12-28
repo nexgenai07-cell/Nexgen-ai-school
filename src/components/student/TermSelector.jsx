@@ -1,26 +1,23 @@
-// src/components/TermSelector.jsx
 
 /**
- * ============================================
  * TERM SELECTOR COMPONENT
- * ============================================
- * 
+ *
  * Purpose: Allows filtering grades by term
  * Used by: Parent grades pages
- * 
+ *
  * Features:
  * - Dropdown to select academic term
  * - Shows available terms from API data
  * - Displays selected term count
- * 
+ *
  * API Fields Used:
  * - term from results data
  * - term_name from results data
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -34,8 +31,11 @@ import {
   setSelectedTerm,
 } from "@/store/parent/parentSlice";
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 
+/**
+ * Loads term from result.
+ */
 const getTermFromResult = (result) => {
   // Try different possible field names for term
   return result.term || 
@@ -47,6 +47,9 @@ const getTermFromResult = (result) => {
          "General";
 };
 
+/**
+ * Helper that handles format term display.
+ */
 const formatTermDisplay = (term) => {
   if (!term || term === "All Terms") return "All Terms";
   // Format: "2025-26 Term 1" -> "Term 1 (2025-26)"
@@ -58,15 +61,19 @@ const formatTermDisplay = (term) => {
   return term;
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the term selector component.
+ * Dispatches: setSelectedTerm.
+ */
 const TermSelector = ({ onTermChange, className = "" }) => {
   const dispatch = useDispatch();
   const grades = useSelector(selectGrades);
   const selectedChild = useSelector(selectSelectedChild);
   const selectedTerm = useSelector(selectSelectedTerm);
 
-  // ─── Get unique terms from grades ──────────────────────────────────
+  // ─── Get unique terms from grades
   const availableTerms = useMemo(() => {
     if (!grades || grades.length === 0) {
       return ["All Terms"];
@@ -87,7 +94,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
     return ["All Terms", ...Array.from(terms)];
   }, [grades, selectedChild]);
 
-  // ─── Count grades per term ──────────────────────────────────────────
+  // ─── Count grades per term
   const termCounts = useMemo(() => {
     const counts = {};
     const childGrades = selectedChild 
@@ -102,7 +109,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
     return counts;
   }, [grades, selectedChild]);
 
-  // ─── Handle term change ─────────────────────────────────────────────
+  // ─── Handle term change
   const handleTermChange = (e) => {
     const term = e.target.value;
     const termValue = term === "All Terms" ? null : term;
@@ -112,7 +119,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
     }
   };
 
-  // ─── Clear term filter ──────────────────────────────────────────────
+  // ─── Clear term filter
   const handleClearTerm = () => {
     dispatch(setSelectedTerm(null));
     if (onTermChange) {
@@ -120,7 +127,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
     }
   };
 
-  // ─── If no grades, show message ─────────────────────────────────────
+  // ─── If no grades, show message
   if (!grades || grades.length === 0) {
     return (
       <div className={`bg-white rounded-xl border border-gray-200 p-4 ${className}`}>
@@ -139,7 +146,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
       className={`relative ${className}`}
     >
       <div className="flex flex-wrap items-center gap-3">
-        {/* ─── Term Dropdown ──────────────────────────────────────────── */}
+        {/* ─── Term Dropdown*/}
         <div className="relative flex-1 min-w-[180px]">
           <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <Calendar className="w-4 h-4" />
@@ -162,7 +169,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
           <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
         </div>
 
-        {/* ─── Clear Filter Button ────────────────────────────────────── */}
+        {/* ─── Clear Filter Button*/}
         <AnimatePresence>
           {selectedTerm && selectedTerm !== "All Terms" && (
             <motion.button
@@ -178,7 +185,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
           )}
         </AnimatePresence>
 
-        {/* ─── Term Count Badge ───────────────────────────────────────── */}
+        {/* ─── Term Count Badge*/}
         {selectedTerm && selectedTerm !== "All Terms" && (
           <motion.span
             initial={{ opacity: 0, scale: 0.8 }}
@@ -189,7 +196,7 @@ const TermSelector = ({ onTermChange, className = "" }) => {
           </motion.span>
         )}
 
-        {/* ─── Total Results ──────────────────────────────────────────── */}
+        {/* ─── Total Results*/}
         <span className="text-xs text-gray-400 ml-auto flex items-center gap-1">
           <Layers className="w-3.5 h-3.5" />
           Total: {grades.length} {selectedChild ? '• Selected child' : ''}

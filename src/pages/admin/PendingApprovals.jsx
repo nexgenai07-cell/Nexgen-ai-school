@@ -1,4 +1,9 @@
-// src/modules/admin/pages/PendingApprovals.jsx
+/**
+ * Pending approvals view.
+ *
+ * Data comes from: @/api/roles/admin.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -47,6 +52,9 @@ const ROLE_COLORS = {
   staff: "from-slate-500 to-gray-500",
 };
 
+/**
+ * Loads mock pending users.
+ */
 const getMockPendingUsers = () => [
   {
     id: 1,
@@ -83,7 +91,7 @@ const getMockPendingUsers = () => [
   }
 ];
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const PendingApprovals = () => {
   const [pendingUsers, setPendingUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -98,13 +106,13 @@ const PendingApprovals = () => {
   const [toast, setToast] = useState(null);
   const itemsPerPage = 5;
 
-  // ─── Toast ──────────────────────────────────────────────────────────────
+  // ─── Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Pending Approvals ──────────────────────────────────────────
+  // ─── Fetch Pending Approvals
   const fetchPendingApprovals = useCallback(async () => {
     setLoading(true);
     try {
@@ -148,7 +156,7 @@ const PendingApprovals = () => {
     showToast("Pending approvals refreshed", "success");
   }, [fetchPendingApprovals, showToast]);
 
-  // ─── Action Handlers ──────────────────────────────────────────────────
+  // ─── Action Handlers
   const handleApprove = useCallback(async () => {
     if (!selectedUser) return;
     setSaving(true);
@@ -193,7 +201,7 @@ const PendingApprovals = () => {
     setRejectDialogOpen(true);
   }, []);
 
-  // ─── Filter Logic ────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredUsers = useMemo(() => {
     let filtered = pendingUsers;
     
@@ -209,12 +217,12 @@ const PendingApprovals = () => {
     return filtered;
   }, [pendingUsers, debouncedSearchTerm]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const pageItems = filteredUsers.slice(startIndex, startIndex + itemsPerPage);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     total: pendingUsers.length,
     students: pendingUsers.filter(u => u.role === 'student').length,
@@ -240,7 +248,7 @@ const PendingApprovals = () => {
     setCurrentPage(1);
   }, []);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -264,7 +272,7 @@ const PendingApprovals = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -287,7 +295,7 @@ const PendingApprovals = () => {
           }
         />
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-amber-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Pending</p>
@@ -312,7 +320,7 @@ const PendingApprovals = () => {
         </div>
 
         <Card className="p-0 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
-          {/* Header with search */}
+          {/* Header with search*/}
           <div className="p-3 sm:p-4 md:p-6 border-b border-gray-100 bg-gray-50/60">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row gap-3">
@@ -346,7 +354,7 @@ const PendingApprovals = () => {
             </div>
           </div>
 
-          {/* Pending Users List */}
+          {/* Pending Users List*/}
           <div className="divide-y divide-gray-100">
             {pageItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 md:py-16">
@@ -373,7 +381,7 @@ const PendingApprovals = () => {
               </div>
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   {pageItems.map((user) => {
                     const RoleIcon = ROLE_ICON[user.role] || User;
@@ -439,7 +447,7 @@ const PendingApprovals = () => {
                   })}
                 </div>
 
-                {/* Desktop List View */}
+                {/* Desktop List View*/}
                 <div className="hidden md:block">
                   {pageItems.map((user) => {
                     const RoleIcon = ROLE_ICON[user.role] || User;
@@ -509,7 +517,7 @@ const PendingApprovals = () => {
             )}
           </div>
 
-          {/* Pagination */}
+          {/* Pagination*/}
           {totalPages > 1 && (
             <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
               <span className="text-xs sm:text-sm text-gray-500">
@@ -549,7 +557,7 @@ const PendingApprovals = () => {
         </Card>
       </div>
 
-      {/* Approve Dialog */}
+      {/* Approve Dialog*/}
       {approveDialogOpen && selectedUser && (
         <ConfirmDialog
           open={true}
@@ -565,7 +573,7 @@ const PendingApprovals = () => {
         />
       )}
 
-      {/* Reject Dialog */}
+      {/* Reject Dialog*/}
       {rejectDialogOpen && selectedUser && (
         <ConfirmDialog
           open={true}
@@ -581,7 +589,7 @@ const PendingApprovals = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

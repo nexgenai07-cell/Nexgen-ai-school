@@ -1,23 +1,20 @@
-// src/routes/StudentRoutes.jsx
 /**
- * ============================================
  * STUDENT ROUTES
- * ============================================
- * 
+ *
  * Purpose: Student module route definitions
  * Used by: Main App Router
- * 
+ *
  * Features:
  * - Role-based access control (Student only)
  * - Nested routes under student dashboard
  * - All student-facing pages and features
  * - Routes array for better maintainability
- * 
+ *
  * Dependencies:
  * - react-router-dom for routing
  * - RoleRoute for role-based protection
  * - Student module page components
- * 
+ *
  * Routes:
  * - /student/dashboard       → Student dashboard overview
  * - /student/profile         → View and edit profile
@@ -39,8 +36,8 @@
  * - /student/documents       → View uploaded documents
  * - /student/analytics       → View predictions & recommendations
  * - /student/chat            → AI Chat Assistant
- * ============================================
- */
+ *
+*/
 
 import { lazy } from "react";
 import { Route } from "react-router-dom";
@@ -67,29 +64,27 @@ const Documents = lazy(() => import("@/pages/student/Documents"));
 const Analytics = lazy(() => import("@/pages/student/Analytics"));
 const Chat = lazy(() => import("@/pages/student/Chat"));
 
-// ─── Student Pages ──────────────────────────────────────────────────────
+// ─── Student Pages
 // Import BehaviorLogs from Security.jsx (the component is exported as BehaviorLogs)
 
-// ─── Routes Configuration ──────────────────────────────────────────────
+// ─── Routes Configuration
 
 /**
- * ============================================
  * STUDENT ROUTES CONFIGURATION
- * ============================================
- * 
+ *
  * Array of route objects for easier maintenance
  * Add new routes here and they'll be automatically included
- * 
+ *
  * @type {Array<{path: string, element: JSX.Element}>}
- */
+*/
 const studentRouteConfig = [
-  // ─── Dashboard ────────────────────────────────────────────────────
+  // ─── Dashboard
   { path: "/student/dashboard", element: <StudentDashboard /> },
   
-  // ─── Profile ──────────────────────────────────────────────────────
+  // ─── Profile
   { path: "/student/profile", element: <Profile /> },
   
-  // ─── Academic ─────────────────────────────────────────────────────
+  // ─── Academic
   { path: "/student/attendance", element: <Attendance /> },
   { path: "/student/assignments", element: <Assignments /> },
   { path: "/student/submissions", element: <Submissions /> },
@@ -97,46 +92,44 @@ const studentRouteConfig = [
   { path: "/student/report-card", element: <ReportCard /> },
   { path: "/student/timetable", element: <Timetable /> },
   
-  // ─── Financial ────────────────────────────────────────────────────
+  // ─── Financial
   { path: "/student/fees", element: <FeesPayments /> },
   
-  // ─── Extracurricular ──────────────────────────────────────────────
+  // ─── Extracurricular
   { path: "/student/events", element: <Events /> },
   { path: "/student/transport", element: <Transport /> },
   { path: "/student/library", element: <Library /> },
   { path: "/student/canteen", element: <Canteen /> },
   
-  // ─── Communication ────────────────────────────────────────────────
+  // ─── Communication
   { path: "/student/complaints", element: <StudentComplaint /> },
   { path: "/student/notifications", element: <StudentNotification /> },
   
-  // ─── Settings & Security ──────────────────────────────────────────
+  // ─── Settings & Security
   { path: "/student/settings", element: <StudentSettings /> },
   // Keep the route as /student/security but render BehaviorLogs component
   { path: "/student/security", element: <BehaviorLogs /> },
   
-  // ─── Documents & Analytics ────────────────────────────────────────
+  // ─── Documents & Analytics
   { path: "/student/documents", element: <Documents /> },
   { path: "/student/analytics", element: <Analytics /> },
   
-  // ─── AI Chat ──────────────────────────────────────────────────────
+  // ─── AI Chat
   { path: "/student/chat", element: <Chat /> },
 ];
 
 /**
- * ============================================
  * STUDENT ROUTES
- * ============================================
- * 
+ *
  * Generates Route elements from the configuration array
  * All routes are wrapped with RoleRoute for protection
- * 
- * ⚠️ NOTE: Layout is handled by AppRoutes.jsx
+ *
+ *  NOTE: Layout is handled by AppRoutes.jsx
  * DO NOT add DashboardLayout here - it will cause double sidebar!
- * 
+ *
  * @returns {JSX.Element} Student route configuration
- * ============================================
- */
+ *
+*/
 const StudentRoutes = (
   <Route
     element={

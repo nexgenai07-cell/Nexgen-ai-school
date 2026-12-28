@@ -1,16 +1,14 @@
 /**
- * ============================================
  * FORGOT PASSWORD PAGE
- * ============================================
- * 
+ *
  * Purpose: Allow users to reset their password via email OTP
  * Used by: All users (admin, teacher, student, parent)
- * 
+ *
  * Flow:
  * 1. User enters email → Request OTP
  * 2. User enters 6-digit OTP + new password
  * 3. OTP verified → Password reset → Success page
- * 
+ *
  * Features:
  * - Email input with validation
  * - OTP input with auto-focus and paste support
@@ -19,8 +17,8 @@
  * - Show/hide password toggle
  * - Step-by-step flow (email → reset → done)
  * - Redux integration for API calls
- * ============================================
- */
+ *
+*/
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -37,15 +35,15 @@ const RESEND_SECONDS = 30;
 
 /**
  * ForgotPassword Component
- * 
+ *
  * @component
  * @returns {JSX.Element} Rendered forgot password page
- */
+*/
 function ForgotPassword() {
   const dispatch = useDispatch();
   const { loading } = useSelector((state) => state.auth);
 
-  // ─── Steps: 'email' | 'reset' | 'done' ──────────────────────────────
+  // ─── Steps: 'email' | 'reset' | 'done'
   const [step, setStep] = useState('email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(''));
@@ -59,14 +57,14 @@ function ForgotPassword() {
 
   const otpRefs = useRef([]);
 
-  // ─── Countdown for Resend OTP ──────────────────────────────────────
+  // ─── Countdown for Resend OTP
   useEffect(() => {
     if (resendTimer <= 0) return;
     const id = setTimeout(() => setResendTimer((t) => t - 1), 1000);
     return () => clearTimeout(id);
   }, [resendTimer]);
 
-  // ─── Step 1: Send OTP ──────────────────────────────────────────────
+  // ─── Step 1: Send OTP
   const handleSendOtp = useCallback(async (e) => {
     e.preventDefault();
     setError('');
@@ -88,7 +86,7 @@ function ForgotPassword() {
     }
   }, [dispatch, email]);
 
-  // ─── Resend OTP ──────────────────────────────────────────────────────
+  // ─── Resend OTP
   const handleResendOtp = useCallback(async () => {
     if (resendTimer > 0 || isResending) return;
     setIsResending(true);
@@ -104,7 +102,7 @@ function ForgotPassword() {
     }
   }, [dispatch, email, resendTimer, isResending]);
 
-  // ─── OTP Box Handlers ──────────────────────────────────────────────
+  // ─── OTP Box Handlers
   const handleOtpChange = useCallback((index, value) => {
     if (!/^[0-9]?$/.test(value)) return;
     setError('');
@@ -136,7 +134,7 @@ function ForgotPassword() {
     otpRefs.current[focusIndex]?.focus();
   }, []);
 
-  // ─── Step 2: Verify OTP + Reset Password ────────────────────────────
+  // ─── Step 2: Verify OTP + Reset Password
   const handleResetPassword = useCallback(async (e) => {
     e.preventDefault();
     setError('');
@@ -168,7 +166,7 @@ function ForgotPassword() {
     }
   }, [dispatch, email, otp, newPassword, confirmPassword]);
 
-  // ─── Go Back to Email Step ──────────────────────────────────────────
+  // ─── Go Back to Email Step
   const goBackToEmail = useCallback(() => {
     setStep('email');
     setError('');
@@ -177,7 +175,7 @@ function ForgotPassword() {
     setConfirmPassword('');
   }, []);
 
-  // ─── Step 3: Done ──────────────────────────────────────────────────
+  // ─── Step 3: Done
   if (step === 'done') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 sm:px-6">
@@ -206,7 +204,7 @@ function ForgotPassword() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 sm:px-6">
       <div className="w-full max-w-md space-y-6">
-        {/* ── Back Button (Reset Step Only) ── */}
+        {/* ── Back Button (Reset Step Only) ──*/}
         {step === 'reset' && (
           <button
             onClick={goBackToEmail}
@@ -218,7 +216,7 @@ function ForgotPassword() {
           </button>
         )}
 
-        {/* ── Header ── */}
+        {/* ── Header ──*/}
         <div>
           {step === 'email' && (
             <>
@@ -239,14 +237,14 @@ function ForgotPassword() {
           )}
         </div>
 
-        {/* ── Error Message ── */}
+        {/* ── Error Message ──*/}
         {error && (
           <div className="rounded-xl bg-red-50 px-4 py-3 text-sm md:text-base text-red-600 border border-red-200">
             {error}
           </div>
         )}
 
-        {/* ── Step 1: Email Form ── */}
+        {/* ── Step 1: Email Form ──*/}
         {step === 'email' && (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <Input
@@ -266,10 +264,10 @@ function ForgotPassword() {
           </form>
         )}
 
-        {/* ── Step 2: OTP + New Password ── */}
+        {/* ── Step 2: OTP + New Password ──*/}
         {step === 'reset' && (
           <form onSubmit={handleResetPassword} className="space-y-5">
-            {/* OTP Inputs */}
+            {/* OTP Inputs*/}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
                 Verification Code
@@ -295,7 +293,7 @@ function ForgotPassword() {
               </div>
             </div>
 
-            {/* Resend OTP */}
+            {/* Resend OTP*/}
             <div className="text-center text-sm text-gray-600">
               {resendTimer > 0 ? (
                 <>Resend code in <span className="font-medium text-gray-800">{resendTimer}s</span></>
@@ -311,10 +309,10 @@ function ForgotPassword() {
               )}
             </div>
 
-            {/* Divider */}
+            {/* Divider*/}
             <hr className="border-gray-200" />
 
-            {/* New Password */}
+            {/* New Password*/}
             <div className="space-y-1">
               <Input
                 label="New Password"
@@ -368,7 +366,7 @@ function ForgotPassword() {
           </form>
         )}
 
-        {/* ── Back to Login ── */}
+        {/* ── Back to Login ──*/}
         <p className="text-center text-sm text-gray-600">
           Remembered your password?{' '}
           <Link to="/login" className="font-medium text-blue-600 hover:text-blue-700 transition-colors">

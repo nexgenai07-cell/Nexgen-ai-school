@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Submissions.jsx
+/**
+ * Submissions view.
+ *
+ * Data comes from: @/api/assignments.api, @/api/users.api
+ */
+
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -25,7 +30,7 @@ import * as assignmentsEndpoints from "@/api/assignments.api";
 import * as usersEndpoints from "@/api/users.api";
 
 
-// ─── Helper Functions ──────────────────────────────────────────────────
+// ─── Helper Functions
 const getStatusBadge = (status) => {
   switch(status?.toLowerCase()) {
     case 'graded':
@@ -41,6 +46,9 @@ const getStatusBadge = (status) => {
   }
 };
 
+/**
+ * Loads status icon.
+ */
 const getStatusIcon = (status) => {
   switch(status?.toLowerCase()) {
     case 'graded':
@@ -56,11 +64,17 @@ const getStatusIcon = (status) => {
   }
 };
 
+/**
+ * Loads status label.
+ */
 const getStatusLabel = (status) => {
   if (!status) return "Unknown";
   return status.charAt(0).toUpperCase() + status.slice(1);
 };
 
+/**
+ * Loads grade color.
+ */
 const getGradeColor = (grade) => {
   if (!grade || grade === '-') return 'bg-gray-50 text-gray-700 border-gray-200';
   const gradeMap = {
@@ -79,11 +93,17 @@ const getGradeColor = (grade) => {
   return gradeMap[grade] || 'bg-gray-50 text-gray-700 border-gray-200';
 };
 
+/**
+ * Loads initials.
+ */
 const getInitials = (name) => {
   if (!name) return "S";
   return name.charAt(0).toUpperCase();
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -97,7 +117,7 @@ const formatDate = (dateString) => {
   }
 };
 
-// ─── Submission Detail Modal ─────────────────────────────────────────────
+// ─── Submission Detail Modal
 const SubmissionDetailModal = ({ submission, onClose, onEdit }) => {
   if (!submission) return null;
 
@@ -196,7 +216,7 @@ const SubmissionDetailModal = ({ submission, onClose, onEdit }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 const Submissions = () => {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -215,13 +235,13 @@ const Submissions = () => {
   const [toast, setToast] = useState(null);
   const itemsPerPage = 10;
 
-  // ─── Toast ──────────────────────────────────────────────────────────
+  // ─── Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
   }, []);
 
-  // ─── Fetch Submissions ──────────────────────────────────────────────────
+  // ─── Fetch Submissions
   const fetchSubmissions = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
@@ -250,7 +270,7 @@ const Submissions = () => {
     }
   }, [currentPage, debouncedSearchTerm, filterStatus, filterSubject, filterAssignment, itemsPerPage, showToast]);
 
-  // ─── Fetch Related Data ───────────────────────────────────────────────
+  // ─── Fetch Related Data
   const fetchRelatedData = useCallback(async () => {
     try {
       const assignmentsRes = await assignmentsEndpoints.fetchAssignments();
@@ -266,26 +286,26 @@ const Submissions = () => {
     }
   }, []);
 
-  // ─── Initial Fetch ─────────────────────────────────────────────────────
+  // ─── Initial Fetch
   useEffect(() => {
     fetchSubmissions();
     fetchRelatedData();
   }, []);
 
-  // ─── Fetch on filter change ──────────────────────────────────────────
+  // ─── Fetch on filter change
   useEffect(() => {
     if (!loading) {
       fetchSubmissions();
     }
   }, [currentPage, searchTerm, filterStatus, filterSubject, filterAssignment]);
 
-  // ─── Clear Search ──────────────────────────────────────────────────
+  // ─── Clear Search
   const clearSearch = useCallback(() => {
     setSearchTerm("");
     setCurrentPage(1);
   }, []);
 
-  // ─── Filter Logic ──────────────────────────────────────────────────────
+  // ─── Filter Logic
   const filteredSubmissions = useMemo(() => {
     return submissions.filter(s => {
       const studentName = s.student ? String(s.student) : "";
@@ -312,7 +332,7 @@ const Submissions = () => {
     setCurrentPage(1);
   }, []);
 
-  // ─── Stats ──────────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => {
     const total = submissions.length;
     const graded = submissions.filter(s => s.status === 'graded').length;
@@ -330,13 +350,13 @@ const Submissions = () => {
     return { total, graded, pending, rejected, averageGrade };
   }, [submissions]);
 
-  // ─── Open Detail Modal ────────────────────────────────────────────────
+  // ─── Open Detail Modal
   const openDetail = useCallback((submission) => {
     setSelectedSubmission(submission);
     setDetailModalOpen(true);
   }, []);
 
-  // ─── Refresh Data ─────────────────────────────────────────────────────
+  // ─── Refresh Data
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchSubmissions();
@@ -344,7 +364,7 @@ const Submissions = () => {
     showToast("Submissions refreshed", "success");
   }, [fetchSubmissions, fetchRelatedData, showToast]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading) {
     return (
       <FadeIn>
@@ -363,7 +383,7 @@ const Submissions = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -392,7 +412,7 @@ const Submissions = () => {
           </div>
         )}
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total</p>
@@ -489,7 +509,7 @@ const Submissions = () => {
               <EmptyState icon={FileText} title={searchTerm ? "No submissions match your search" : "No submissions found"} description={searchTerm ? "Try adjusting your search terms" : "Waiting for student submissions"} />
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((submission) => (
@@ -538,7 +558,7 @@ const Submissions = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -610,7 +630,7 @@ const Submissions = () => {
                               </button>
                               {submission.file && (
                                 <button 
-                                  onClick={(e) => { e.stopPropagation(); /* Handle download */ }}
+                                  onClick={(e) => { e.stopPropagation(); /* Handle download*/ }}
                                   className="p-2 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-emerald-600 transition-all"
                                   title="Download"
                                 >
@@ -639,7 +659,7 @@ const Submissions = () => {
         </Card>
       </div>
 
-      {/* Detail Modal */}
+      {/* Detail Modal*/}
       {detailModalOpen && selectedSubmission && (
         <SubmissionDetailModal
           submission={selectedSubmission}
@@ -654,7 +674,7 @@ const Submissions = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

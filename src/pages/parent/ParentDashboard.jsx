@@ -1,24 +1,21 @@
-// src/modules/parent/pages/ParentDashboard.jsx
 
 /**
- * ============================================
  * PARENT DASHBOARD - COMPLETE
- * ============================================
- * 
+ *
  * Purpose: Main dashboard for parent users
  * Used by: Parent module routes
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - user_name from parent profile (read-only)
  * - student_name from parent links (read-only)
  * - class_name from student data (read-only)
  * - teacher_name from behavior logs (read-only)
  * - sender_name from notifications (read-only)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { styleRef } from "@/utils/styleRef";
 import { EmptyState } from "@/components/shared/ListState";
@@ -47,7 +44,7 @@ import {
 import PageHeader from "@/components/layouts/PageHeader";
 import Card from "@/components/ui/Card";
 
-// ─── Thunks ──────────────────────────────────────────────────────────
+// ─── Thunks
 import {
   fetchProfile,
   fetchParentLinks,
@@ -64,14 +61,17 @@ import {
   fetchBehaviorLogs,
 } from "@/store/parent/parentThunks";
 
-// ─── Selectors ──────────────────────────────────────────────────────
+// ─── Selectors
 import { selectParentProfile, selectParentLinks, selectSelectedChild, selectAttendanceStats, selectGradeSummary, selectUpcomingEvents, selectFeeSummary, selectParentLoading, selectParentError } from "@/store/parent/parentSlice";
 
-// ─── Actions ──────────────────────────────────────────────────────
+// ─── Actions
 import { setSelectedChild } from "@/store/parent/parentSlice";
 
-// ─── Toast ─────────────────────────────────────────────────────────────
+// ─── Toast
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -99,8 +99,11 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Child Selector Component ─────────────────────────────────────────
+// ─── Child Selector Component
 
+/**
+ * Renders the child selector component.
+ */
 const ChildSelector = ({ children, selectedChild, onSelect, loading }) => {
   if (loading) {
     return (
@@ -119,7 +122,7 @@ const ChildSelector = ({ children, selectedChild, onSelect, loading }) => {
     );
   }
 
-  // ✅ Get student_name from API
+  //  Get student_name from API
   const getChildName = (child) => {
     return child.student_name || child.student?.name || `Child ${child.id}`;
   };
@@ -164,8 +167,11 @@ const ChildSelector = ({ children, selectedChild, onSelect, loading }) => {
   );
 };
 
-// ─── Dashboard Stats Component ─────────────────────────────────────────
+// ─── Dashboard Stats Component
 
+/**
+ * Renders the dashboard stats component.
+ */
 const DashboardStats = ({ stats, loading }) => {
   if (loading) {
     return (
@@ -245,8 +251,11 @@ const DashboardStats = ({ stats, loading }) => {
   );
 };
 
-// ─── Attendance Summary Card ──────────────────────────────────────────
+// ─── Attendance Summary Card
 
+/**
+ * Renders the attendance summary card component.
+ */
 const AttendanceSummaryCard = ({ stats }) => {
   const navigate = useNavigate();
   
@@ -292,8 +301,11 @@ const AttendanceSummaryCard = ({ stats }) => {
   );
 };
 
-// ─── Grade Summary Card ──────────────────────────────────────────────
+// ─── Grade Summary Card
 
+/**
+ * Renders the grade summary card component.
+ */
 const GradeSummaryCard = ({ summary }) => {
   const navigate = useNavigate();
   
@@ -340,8 +352,11 @@ const GradeSummaryCard = ({ summary }) => {
   );
 };
 
-// ─── Active Events Card ──────────────────────────────────────────────
+// ─── Active Events Card
 
+/**
+ * Renders the active events card component.
+ */
 const ActiveEventsCard = ({ events }) => {
   const navigate = useNavigate();
   
@@ -393,13 +408,17 @@ const ActiveEventsCard = ({ events }) => {
   );
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the parent dashboard component.
+ * Dispatches: fetchProfile, fetchParentLinks, fetchAttendance, fetchAttendanceStats, fetchResults, fetchGradeSummary, fetchEvents, fetchEventParticipations, fetchFees, fetchFeeSummary, fetchNotifications, fetchBehaviorLogs, fetchStudentById, setSelectedChild.
+ */
 const ParentDashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // ─── Redux State ────────────────────────────────────────────────────
+  // ─── Redux State
   const profile = useSelector(selectParentProfile);
   const children = useSelector(selectParentLinks);
   const selectedChild = useSelector(selectSelectedChild);
@@ -410,11 +429,11 @@ const ParentDashboard = () => {
   const loading = useSelector(selectParentLoading);
   const error = useSelector(selectParentError);
 
-  // ─── Local State ─────────────────────────────────────────────────────
+  // ─── Local State
   const [toast, setToast] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // ─── GSAP Refs ───────────────────────────────────────────────────────
+  // ─── GSAP Refs
   const containerRef = useRef(null);
   const bannerRef = useRef(null);
   const greetingRef = useRef(null);
@@ -425,7 +444,7 @@ const ParentDashboard = () => {
   const statsRef = useRef(null);
   const cardsRef = useRef(null);
 
-  // ─── Data Fetching ───────────────────────────────────────────────────
+  // ─── Data Fetching
   const loadData = async () => {
     try {
       await Promise.all([
@@ -452,14 +471,14 @@ const ParentDashboard = () => {
     loadData();
   }, [dispatch]);
 
-  // ─── Load child details when selected ──────────────────────────────
+  // ─── Load child details when selected
   useEffect(() => {
     if (selectedChild) {
       dispatch(fetchStudentById(selectedChild));
     }
   }, [dispatch, selectedChild]);
 
-  // ─── Refresh ──────────────────────────────────────────────────────
+  // ─── Refresh
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadData();
@@ -467,12 +486,12 @@ const ParentDashboard = () => {
     setToast({ message: "Dashboard refreshed", type: "info" });
   };
 
-  // ─── Select Child ──────────────────────────────────────────────────
+  // ─── Select Child
   const handleSelectChild = (childId) => {
     dispatch(setSelectedChild(childId));
   };
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good Morning";
@@ -489,12 +508,12 @@ const ParentDashboard = () => {
     });
   }, []);
 
-  // ─── Get parent name from API ──────────────────────────────────────
-  // ✅ user_name from profile
+  // ─── Get parent name from API
+  //  user_name from profile
   const parentName = profile?.user_name || profile?.full_name || profile?.name || "Parent";
   const firstName = parentName.split(' ')[0] || "Parent";
 
-  // ─── Stats ───────────────────────────────────────────────────────────
+  // ─── Stats
   const stats = useMemo(() => ({
     totalChildren: children?.length || 0,
     attendanceRate: attendanceStats?.percentage || 0,
@@ -504,7 +523,7 @@ const ParentDashboard = () => {
     presentDays: attendanceStats?.present_days || attendanceStats?.present || 0,
   }), [children, attendanceStats, feeSummary, upcomingEvents]);
 
-  // ─── Entrance Animations ─────────────────────────────────────────────
+  // ─── Entrance Animations
   useEffect(() => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -583,7 +602,7 @@ const ParentDashboard = () => {
     return () => ctx.revert();
   }, []);
 
-  // ─── Debug: Log API fields ──────────────────────────────────────────
+  // ─── Debug: Log API fields
   useEffect(() => {
     if (profile) {
     }
@@ -591,7 +610,7 @@ const ParentDashboard = () => {
     }
   }, [profile, children]);
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
   if (loading && children.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 p-4 lg:p-6">
@@ -609,7 +628,7 @@ const ParentDashboard = () => {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
   return (
     <div ref={containerRef} className="min-h-screen bg-gray-50/50 p-4 lg:p-6">
       <AnimatePresence>
@@ -622,7 +641,7 @@ const ParentDashboard = () => {
         )}
       </AnimatePresence>
 
-      {/* ─── Page Header ────────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader 
         title="Dashboard" 
         subtitle={`${greeting}, ${firstName}! Here's an overview of your children's progress.`}
@@ -646,7 +665,7 @@ const ParentDashboard = () => {
         }
       />
 
-      {/* ─── Error Message ────────────────────────────────────────────── */}
+      {/* ─── Error Message*/}
       {error && (
         <div className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4">
           <div className="flex items-start gap-3">
@@ -659,13 +678,13 @@ const ParentDashboard = () => {
         </div>
       )}
 
-      {/* ─── Header Banner ───────────────────────────────────────────────── */}
+      {/* ─── Header Banner*/}
       <div
         ref={bannerRef}
         className="mt-4 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-200"
       >
         <div className="flex flex-col lg:flex-row items-center gap-6 p-6 md:p-8">
-          {/* Left Side */}
+          {/* Left Side*/}
           <div className="flex-1 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-3">
               <h1 ref={greetingRef} className="text-2xl md:text-3xl font-bold leading-tight">
@@ -683,7 +702,7 @@ const ParentDashboard = () => {
             </div>
           </div>
 
-          {/* Right Animation */}
+          {/* Right Animation*/}
           <div
             ref={animationRef}
             className="w-32 h-32 md:w-40 md:h-40 lg:w-48 lg:h-48 shrink-0"
@@ -698,24 +717,24 @@ const ParentDashboard = () => {
         </div>
       </div>
 
-      {/* ─── Child Selector ────────────────────────────────────────────── */}
+      {/* ─── Child Selector*/}
       <div ref={selectorRef} className="mt-6">
         <ChildSelector selectedChild={selectedChild} onSelect={handleSelectChild} loading={loading}>{children}</ChildSelector>
       </div>
 
-      {/* ─── Dashboard Stats ────────────────────────────────────────────── */}
+      {/* ─── Dashboard Stats*/}
       <div ref={statsRef} className="mt-6">
         <DashboardStats stats={stats} loading={loading} />
       </div>
 
-      {/* ─── Dashboard Cards ────────────────────────────────────────────── */}
+      {/* ─── Dashboard Cards*/}
       <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
         <AttendanceSummaryCard stats={stats} />
         <GradeSummaryCard summary={gradeSummary} />
         <ActiveEventsCard events={upcomingEvents} />
       </div>
 
-      {/* ─── Quick Actions ────────────────────────────────────────────── */}
+      {/* ─── Quick Actions*/}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -751,7 +770,7 @@ const ParentDashboard = () => {
         </div>
       </motion.div>
 
-      {/* ─── Footer ────────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

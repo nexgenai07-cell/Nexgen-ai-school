@@ -1,4 +1,9 @@
-// src/modules/admin/pages/Subjects.jsx
+/**
+ * Subjects view.
+ *
+ * Data comes from: @/api/academics.api
+ */
+
 import { useListQuery } from "@/hooks/useListQuery";
 import { useDebounce } from "@/hooks/useDebounce";
 import SchemaForm from "@/components/shared/forms/SchemaForm";
@@ -28,12 +33,15 @@ import Pagination from "@/components/admin/common/TablePagination";
 import ConfirmDialog from "@/components/admin/common/ConfirmModal";
 import * as academicsEndpoints from "@/api/academics.api";
 
-// --- Helper Functions --------------------------------------------------
+// --- Helper Functions
 const getInitials = (name) => {
   if (!name) return "S";
   return name.charAt(0).toUpperCase();
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "—";
   try {
@@ -47,7 +55,7 @@ const formatDate = (dateString) => {
   }
 };
 
-// --- Main Component ----------------------------------------------------
+// --- Main Component
 const FIELDS = [
   { name: "name", label: "Subject Name", placeholder: "e.g., Mathematics", required: true },
   { name: "code", label: "Subject Code", placeholder: "e.g., MATH101", required: true },
@@ -55,6 +63,9 @@ const FIELDS = [
   { name: "status", serverName: "is_active", label: "Status", type: "select", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }] },
 ];
 
+/**
+ * Renders the subjects component.
+ */
 const Subjects = () => {
   const { items: subjects, setItems: setSubjects, loading, errored, refetch: fetchSubjects } = useListQuery(
     "admin-subjects",
@@ -79,7 +90,7 @@ const Subjects = () => {
   });
   const pageSize = 10;
 
-  // --- Toast ----------------------------------------------------------
+  // --- Toast
   const showToast = useCallback((message, type = "info") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
@@ -87,19 +98,19 @@ const Subjects = () => {
 
 
 
-  // --- Refresh Handler ----------------------------------------------
+  // --- Refresh Handler
   const handleRefresh = useCallback(() => {
     setRefreshing(true);
     fetchSubjects().finally(() => setRefreshing(false));
   }, [fetchSubjects]);
 
-  // --- Clear Search ----------------------------------------------
+  // --- Clear Search
   const clearSearch = useCallback(() => {
     setSearchTerm("");
     setCurrentPage(1);
   }, []);
 
-  // --- Modal Handlers ----------------------------------------------
+  // --- Modal Handlers
   const openAdd = useCallback(() => {
     setEditingSubject(null);
     setFormData({
@@ -137,7 +148,7 @@ const Subjects = () => {
     setSelectedSubject(null);
   }, []);
 
-  // --- Submit Handler ----------------------------------------------
+  // --- Submit Handler
   const handleSubmit = useCallback(async (values) => {
         if (!values.code.trim()) {
       showToast("Please enter a subject code", "error");
@@ -173,7 +184,7 @@ const Subjects = () => {
     }
   }, [editingSubject, showToast]);
 
-  // --- Delete Handler ----------------------------------------------
+  // --- Delete Handler
   const handleDelete = useCallback(async () => {
     if (!deletingSubject) return;
     setSaving(true);
@@ -190,7 +201,7 @@ const Subjects = () => {
     }
   }, [deletingSubject, showToast]);
 
-  // --- Filter Logic ----------------------------------------------
+  // --- Filter Logic
   const filtered = useMemo(() => {
     return subjects.filter(s => {
       if (!debouncedSearchTerm) return true;
@@ -201,22 +212,22 @@ const Subjects = () => {
     });
   }, [subjects, debouncedSearchTerm]);
 
-  // --- Pagination ------------------------------------------------
+  // --- Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(startIndex, startIndex + pageSize);
 
-  // --- Stats ------------------------------------------------------
+  // --- Stats
   const stats = useMemo(() => ({
     total: subjects.length,
     active: subjects.filter(s => s.is_active).length,
     inactive: subjects.filter(s => !s.is_active).length,
   }), [subjects]);
 
-  // --- Loading State ----------------------------------------------
+  // --- Loading State
   if (loading) return <LoadingState label="Loading subjects..." />;
 
-  // --- Render ----------------------------------------------------------
+  // --- Render
   return (
     <FadeIn>
       <div className="space-y-6 md:space-y-8 px-4 sm:px-6 md:px-8">
@@ -248,7 +259,7 @@ const Subjects = () => {
         />
 
 
-        {/* Stats Cards */}
+        {/* Stats Cards*/}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <Card className="p-3 md:p-4 border-l-4 border-l-blue-500">
             <p className="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Subjects</p>
@@ -316,7 +327,7 @@ const Subjects = () => {
               )
             ) : (
               <>
-                {/* Mobile Card View */}
+                {/* Mobile Card View*/}
                 <div className="block md:hidden">
                   <div className="divide-y divide-gray-100">
                     {pageItems.map((subject) => (
@@ -368,7 +379,7 @@ const Subjects = () => {
                   </div>
                 </div>
 
-                {/* Desktop Table View */}
+                {/* Desktop Table View*/}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
@@ -459,7 +470,7 @@ const Subjects = () => {
         </Card>
       </div>
 
-      {/* Add/Edit Subject Modal */}
+      {/* Add/Edit Subject Modal*/}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeModal} aria-hidden="true" />
@@ -485,7 +496,7 @@ const Subjects = () => {
         </div>
       )}
 
-      {/* Subject Detail Modal */}
+      {/* Subject Detail Modal*/}
       {detailModalOpen && selectedSubject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeDetailModal} aria-hidden="true" />
@@ -587,7 +598,7 @@ const Subjects = () => {
         </div>
       )}
 
-      {/* Delete Confirmation */}
+      {/* Delete Confirmation*/}
       {deletingSubject && (
         <ConfirmDialog
           open={true}
@@ -600,7 +611,7 @@ const Subjects = () => {
         />
       )}
 
-      {/* Toast */}
+      {/* Toast*/}
       {toast && (
         <div className={`fixed bottom-4 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 ${
           toast.type === "success" ? "bg-emerald-600" : 

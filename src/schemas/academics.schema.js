@@ -1,5 +1,12 @@
+/**
+ * Definitions and helpers for academics.schema.
+ */
+
 import { z } from "zod";
 
+/**
+ * Helper that handles required text.
+ */
 const requiredText = (label, max, min = 1) =>
   z
     .string()
@@ -8,9 +15,15 @@ const requiredText = (label, max, min = 1) =>
     .min(min, `${label} must be at least ${min} characters`)
     .max(max, `${label} must be ${max} characters or fewer`);
 
+/**
+ * Helper that handles optional text.
+ */
 const optionalText = (label, max) =>
   z.string().trim().max(max, `${label} must be ${max} characters or fewer`);
 
+/**
+ * Helper that handles optional count.
+ */
 const optionalCount = (label, max) =>
   z.coerce
     .string()

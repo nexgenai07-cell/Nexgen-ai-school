@@ -1,13 +1,10 @@
-// src/modules/teacher/pages/TeacherBehaviorLogs.jsx
 
 /**
- * ============================================
- * TEACHER BEHAVIOR LOGS - COMPLETE (UPDATED WITH API NAME FIELDS)
- * ============================================
- * 
+ * TEACHER BEHAVIOR LOGS - COMPLETE
+ *
  * Purpose: Manage student behavior logs
  * Used by: Teacher module routes
- * 
+ *
  * Features:
  * - Create behavior logs with dialog
  * - View behavior history with real API data
@@ -24,19 +21,19 @@
  * - Toast notifications
  * - NO MOCK DATA - All data from API
  * - Uses common PageHeader component
- * 
+ *
  * API Endpoints (from Smart_School_API_Documentation):
  * - GET /api/attendance/behavior-logs/ - Get behavior logs
  * - POST /api/attendance/behavior-logs/ - Create behavior log
  * - PATCH /api/attendance/behavior-logs/{id}/ - Update behavior log
  * - DELETE /api/attendance/behavior-logs/{id}/ - Delete behavior log
  * - GET /api/users/students/ - Get students
- * 
- * USAGE OF NEW API FIELDS:
+ *
+ * USAGE OF API fields:
  * - student_name instead of student?.name or student?.user?.name
  * - teacher_name instead of teacher?.name or teacher?.user?.name
- * ============================================
- */
+ *
+*/
 
 import { useDebounce } from "@/hooks/useDebounce";
 import { confirmDialog } from "@/utils/confirmDialog";
@@ -50,7 +47,7 @@ import { ShieldAlert, Plus, Search, Eye, Edit, Trash2, Filter, ChevronDown, Chev
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-// ─── Redux ──────────────────────────────────────────────────────────────
+// ─── Redux
 import {
   fetchBehaviorLogs,
   createBehaviorLog,
@@ -73,13 +70,13 @@ import BehaviorLogModal from "@/components/teacher/behavior-logs/BehaviorLogModa
 import BehaviorLogDetailModal from "@/components/teacher/behavior-logs/BehaviorLogDetailModal";
 
 
-// ─── Main Component ──────────────────────────────────────────────────────
+// ─── Main Component
 
 export default function TeacherBehaviorLogs() {
   const dispatch = useDispatch();
   const containerRef = useRef(null);
 
-  // ─── Redux State ──────────────────────────────────────────────────────
+  // ─── Redux State
   const behaviorLogs = useSelector(selectTeacherBehaviorLogs);
   const students = useSelector(selectTeacherStudents);
   const loading = useSelector(selectTeacherLoading);
@@ -87,7 +84,7 @@ export default function TeacherBehaviorLogs() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
-  // ─── Local State ──────────────────────────────────────────────────────
+  // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterType, setFilterType] = useState("all");
@@ -105,7 +102,7 @@ export default function TeacherBehaviorLogs() {
 
   const ITEMS_PER_PAGE = 9;
 
-  // ─── Animation Variants ──────────────────────────────────────────────
+  // ─── Animation Variants
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -130,7 +127,7 @@ export default function TeacherBehaviorLogs() {
     },
   };
 
-  // ─── Fetch Data ──────────────────────────────────────────────────────
+  // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -151,12 +148,12 @@ export default function TeacherBehaviorLogs() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes ──────────────────────────────────────
+  // ─── Log data when it changes
 
   useEffect(() => {
   }, [behaviorLogs, students]);
 
-  // ─── GSAP Animations ──────────────────────────────────────────────────
+  // ─── GSAP Animations
 
   useEffect(() => {
     if (loading) return;
@@ -172,7 +169,7 @@ export default function TeacherBehaviorLogs() {
     return () => ctx.revert();
   }, [loading]);
 
-  // ─── Computed Values ─────────────────────────────────────────────────
+  // ─── Computed Values
 
   const filteredLogs = useMemo(() => {
     let filtered = Array.isArray(behaviorLogs) ? [...behaviorLogs] : [];
@@ -181,7 +178,7 @@ export default function TeacherBehaviorLogs() {
     if (debouncedSearchTerm) {
       const search = debouncedSearchTerm.toLowerCase();
       filtered = filtered.filter(l =>
-        // ✅ Use new API field: student_name
+        //  Use API fields: student_name
         (l.student_name || l.student?.name || "").toLowerCase().includes(search) ||
         (l.description || "").toLowerCase().includes(search) ||
         (l.action_taken || "").toLowerCase().includes(search)
@@ -199,13 +196,13 @@ export default function TeacherBehaviorLogs() {
     return filtered;
   }, [behaviorLogs, debouncedSearchTerm, filterType, filterSeverity]);
 
-  // ─── Pagination ──────────────────────────────────────────────────────
+  // ─── Pagination
 
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const pageItems = filteredLogs.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // ─── Stats ────────────────────────────────────────────────────────────
+  // ─── Stats
 
   const stats = useMemo(() => {
     const logsArray = Array.isArray(behaviorLogs) ? behaviorLogs : [];
@@ -229,20 +226,30 @@ export default function TeacherBehaviorLogs() {
 
   const hasActiveFilters = searchTerm || filterType !== "all" || filterSeverity !== "all";
 
-  // ─── Handlers ────────────────────────────────────────────────────────
+  // ─── Handlers
 
+  /**
+   * Event handler for create log.
+   */
   const handleCreateLog = () => {
     setIsEditing(false);
     setSelectedLog(null);
     setIsModalOpen(true);
   };
 
+  /**
+   * Event handler for edit log.
+   */
   const handleEditLog = (log) => {
     setIsEditing(true);
     setSelectedLog(log);
     setIsModalOpen(true);
   };
 
+  /**
+   * Event handler for save log.
+   * Dispatches: updateBehaviorLog, createBehaviorLog.
+   */
   const handleSaveLog = async (data) => {
     try {
       if (isEditing && selectedLog) {
@@ -260,6 +267,10 @@ export default function TeacherBehaviorLogs() {
     }
   };
 
+  /**
+   * Event handler for delete log.
+   * Dispatches: deleteBehaviorLog.
+   */
   const handleDeleteLog = async (id) => {
     setDeletingId(id);
     try {
@@ -275,11 +286,17 @@ export default function TeacherBehaviorLogs() {
     }
   };
 
+  /**
+   * Event handler for view details.
+   */
   const handleViewDetails = (log) => {
     setSelectedLog(log);
     setIsDetailOpen(true);
   };
 
+  /**
+   * Event handler for refresh.
+   */
   const handleRefresh = async () => {
     setIsRefreshing(true);
     setDataFetched(false);
@@ -288,6 +305,9 @@ export default function TeacherBehaviorLogs() {
     toast.success("Data refreshed");
   };
 
+  /**
+   * Clears filters.
+   */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterType("all");
@@ -296,9 +316,12 @@ export default function TeacherBehaviorLogs() {
     setShowFilters(false);
   };
 
+  /**
+   * Helper that handles is deleting.
+   */
   const isDeleting = (id) => deletingId === id;
 
-  // ─── Loading State ────────────────────────────────────────────────────
+  // ─── Loading State
 
   if (loading && !dataFetched && behaviorLogs.length === 0) {
     return (
@@ -311,12 +334,12 @@ export default function TeacherBehaviorLogs() {
     );
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────
+  // ─── Render
 
   return (
     <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       
-      {/* ─── Page Header ──────────────────────────────────────────────── */}
+      {/* ─── Page Header*/}
       <PageHeader
         title="Behavior Logs"
         subtitle="Track and manage student behavior"
@@ -344,7 +367,7 @@ export default function TeacherBehaviorLogs() {
         }
       />
 
-      {/* ─── Success/Error Messages ────────────────────────────────── */}
+      {/* ─── Success/Error Messages*/}
       {successMessage && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -367,7 +390,7 @@ export default function TeacherBehaviorLogs() {
         </motion.div>
       )}
 
-      {/* ─── Stats Cards ─────────────────────────────────────────────── */}
+      {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4">
         <StatCard
           title="Total"
@@ -413,11 +436,11 @@ export default function TeacherBehaviorLogs() {
         />
       </div>
 
-      {/* ─── Premium Filter Bar ──────────────────────────────────────── */}
+      {/* ─── Premium Filter Bar*/}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search */}
+            {/* Search*/}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
@@ -437,7 +460,7 @@ export default function TeacherBehaviorLogs() {
               )}
             </div>
 
-            {/* View Toggle */}
+            {/* View Toggle*/}
             <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode("card")}
@@ -459,7 +482,7 @@ export default function TeacherBehaviorLogs() {
               </button>
             </div>
 
-            {/* Filter Toggle */}
+            {/* Filter Toggle*/}
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -479,7 +502,7 @@ export default function TeacherBehaviorLogs() {
             </button>
           </div>
 
-          {/* Expanded Filters */}
+          {/* Expanded Filters*/}
           <AnimatePresence>
             {showFilters && (
               <motion.div
@@ -490,7 +513,7 @@ export default function TeacherBehaviorLogs() {
                 className="overflow-hidden"
               >
                 <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Type Filter */}
+                  {/* Type Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Type</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -510,7 +533,7 @@ export default function TeacherBehaviorLogs() {
                     </div>
                   </div>
 
-                  {/* Severity Filter */}
+                  {/* Severity Filter*/}
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Severity</label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -531,7 +554,7 @@ export default function TeacherBehaviorLogs() {
                   </div>
                 </div>
 
-                {/* Clear Filters */}
+                {/* Clear Filters*/}
                 {hasActiveFilters && (
                   <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                     <button
@@ -549,7 +572,7 @@ export default function TeacherBehaviorLogs() {
         </div>
       </div>
 
-      {/* ─── Results Summary Banner ──────────────────────────────────── */}
+      {/* ─── Results Summary Banner*/}
       {filteredLogs.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -592,7 +615,7 @@ export default function TeacherBehaviorLogs() {
         </motion.div>
       )}
 
-      {/* ─── Behavior Logs List ────────────────────────────────────────── */}
+      {/* ─── Behavior Logs List*/}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
@@ -636,7 +659,7 @@ export default function TeacherBehaviorLogs() {
         >
           {pageItems.map((log) => {
             const severityColor = getSeverityColor(log.severity);
-            // ✅ Use new API field: student_name
+            //  Use API fields: student_name
             const studentName = log.student_name || log.student?.name || "Unknown";
             const colorClass = getRandomColor(log.id || 0);
             
@@ -729,7 +752,7 @@ export default function TeacherBehaviorLogs() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {pageItems.map((log) => {
-                  // ✅ Use new API field: student_name
+                  //  Use API fields: student_name
                   const studentName = log.student_name || log.student?.name || "Unknown";
                   
                   return (
@@ -809,7 +832,7 @@ export default function TeacherBehaviorLogs() {
         </div>
       )}
 
-      {/* ─── Pagination ─────────────────────────────────────────────── */}
+      {/* ─── Pagination*/}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
           <span className="text-xs text-gray-500">
@@ -860,7 +883,7 @@ export default function TeacherBehaviorLogs() {
         </div>
       )}
 
-      {/* ─── Footer ──────────────────────────────────────────────────── */}
+      {/* ─── Footer*/}
       <div className="text-center text-xs text-gray-400 py-4">
         <p>© 2024 Smart School Management System • Behavior Logs Module</p>
         <p className="mt-1">
@@ -871,7 +894,7 @@ export default function TeacherBehaviorLogs() {
         </p>
       </div>
 
-      {/* ─── Create/Edit Behavior Log Modal ────────────────────────── */}
+      {/* ─── Create/Edit Behavior Log Modal*/}
       <AnimatePresence>
         {isModalOpen && (
           <BehaviorLogModal
@@ -888,7 +911,7 @@ export default function TeacherBehaviorLogs() {
         )}
       </AnimatePresence>
 
-      {/* ─── Behavior Log Detail Modal ────────────────────────────── */}
+      {/* ─── Behavior Log Detail Modal*/}
       <AnimatePresence>
         {isDetailOpen && selectedLog && (
           <BehaviorLogDetailModal

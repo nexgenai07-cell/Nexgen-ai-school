@@ -1,7 +1,14 @@
-// ─── Components ─────────────────────────────────────────────────────────
+/**
+ * Status badge view.
+ */
 
-// ─── Status Badge ──────────────────────────────────────────────────────
+// ─── Components
 
+// ─── Status Badge
+
+/**
+ * Renders the status badge component.
+ */
 function StatusBadge({ status }) {
   const styles = {
     active: { bg: "bg-white/20", text: "text-white", dot: "bg-white", label: "Active" },

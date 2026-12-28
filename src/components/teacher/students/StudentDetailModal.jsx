@@ -1,9 +1,16 @@
+/**
+ * Student detail modal view.
+ */
+
 import { motion } from "framer-motion";
 import { Mail, Phone, Calendar, X, GraduationCap, BookOpen, MapPin } from "lucide-react";
 import { formatDate, getInitials, getStatusBadge, getStudentEmail, getStudentName } from "./utils";
 
-// ─── Student Detail Modal ──────────────────────────────────────────────
+// ─── Student Detail Modal
 
+/**
+ * Renders the student detail modal component.
+ */
 const StudentDetailModal = ({ isOpen, student, onClose, loading }) => {
   if (!isOpen || !student) return null;
 

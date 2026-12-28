@@ -1,28 +1,25 @@
-// src/modules/student/pages/Chat.jsx
 
 /**
- * ============================================
- * STUDENT CHAT COMPONENT - UPDATED WITH API FIELDS
- * ============================================
- * 
+ * STUDENT CHAT COMPONENT
+ *
  * Purpose: AI Chat Assistant for students
- * 
+ *
  * API Endpoints:
  * - GET /api/chat/sessions/ - Get chat sessions
  * - POST /api/chat/sessions/ - Create chat session
  * - GET /api/chat/messages/ - Get messages
  * - POST /api/chat/messages/ - Send message
  * - DELETE /api/chat/sessions/{id}/ - Delete session
- * 
- * USAGE OF NEW API FIELDS (when available):
+ *
+ * USAGE OF API fields (when available):
  * - user_name from sessions/messages (when added)
  * - sender_name from messages (when added)
  * - receiver_name from messages (when added)
- * 
+ *
  * IMPORTANT: These fields are READ-ONLY - only appear in responses.
  * Do NOT send them in POST/PATCH request bodies.
- * ============================================
- */
+ *
+*/
 
 import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -49,8 +46,11 @@ import {
 
 import PageHeader from "@/components/layouts/PageHeader";
 
-// ─── Toast Notification ───────────────────────────────────────────────
+// ─── Toast Notification
 
+/**
+ * Renders the toast component.
+ */
 function Toast({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 4000);
@@ -82,10 +82,13 @@ function Toast({ message, type, onClose }) {
   );
 }
 
-// ─── Smart Name Resolution ────────────────────────────────────────────
+// ─── Smart Name Resolution
 
+/**
+ * Loads sender name.
+ */
 const getSenderName = (message) => {
-  // ✅ 1. PRIORITY: Use sender_name from API (new field!)
+  //  1. PRIORITY: Use sender_name from API (new field!)
   if (message.sender_name && message.sender_name !== 'Unknown' && message.sender_name !== 'null') {
     return message.sender_name;
   }
@@ -100,8 +103,11 @@ const getSenderName = (message) => {
   return message.role === 'user' ? 'You' : 'ScholarAI';
 };
 
+/**
+ * Loads session name.
+ */
 const getSessionName = (session) => {
-  // ✅ 1. PRIORITY: Use title from API
+  //  1. PRIORITY: Use title from API
   if (session.title && session.title !== 'New Chat') {
     return session.title;
   }
@@ -111,6 +117,9 @@ const getSessionName = (session) => {
   return `Chat ${session.id || ''}`;
 };
 
+/**
+ * Helper that handles format date.
+ */
 const formatDate = (dateString) => {
   if (!dateString) return "";
   try {
@@ -130,6 +139,9 @@ const formatDate = (dateString) => {
   }
 };
 
+/**
+ * Helper that handles format full date.
+ */
 const formatFullDate = (dateString) => {
   if (!dateString) return "";
   try {
@@ -142,13 +154,16 @@ const formatFullDate = (dateString) => {
   }
 };
 
-// ─── Message Bubble ────────────────────────────────────────────────────
+// ─── Message Bubble
 
+/**
+ * Renders the message bubble component.
+ */
 function MessageBubble({ message }) {
-  // ✅ Determine if message is from user using the new role field
+  //  Determine if message is from user using the new role field
   const isUser = message.role === "user" || message.sender === "user";
   
-  // ✅ Get sender name using smart resolver
+  //  Get sender name using smart resolver
   getSenderName(message);
 
   return (
@@ -184,8 +199,11 @@ function MessageBubble({ message }) {
   );
 }
 
-// ─── Typing Indicator ──────────────────────────────────────────────────
+// ─── Typing Indicator
 
+/**
+ * Renders the typing indicator component.
+ */
 function TypingIndicator() {
   return (
     <div className="flex items-start gap-3 mb-3">
@@ -203,10 +221,13 @@ function TypingIndicator() {
   );
 }
 
-// ─── Session Item ─────────────────────────────────────────────────────
+// ─── Session Item
 
+/**
+ * Renders the session item component.
+ */
 function SessionItem({ session, isActive, onClick, onDelete }) {
-  // ✅ Get session name using smart resolver
+  //  Get session name using smart resolver
   const sessionName = getSessionName(session);
 
   return (
@@ -244,8 +265,11 @@ function SessionItem({ session, isActive, onClick, onDelete }) {
   );
 }
 
-// ─── Quick Prompt Card ────────────────────────────────────────────────
+// ─── Quick Prompt Card
 
+/**
+ * Renders the quick prompt card component.
+ */
 function QuickPromptCard({ icon: Icon, label, onClick }) {
   return (
     <button
@@ -261,8 +285,11 @@ function QuickPromptCard({ icon: Icon, label, onClick }) {
   );
 }
 
-// ─── Empty State ───────────────────────────────────────────────────────
+// ─── Empty State
 
+/**
+ * Renders the empty state component.
+ */
 function EmptyState({ onPromptClick }) {
   const quickPrompts = [
     { icon: BookOpen, label: "Explain a concept", prompt: "Can you help me understand " },
@@ -295,8 +322,11 @@ function EmptyState({ onPromptClick }) {
   );
 }
 
-// ─── Fallback Message Generator ─────────────────────────────────────
+// ─── Fallback Message Generator
 
+/**
+ * Generates fallback reply.
+ */
 const generateFallbackReply = (message) => {
   const replies = [
     `That's a great question! Let me think about "${message}"...`,
@@ -308,8 +338,12 @@ const generateFallbackReply = (message) => {
   return replies[Math.floor(Math.random() * replies.length)];
 };
 
-// ─── Main Component ────────────────────────────────────────────────────
+// ─── Main Component
 
+/**
+ * Renders the chat component.
+ * Dispatches: initChat, openSession, removeSession, sendMessage.
+ */
 function Chat() {
   const dispatch = useDispatch();
   const { sessions: storeSessions, currentSession, messages: storeMessages } = useSelector(
@@ -349,8 +383,11 @@ function Chat() {
     }
   }, [currentSession]);
 
-  // ─── Responsive ──────────────────────────────────────────────────
+  // ─── Responsive
   useEffect(() => {
+    /**
+     * Event handler for resize.
+     */
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
       if (window.innerWidth < 768) {
@@ -364,19 +401,19 @@ function Chat() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // ─── Scroll to bottom ──────────────────────────────────────────
+  // ─── Scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // ─── Focus input ───────────────────────────────────────────────
+  // ─── Focus input
   useEffect(() => {
     if (inputRef.current && !isLoading) {
       inputRef.current.focus();
     }
   }, [activeSessionId, isLoading]);
 
-  // ─── Create New Session ─────────────────────────────────────────
+  // ─── Create New Session
   const createNewSession = async () => {
     try {
       // Try to use the store if available
@@ -412,7 +449,7 @@ function Chat() {
     }
   };
 
-  // ─── Select Session ─────────────────────────────────────────────
+  // ─── Select Session
   const selectSession = async (sessionId) => {
     if (sessionId === activeSessionId) return;
     setActiveSessionId(sessionId);
@@ -435,7 +472,7 @@ function Chat() {
     }
   };
 
-  // ─── Delete Session ─────────────────────────────────────────────
+  // ─── Delete Session
   const deleteSession = async (sessionId) => {
     try {
       // Try store first
@@ -468,7 +505,7 @@ function Chat() {
     }
   };
 
-  // ─── Send Message ───────────────────────────────────────────────
+  // ─── Send Message
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
@@ -516,7 +553,7 @@ function Chat() {
     }
   };
 
-  // ─── Handle Enter Key ───────────────────────────────────────────
+  // ─── Handle Enter Key
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -524,7 +561,7 @@ function Chat() {
     }
   };
 
-  // ─── Handle Quick Prompt ────────────────────────────────────────
+  // ─── Handle Quick Prompt
   const handleQuickPrompt = (prompt) => {
     setInput(prompt);
     setTimeout(() => {
@@ -534,18 +571,18 @@ function Chat() {
     }, 100);
   };
 
-  // ─── Refresh ────────────────────────────────────────────────────
+  // ─── Refresh
   const handleRefresh = () => {
     setToast({ message: "Chat refreshed", type: "info" });
   };
 
-  // ─── Get current messages ──────────────────────────────────────
+  // ─── Get current messages
   const currentMessages = storeMessages.length > 0 ? storeMessages : messages;
   const hasMessages = currentMessages.length > 0;
 
   return (
     <div className="h-[calc(100vh-100px)] min-h-[500px] px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto">
-      {/* Page Header */}
+      {/* Page Header*/}
       <PageHeader
         title="AI Chat"
         subtitle="Your personal AI assistant for studies and school life"
@@ -573,7 +610,7 @@ function Chat() {
       </AnimatePresence>
 
       <div className="flex h-[calc(100%-80px)] gap-4 mt-4">
-        {/* Sidebar */}
+        {/* Sidebar*/}
         <AnimatePresence>
           {(isSidebarOpen || !isMobile) && (
             <motion.div
@@ -628,9 +665,9 @@ function Chat() {
           )}
         </AnimatePresence>
 
-        {/* Chat Area */}
+        {/* Chat Area*/}
         <div className="flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          {/* Header */}
+          {/* Header*/}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
             <div className="flex items-center gap-3">
               <button
@@ -652,7 +689,7 @@ function Chat() {
             </div>
           </div>
 
-          {/* Messages */}
+          {/* Messages*/}
           <div className="flex-1 overflow-y-auto p-4">
             {!hasMessages ? (
               <EmptyState onPromptClick={handleQuickPrompt} />
@@ -670,7 +707,7 @@ function Chat() {
             )}
           </div>
 
-          {/* Input */}
+          {/* Input*/}
           <div className="border-t border-gray-100 p-4">
             <div className="flex items-end gap-3">
               <div className="flex-1 relative">
