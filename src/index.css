@@ -1,0 +1,288 @@
+/* Global styles: theme values, base element rules, scrollbars and animations. */
+
+@import "tailwindcss";
+
+@theme {
+  /* Primary brand palette. */
+
+  --color-brand-primary: #2563eb;
+  --color-brand-secondary: #0d9488;
+  --color-brand-accent: #f59e0b;
+
+  /* Accent colors for the admin role. */
+
+  --color-admin-primary: #1d4ed8;
+  --color-admin-hover: #1e40af;
+  --color-admin-light: #eff6ff;
+  --color-admin-border: #dbeafe;
+  --color-admin-text: #1e3a8a;
+
+  /* Accent colors for the teacher role. */
+
+  --color-teacher-primary: #059669;
+  --color-teacher-hover: #047857;
+  --color-teacher-light: #ecfdf5;
+  --color-teacher-border: #d1fae5;
+  --color-teacher-text: #065f46;
+
+  /* Accent colors for the student role. */
+
+  --color-student-primary: #d97706;
+  --color-student-hover: #b45309;
+  --color-student-light: #fffbeb;
+  --color-student-border: #fef3c7;
+  --color-student-text: #92400e;
+
+  /* Accent colors for the parent role. */
+
+  --color-parent-primary: #7c3aed;
+  --color-parent-hover: #6d28d9;
+  --color-parent-light: #f5f3ff;
+  --color-parent-border: #ede9fe;
+  --color-parent-text: #5b21b6;
+
+  /* Colors that communicate success, warning, error and information states. */
+
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-success-text: #15803d;
+
+  --color-warning: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-warning-text: #b45309;
+
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-danger-text: #b91c1c;
+
+  /* Background and border colors for pages, cards and panels. */
+
+  --color-surface: #ffffff;
+  --color-surface-dim: #f8f9fa;
+  --color-surface-muted: #f1f3f5;
+
+  /* Text colors for the different levels of emphasis. */
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+
+  /* Font families used across the application. */
+
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --breakpoint-xs: 30rem;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+
+  /* Corner rounding scale. */
+
+  --radius-button: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-input: 0.375rem;
+  --radius-modal: 1rem;
+
+  /* Elevation shadows for cards and overlays. */
+
+  --shadow-soft: 0 2px 15px -3px rgb(0 0 0 / 0.07),
+                 0 4px 6px -2px rgb(0 0 0 / 0.05);
+
+  --shadow-dropdown: 0 4px 12px rgb(15 23 42 / 0.12);
+
+  /* Fixed dimensions for shared layout components. */
+
+  --spacing-icon-sm: 1rem;
+  --spacing-icon-md: 1.5rem;
+  --spacing-icon-lg: 2rem;
+
+  --spacing-input-sm: 2rem;
+  --spacing-input-md: 2.5rem;
+  --spacing-input-lg: 3rem;
+
+  --spacing-btn-sm: 2rem;
+  --spacing-btn-md: 2.5rem;
+  --spacing-btn-lg: 3rem;
+}
+
+/* Base element styles applied to the whole application. */
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  background-color: #f8f9fa;
+  color: var(--color-text-primary, #0f172a);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Custom scrollbar appearance. */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Keyframe animations and their utility classes. */
+
+/* Gentle floating motion used on decorative icons. */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Pulsing effect that draws attention to status indicators. */
+@keyframes pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* Sections fade in while moving upwards. */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-section {
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards;
+}
+
+.animate-section:nth-child(1) { animation-delay: 0s; }
+.animate-section:nth-child(2) { animation-delay: 0.1s; }
+.animate-section:nth-child(3) { animation-delay: 0.2s; }
+.animate-section:nth-child(4) { animation-delay: 0.3s; }
+.animate-section:nth-child(5) { animation-delay: 0.4s; }
+.animate-section:nth-child(6) { animation-delay: 0.5s; }
+.animate-section:nth-child(7) { animation-delay: 0.6s; }
+
+
+/* Styles for the drawer component. */
+@keyframes slide-in-right {
+          from { transform: translateX(100%); }
+          to   { transform: translateX(0); }
+        }
+        .animate-slide-in-right {
+          animation: slide-in-right 0.25s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+
+/* Styles for the page header component. */
+@keyframes pageheader-in {
+          from { opacity: 0; transform: translateY(-6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-\[pageheader-in_0\.5s_ease-out\] { 
+            animation: none !important; 
+            opacity: 1 !important; 
+            transform: none !important; 
+          }
+        }
+
+/* Styles for the sidebar component. */
+.sidebar-scroll::-webkit-scrollbar {
+          width: 4px;
+        }
+        .sidebar-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.15);
+          border-radius: 999px;
+          transition: background 0.2s;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.3);
+        }
+        .sidebar-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+          scroll-behavior: smooth;
+        }
+
+/* Styles for the admin dashboard. */
+@keyframes slideUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ping {
+          0% { transform: scale(1); opacity: 1; }
+          75%, 100% { transform: scale(2); opacity: 0; }
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+          animation: spin 1s linear infinite;
+        }
+
+/* Styles for the event management screen. */
+@keyframes slide-in-right {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        .animate-slide-in-right { animation: slide-in-right 0.3s ease-out; }
+
+/* Styles for the pending approval screen. */
+@keyframes pending-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-pending-float {
+            animation: none !important;
+          }
+        }
