@@ -98,13 +98,16 @@ const EventDrawer = ({ isOpen, onClose, mode, formData, setFormData, onSave, loa
               Event Type
             </label>
             <select
-              value={formData.event_type || 'academic'}
+              value={formData.event_type || 'general'}
               onChange={(e) => setFormData({ ...formData, event_type: e.target.value })}
               className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
             >
-              <option value="academic">Academic</option>
+              <option value="general">General</option>
               <option value="sports">Sports</option>
-              <option value="other">Other</option>
+              <option value="academic">Academic</option>
+              <option value="cultural">Cultural</option>
+              <option value="workshop">Workshop</option>
+              <option value="seminar">Seminar</option>
             </select>
 <FieldError message={errors.event_type} />
           </div>

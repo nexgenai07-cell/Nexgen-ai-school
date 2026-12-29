@@ -81,11 +81,11 @@ import {
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const DAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-const TIME_SLOTS = [
-  "08:00", "08:45", "09:30", "10:15", 
-  "11:00", "11:45", "12:30", "13:15", 
-  "14:00", "14:45", "15:30"
-];
+// const TIME_SLOTS = [
+//   "08:00", "08:45", "09:30", "10:15", 
+//   "11:00", "11:45", "12:30", "13:15", 
+//   "14:00", "14:45", "15:30"
+// ];
 
 const DAY_COLORS = {
   Monday: "border-l-blue-500",
@@ -352,6 +352,9 @@ export default function TeacherTimetable() {
   /**
    * Loads entry for slot.
    */
+  const timeSlots = [
+  ...new Set(filteredTimetable.map((t) => formatTime(t.start_time))),
+].sort();
   const getEntryForSlot = (day, timeSlot) => {
     const entries = timetableByDay[day] || [];
     return entries.find(e => {
@@ -828,7 +831,7 @@ export default function TeacherTimetable() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {TIME_SLOTS.map((timeSlot) => (
+                {timeSlots.map((timeSlot) => (
                   <motion.tr
                     key={timeSlot}
                     variants={itemVariants}

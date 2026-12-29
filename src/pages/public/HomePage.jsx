@@ -403,7 +403,7 @@ function HomePage() {
                   <ul className="space-y-1.5 sm:space-y-2 flex-1 relative z-10">
                     {role.features.map((f) => (
                       <li key={f} className="flex items-start gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
-                        <CheckCircle size={11} className={`sm:w-[13px] sm:h-[13px] ${role.accent} shrink-0 mt-0.5`} aria-hidden="true" />
+                        <CheckCircle size={11} className="sm:w-[13px] sm:h-[13px] ${role.accent} shrink-0 mt-0.5" aria-hidden="true" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -412,10 +412,10 @@ function HomePage() {
                   {/* Register CTA*/}
                   <button
                     type="button"
-                    onClick={() => (role.key === 'admin' ? navigate('/login') : handleRegister(role.key))}
+                    onClick={() => handleRegister(role.key)}
                     className={`group w-full flex items-center justify-center gap-1.5 ${role.iconBg} hover:opacity-90 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl transition-all hover:shadow-lg relative z-10`}
                   >
-                    {role.key === 'admin' ? 'Sign in as' : 'Get started as'} {role.label}
+                    Get started as {role.label}
                     <ChevronRight size={11} className="sm:w-[13px] sm:h-[13px]" aria-hidden="true" />
                   </button>
                 </Reveal>
@@ -450,7 +450,7 @@ function HomePage() {
                   className={`${mod.bg} border ${mod.border} rounded-2xl p-3 sm:p-4 lg:p-5 flex flex-col items-center text-center gap-2 sm:gap-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group`}
                 >
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/70 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
-                    <Icon size={18} className={`sm:w-[22px] sm:h-[22px] ${mod.iconColor}`} aria-hidden="true" />
+                    <Icon size={18} className="sm:w-[22px] sm:h-[22px] ${mod.iconColor}" aria-hidden="true" />
                   </div>
                   <p className="text-[11px] sm:text-sm font-semibold text-gray-800 leading-tight">{mod.label}</p>
                 </Reveal>
@@ -476,7 +476,7 @@ function HomePage() {
               Ready to get started?
             </h2>
             <p className="text-sm text-gray-500 mb-6 sm:mb-8 max-w-sm mx-auto">
-              Create your account, then your school approves your profile.
+              Register your account and wait for admin approval. Takes under 2 minutes.
             </p>
 
             {/* CTA Buttons*/}

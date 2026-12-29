@@ -197,13 +197,10 @@ async function getFeesWithDetails() {
     const amount = Number(fee.amount || 0);
     const balance = Math.max(0, amount - paidAmount);
     const dueDate = fee.due_date ? new Date(fee.due_date) : null;
-    const isOverdue = dueDate && dueDate < today && balance > 0 && fee.status !== "paid" && fee.status !== "waived";
+    const isOverdue = dueDate && dueDate < today && fee.status !== "paid" && fee.status !== "waived";
 
-    // The status shown follows the payments actually recorded against the fee.
-    const status = amount > 0 && paidAmount >= amount ? "paid" : paidAmount > 0 ? "partial" : fee.status;
     return {
       ...fee,
-      status,
       studentName: student?.user?.name || student?.name || "Unknown student",
       studentEmail: student?.user?.email || student?.email || "",
       feeTypeLabel: structure?.title || "Fee",
@@ -238,8 +235,8 @@ async function recordPayment(fee, paymentData, changedByUserId) {
     amount_paid: paymentData.amount_paid,
     payment_date: paymentData.payment_date,
     payment_method: paymentData.payment_method,
-    ...(paymentData.transaction_id && { transaction_id: paymentData.transaction_id }),
-    ...(paymentData.receipt_no && { receipt_no: paymentData.receipt_no }),
+    transaction_id: paymentData.transaction_id,
+    receipt_no: paymentData.receipt_no,
   });
 
   const newPaidTotal = fee.paidAmount + Number(paymentData.amount_paid || 0);

@@ -152,7 +152,8 @@ function TeacherProfile() {
         address: employeeData.address || profile.address || "",
         qualification: profile.qualification || "",
         subject_specialization: profile.subject_specialization || "",
-        experience: profile.experience ? `${profile.experience} years` : "",
+        // experience: profile.experience ? `${profile.experience} years` : "",
+        experience: profile.experience ?? "",
         join_date: profile.join_date ? formatDate(profile.join_date) : "",
         status: profile.status || "Active",
         school: profile.school || "",
@@ -179,15 +180,22 @@ function TeacherProfile() {
     }
 
     try {
+      // const updateData = {
+      //   phone: formData.phone,
+      //   qualification: formData.qualification,
+      //   subject_specialization: formData.subject_specialization,
+      //   experience: parseInt(formData.experience) || 0,
+      //   status: formData.status,
+      //   address: formData.address,
+      //   bio: formData.bio,
+      // };
       const updateData = {
-        phone: formData.phone,
-        qualification: formData.qualification,
-        subject_specialization: formData.subject_specialization,
-        experience: parseInt(formData.experience) || 0,
-        status: formData.status,
-        address: formData.address,
-        bio: formData.bio,
-      };
+  id: profile.id,
+  phone: formData.phone,
+  qualification: formData.qualification,
+  subject_specialization: formData.subject_specialization,
+  experience: parseInt(formData.experience) || 0,
+};
       await dispatch(updateProfile(updateData)).unwrap();
       toast.success("Profile updated successfully!");
       setIsEditing(false);
@@ -340,7 +348,8 @@ function TeacherProfile() {
               ) : (
                 <>
                   <button
-                    onClick={() => setIsEditing(false)}
+                    // onClick={() => setIsEditing(false)}
+                    onClick={() => window.location.reload()}
                     className="px-4 py-2 text-sm font-medium text-white bg-white/20 rounded-xl hover:bg-white/30 transition-colors backdrop-blur-sm"
                   >
                     Cancel
@@ -420,14 +429,24 @@ function TeacherProfile() {
           </h2>
           <div className="space-y-0.5">
             <InfoItem 
+            label="Full Name" 
+            value={formData.name} 
+            icon={User}
+             />
+            {/* <InfoItem 
               label="Full Name" 
               value={formData.name} 
               icon={User} 
               isEditing={isEditing}
               name="name"
               onChange={handleInputChange}
-            />
+            /> */}
             <InfoItem 
+            label="Email Address" 
+            value={formData.email} 
+            icon={Mail} 
+            />
+            {/* <InfoItem 
               label="Email Address" 
               value={formData.email} 
               icon={Mail} 
@@ -435,7 +454,7 @@ function TeacherProfile() {
               name="email"
               onChange={handleInputChange}
               type="email"
-            />
+            /> */}
             <InfoItem 
               label="Phone Number" 
               value={formData.phone} 
@@ -455,12 +474,18 @@ function TeacherProfile() {
             />
             <InfoItem 
               label="Experience" 
-              value={formData.experience || "—"} 
+              // value={formData.experience } 
+              value={
+              isEditing || formData.experience === ""
+              ? formData.experience
+             : `${formData.experience} years`
+              }
               icon={Award} 
               isEditing={isEditing}
               name="experience"
               onChange={handleInputChange}
               placeholder="Years of experience"
+              type="number"
             />
             <InfoItem 
               label="Subject Specialization" 
@@ -472,7 +497,7 @@ function TeacherProfile() {
             />
             <InfoItem 
               label="Address" 
-              value={formData.address || "—"} 
+              value={formData.address } 
               icon={MapPin} 
               isEditing={isEditing}
               name="address"
@@ -480,7 +505,7 @@ function TeacherProfile() {
             />
           </div>
 
-          {isEditing && (
+          {/* {isEditing && (
             <div className="mt-4 pt-4 border-t border-gray-100">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Bio
@@ -494,7 +519,7 @@ function TeacherProfile() {
                 placeholder="Write a short bio about yourself..."
               />
             </div>
-          )}
+          )} */}
         </motion.div>
 
         {/* Quick Info & Actions*/}

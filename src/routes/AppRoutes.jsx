@@ -19,10 +19,8 @@ import AdminRoutesComponent from "./AdminRoutes.jsx";
 import TeacherRoutes from "./TeacherRoutes.jsx";
 import StudentRoutes from "./StudentRoutes.jsx";
 import ParentRoutes from "./ParentRoutes.jsx";
-import RoleRoute from "./RolesRoutes.jsx";
 
 /** The AI workspace is loaded only when the user first opens it. */
-const StaffHome = lazy(() => import("@/pages/staff/StaffHome"));
 const AiWorkspacePage = lazy(() => import("@/pages/chat/AiWorkspacePage/AiWorkspacePage"));
 
 /** Declares the complete route tree of the application. */
@@ -32,10 +30,6 @@ function AppRoutes() {
       {PublicRoutes}
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<RoleRoute allowedRoles={["staff"]} />}>
-          <Route path="/staff/dashboard" element={<StaffHome />} />
-        </Route>
-
         <Route element={<DashboardLayout />}>
           {AdminRoutesComponent}
           {TeacherRoutes}

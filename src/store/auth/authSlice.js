@@ -9,8 +9,7 @@ import {
   registerUser, 
   logoutUser, 
   fetchUserProfile, 
-  refreshAccessToken,
-  verifySession
+  refreshAccessToken 
 } from "./authThunks";
 
 /**
@@ -103,7 +102,6 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.isAuthenticated = true;
-        state.verified = true;
         state.accessToken = action.payload.access;
         state.refreshToken = action.payload.refresh;
         state.role = action.payload.role || null;
@@ -164,17 +162,6 @@ const authSlice = createSlice({
       });
 
     // Clear the state once logout has finished.
-    builder
-      .addCase(verifySession.fulfilled, (state, action) => {
-        state.verified = true;
-        state.role = action.payload.role;
-        state.user = action.payload.user;
-      })
-      .addCase(verifySession.rejected, (state) => {
-        // A temporary failure must not lock the user out; the backend still enforces access.
-        state.verified = true;
-      });
-
     builder.addCase(logoutUser.fulfilled, (state) => {
       state.isAuthenticated = false;
       state.user = null;

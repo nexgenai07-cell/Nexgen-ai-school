@@ -6,57 +6,58 @@
  */
 
 import api from "@/lib/axiosInstance";
-import { fetchCurrentAccount, fetchCurrentSchool } from "@/api/account.api";
-import { getSelectedTenant } from "@/lib/tenant";
-import { ROLE_LABELS, normalizeRole } from "@/lib/roles";
 
 /** Groups every authentication request and session storage operation. */
 class AuthService {
   /**
-   * Signs the user in, verifies the account role and saves the session.
-   * The session is discarded when the account does not match the selected role.
+   * Signs the user in and saves the returned tokens, user and role.
+   * Throws when the request fails or the response has no tokens.
    */
-  async login({ email, password, role: selectedRole }) {
-    this.clearSession();
-
-    const { data } = await api.post("/token/", { email, password });
-    const { access, refresh } = data;
-    if (!access || !refresh) {
-      throw new Error("Invalid response from server: missing tokens");
-    }
-
-    const tenant = getSelectedTenant();
-    this.updateAuthData({ access, refresh, tenant });
-
+  async login(credentials) {
     try {
-      const account = await fetchCurrentAccount(access, selectedRole);
-      const role = normalizeRole(account.role);
-      if (!role) throw new Error("This account type is not supported.");
-      if (selectedRole && role !== selectedRole) {
-        throw new Error(
-          `This account is registered as ${ROLE_LABELS[role]}. Please select ${ROLE_LABELS[role]} to sign in.`
-        );
+      const response = await api.post("/token/", {
+        email: credentials.email,
+        password: credentials.password,
+      });
+
+      const { access, refresh } = response.data;
+
+      if (!access || !refresh) {
+        throw new Error("Invalid response from server: missing tokens");
       }
 
-      const school = await fetchCurrentSchool().catch(() => null);
-      const user = { email, ...account, role, school_name: school?.name || null };
-      this.updateAuthData({ role, user, user_id: user.id });
-      return { access, refresh, role, user };
+      const user = response.data.user || null;
+      // The role chosen on the login form takes priority over the role of the account.
+      const role = credentials.role || user?.role || "student";
+
+      const authData = {
+        access,
+        refresh,
+        user: user,
+        role: role,
+        user_id: user?.id || null,
+      };
+
+      localStorage.setItem("auth_data", JSON.stringify(authData));
+      localStorage.setItem("access_token", access);
+      localStorage.setItem("refresh_token", refresh);
+      localStorage.setItem("user_role", role);
+
+      if (user?.id) {
+        localStorage.setItem("user_id", String(user.id));
+      }
+
+      return {
+        ...response.data,
+        role: role,
+      };
     } catch (error) {
-      this.clearSession();
+      console.error("❌ Login error:", error.response?.data || error.message);
       throw error;
     }
   }
 
-  /** Removes the stored session while keeping the chosen school code. */
-  clearSession() {
-    ["auth_data", "access_token", "refresh_token", "user_role", "user", "user_id"].forEach((key) =>
-      localStorage.removeItem(key)
-    );
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("auth_data");
-  }
-
+  // Exchanges a refresh token for a new access token and saves it.
   async refreshToken(refreshToken) {
     try {
       const response = await api.post("/token/refresh/", {
@@ -81,10 +82,43 @@ class AuthService {
 
   // Creates a new user account.
   async register(userData) {
-    const response = await api.post("/register/", userData);
-    return response.data;
+    try {
+      const response = await api.post("/register/", userData);
+      return response.data;
+    } catch (error) {
+      console.error("❌ Register error:", error.response?.data || error.message);
+      throw error;
+    }
   }
 
+  /**
+   * Loads the profile of the signed in user for the given role.
+   * If the role specific endpoint does not exist, the general profile endpoint is
+   * tried, and a minimal placeholder profile is returned as a last resort.
+   */
+  async getProfile(role) {
+    try {
+      const response = await api.get(`/users/${role}/me/`);
+      return response.data;
+    } catch (error) {
+      if (error.response?.status === 404) {
+        try {
+          const response = await api.get("/users/me/");
+          return response.data;
+        } catch {
+          console.warn("⚠️ Could not fetch profile, using fallback");
+          return {
+            id: 0,
+            role_name: role || "student",
+            status: "Active",
+          };
+        }
+      }
+      throw error;
+    }
+  }
+
+  // Returns the stored session, or an empty object if it cannot be read.
   getAuthData() {
     try {
       const data = localStorage.getItem("auth_data");
@@ -119,12 +153,22 @@ class AuthService {
 
   // Clears the stored session and redirects to the login page.
   logout() {
-    this.clearSession();
+    localStorage.removeItem("auth_data");
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("user_role");
+    localStorage.removeItem("user");
+    localStorage.removeItem("user_id");
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("auth_data");
+    
+    
     if (!window.location.pathname.includes("/login")) {
       window.location.href = "/login";
     }
   }
 
+  // Merges new values into the session and keeps the standalone keys in step.
   updateAuthData(data) {
     const current = this.getAuthData();
     const updated = { ...current, ...data };

@@ -8,12 +8,10 @@
 
 import axios from "axios";
 import { reportLoadError } from "@/utils/loadErrors";
-import { getRequestTenant } from "@/lib/tenant";
-import { collectPages, preparePagination } from "@/lib/pagination";
-import { normalizeApiError } from "@/utils/apiError";
 
-/** Backend base URL, configurable through an environment variable. */
+/** Backend base URL and school tenant, both configurable through environment variables. */
 const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+const TENANT_SLUG = import.meta.env.VITE_TENANT_SLUG || "default-school";
 
 /** Preconfigured client with JSON headers and a request timeout. */
 const api = axios.create({
@@ -68,14 +66,14 @@ api.interceptors.request.use(
   (config) => {
     const token = getToken();
     
-    config.headers['X-Tenant-Slug'] = getRequestTenant();
+    config.headers['X-Tenant-Slug'] = TENANT_SLUG;
     
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
       
     }
     
-    return preparePagination(config);
+    return config;
   },
   (error) => Promise.reject(error)
 );
@@ -85,11 +83,11 @@ api.interceptors.request.use(
  * failures are logged and handled centrally.
  */
 api.interceptors.response.use(
-  (response) => collectPages(api, response),
+  (response) => {
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
-    const isPublicRequest = ["/token/", "/register/"].includes(originalRequest?.url);
-    if (isPublicRequest) return Promise.reject(normalizeApiError(error));
     
     console.error(`❌ API Error:`, {
       url: originalRequest?.url,
@@ -119,7 +117,7 @@ api.interceptors.response.use(
             { refresh: refreshToken },
             {
               headers: {
-                'X-Tenant-Slug': getRequestTenant(),
+                'X-Tenant-Slug': TENANT_SLUG,
                 'Content-Type': 'application/json',
               }
             }
@@ -147,8 +145,6 @@ api.interceptors.response.use(
     }
     
     // The session could not be recovered: clear it and send the user to the login page.
-    normalizeApiError(error);
-
     if (error.response?.status === 401) {
       console.error("❌ Authentication failed, clearing auth data");
       clearAuthData();
@@ -162,7 +158,7 @@ api.interceptors.response.use(
      * Only failed data loading is reported here. Cancelled and unauthorized
      * requests are excluded, and save actions handle their own error messages.
      */
-    if (originalRequest?.method === "get" && !originalRequest.skipErrorReport && !axios.isCancel(error) && error.response?.status !== 401) {
+    if (originalRequest?.method === "get" && !axios.isCancel(error) && error.response?.status !== 401) {
       reportLoadError();
     }
     

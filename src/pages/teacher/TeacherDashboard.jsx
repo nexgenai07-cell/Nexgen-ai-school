@@ -45,6 +45,7 @@ import { toast } from "react-hot-toast";
 
 // ─── Redux
 import {
+  fetchProfile,
   fetchStudents,
   fetchAssignments,
   fetchTimetable,
@@ -330,9 +331,12 @@ export default function TeacherDashboard() {
     // Get attendance rate from stats or calculate from attendance
     const attendanceList = Array.isArray(attendance) ? attendance : [];
     const presentCount = attendanceList.filter((record) => ["present", "late"].includes(record.status)).length;
-    const attendanceRate =
-      attendanceStats?.percentage ??
-      (attendanceList.length ? Math.round((presentCount / attendanceList.length) * 100) : 0);
+    // const attendanceRate =
+    //   attendanceStats?.percentage ??
+    //   (attendanceList.length ? Math.round((presentCount / attendanceList.length) * 100) : 0);
+    const attendanceRate = attendanceList.length
+  ? Math.round((presentCount / attendanceList.length) * 100)
+  : 0;
     
     // Calculate unread messages using new field names
     const unreadMessages = messagesArray.filter(m => m.is_read === false || m.is_read === 'false').length;
@@ -358,12 +362,32 @@ export default function TeacherDashboard() {
     };
   }, [students, assignments, exams, messages, todayClasses, pendingAssignments, attendanceStats, attendance, timetable, behaviorLogs, unreadCount]);
 
+// to show attendance in the graph 
+  const chart = useMemo(() => {
+  const list = Array.isArray(attendance) ? attendance : [];
+  const isPresent = (r) => ["present", "late"].includes(r.status);
+  const months = [...new Set(list.map((r) => r.date.slice(0, 7)))]
+    .sort()
+    .slice(-6);
+
+  const data = months.map((m) => {
+    const rows = list.filter((r) => r.date.startsWith(m));
+    return {
+      month: new Date(`${m}-01`).toLocaleDateString("en-US", { month: "short" }),
+      percentage: Math.round((rows.filter(isPresent).length / rows.length) * 100),
+    };
+  });
+
+  return { data, total: list.length, present: list.filter(isPresent).length };
+}, [attendance]);
+
   // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
       
       await Promise.all([
+         dispatch(fetchProfile()),
         dispatch(fetchStudents()),
         dispatch(fetchAssignments()),
         dispatch(fetchTimetable()),
@@ -498,7 +522,7 @@ export default function TeacherDashboard() {
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">
-                  Welcome back, <span className="text-indigo-600">{firstName}</span>!
+                  Welcome back, <span className="text-indigo-600">{teacherName}</span>!
                 </h1>
                 <div className="flex flex-wrap items-center gap-3 mt-0.5">
                   <span className="text-sm text-gray-500">
@@ -571,7 +595,7 @@ export default function TeacherDashboard() {
           <StatCard
             title="Assignments"
             value={stats.totalAssignments}
-            subtitle={`${stats.pendingSubmissions} pending`}
+            subtitle={`${stats.pendingSubmissions} active`}
             icon={ClipboardCheck}
             color="amber"
             delay={0.15}
@@ -592,12 +616,18 @@ export default function TeacherDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Attendance Chart - 2 columns*/}
           <div className="lg:col-span-2 animate-section bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-            <AttendanceChart
+            {/* <AttendanceChart
               data={attendanceStats?.monthly_data || []}
               totalDays={attendanceStats?.total_days || 0}
               presentDays={attendanceStats?.present_days || 0}
               isLoading={loading}
-            />
+            /> */}
+            <AttendanceChart
+               data={chart.data}
+               totalDays={chart.total}
+               presentDays={chart.present}
+                isLoading={loading}
+          />
           </div>
 
           {/* Quick Stats - 1 column*/}
@@ -701,7 +731,8 @@ export default function TeacherDashboard() {
                   </div>
                   <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0 ml-2">
                     {/* Using new field name: room_name*/}
-                    {item.room_name || item.room?.name || 'Room'} • {item.section_name || item.section?.name || 'A'}
+                    {/* {item.room_name || item.room?.name || 'Room'} • {item.section_name || item.section?.name || 'A'} */}
+                    {item.room_name || "Room"}{item.section_name ? ` • ${item.section_name}` : ""}
                   </span>
                 </div>
               ))}

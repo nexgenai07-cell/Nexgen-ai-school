@@ -8,6 +8,7 @@ import { feeSchema } from "@/schemas/operations.schema";
 import { useState } from "react";
 import { X } from "lucide-react";
 
+const STATUS_OPTIONS = ["pending", "partial", "paid", "overdue", "waived"];
 const inputClass =
   "w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none";
 
@@ -156,6 +157,18 @@ export default function FeeFormModal({ initialData, students, feeStructures, onS
             </Field>
           </div>
 
+          <Field label="Status">
+            <select
+              value={values.status}
+              onChange={(e) => setValues({ ...values, status: e.target.value })}
+              className={inputClass}
+            >
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+              ))}
+            </select>
+<FieldError message={errors.status} />
+          </Field>
 
           <div className="flex items-center justify-end gap-3 pt-2">
             <button

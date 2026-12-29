@@ -4,33 +4,26 @@
 
 import api from "@/lib/axiosInstance";
 
-/** Profile records carry the person's name as `user_name`; screens read `name`. */
-const withName = (response) => {
-  const list = response.data?.results;
-  if (list) list.forEach((item) => { item.name = item.name || item.user_name; });
-  return response;
-};
-
 /**
  * Loads students.
  * Endpoint: GET /users/students/
  */
 export const fetchStudents = (...args) =>
-  api.get("/users/students/", ...args).then(withName);
+  api.get("/users/students/", ...args);
 
 /**
  * Loads teachers.
  * Endpoint: GET /users/teachers/
  */
 export const fetchTeachers = (...args) =>
-  api.get("/users/teachers/", ...args).then(withName);
+  api.get("/users/teachers/", ...args);
 
 /**
  * Loads parents.
  * Endpoint: GET /users/parents/
  */
 export const fetchParents = (...args) =>
-  api.get("/users/parents/", ...args).then(withName);
+  api.get("/users/parents/", ...args);
 
 /**
  * Loads staff.

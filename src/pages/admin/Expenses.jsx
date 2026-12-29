@@ -265,7 +265,7 @@ const Expenses = () => {
    */
   const openAdd = () => setModal({
     mode: "add",
-    expense: { description: "", category: "other", payment_method: "cash", amount: "", date: new Date().toISOString().slice(0, 10) },
+    expense: { description: "", category: "other", amount: "", date: new Date().toISOString().slice(0, 10) },
   });
   /**
    * Helper that handles open view.
@@ -291,7 +291,6 @@ const Expenses = () => {
     try {
       const response = await financeEndpoints.createExpenses({
         description: expense.description,
-        payment_method: expense.payment_method,
         category: expense.category,
         amount: expense.amount,
         date: expense.date,
@@ -317,7 +316,6 @@ const Expenses = () => {
     try {
       await financeEndpoints.updateExpensesById(expense.id, {
         description: expense.description,
-        payment_method: expense.payment_method,
         category: expense.category,
         amount: expense.amount,
         date: expense.date,
@@ -663,18 +661,6 @@ const Expenses = () => {
 <FieldError message={errors.amount} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">Payment method</label>
-                <select
-                  value={modal.expense.payment_method || "cash"}
-                  onChange={(e) => setModal((m) => ({ ...m, expense: { ...m.expense, payment_method: e.target.value } }))}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none"
-                >
-                  <option value="cash">Cash</option>
-                  <option value="bank">Bank</option>
-                  <option value="online">Online</option>
-                </select>
-              </div>
-              <div>
                 <label className="block text-sm font-medium text-gray-600 mb-1">Date <span className="text-red-500">*</span></label>
                 <input
                   type="date"
@@ -780,18 +766,6 @@ const Expenses = () => {
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
                 />
 <FieldError message={errors.amount} />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">Payment method</label>
-                <select
-                  value={modal.expense.payment_method || "cash"}
-                  onChange={(e) => setModal((m) => ({ ...m, expense: { ...m.expense, payment_method: e.target.value } }))}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 outline-none"
-                >
-                  <option value="cash">Cash</option>
-                  <option value="bank">Bank</option>
-                  <option value="online">Online</option>
-                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-600 mb-1">Date</label>

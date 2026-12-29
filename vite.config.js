@@ -17,6 +17,9 @@ export default defineConfig({
         target: "https://school-backend-new-rho.vercel.app",
         changeOrigin: true,
         secure: false,
+        headers: {
+          "X-Tenant-Slug": "default-school",
+        },
       },
     },
   },
