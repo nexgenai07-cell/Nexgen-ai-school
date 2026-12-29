@@ -31,6 +31,7 @@ import {
 import { useDashboardData } from "@/hooks/data/useDashboardData";
 
 // --- Frontend-only constants
+const REVENUE_TARGET = 25000;
 
 const ROLE_COLORS = {
   Students: "#3b82f6",
@@ -153,7 +154,7 @@ else if (forwarded) forwarded.current = element;
  */
 function AttendanceSparkline({ data }) {
   const width = 280, height = 60, padX = 8;
-  const step = (width - padX * 2) / Math.max(data.length - 1, 1);
+  const step = (width - padX * 2) / (data.length - 1);
   const points = data.map((d, i) => ({
     x: padX + i * step,
     y: height - (d.percentage / 100) * height
@@ -170,10 +171,6 @@ function AttendanceSparkline({ data }) {
       { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut" }
     );
   }, [data]);
-
-  if (!data.length) {
-    return <p className="flex h-[60px] items-center justify-center text-xs text-gray-400">No attendance recorded yet</p>;
-  }
 
   return (
     <svg ref={wrapRef} viewBox={`0 0 ${width} ${height}`} className="w-full [height:60px]">
@@ -300,7 +297,7 @@ export default function AdminDashboard() {
   }, []);
 
   const revenuePercent = useMemo(
-    () => (stats?.total_billed ? Math.round((stats.total_collected / stats.total_billed) * 100) : 0),
+    () => stats ? Math.round((stats.monthly_revenue / REVENUE_TARGET) * 100) : 0,
     [stats]
   );
 
@@ -373,9 +370,10 @@ export default function AdminDashboard() {
         totalParents: stats.total_parents || 0,
         monthlyRevenue: stats.monthly_revenue || 0,
         averageAttendance: stats.avg_attendance || 0,
+        openComplaints: stats.open_complaints || 0,
         pendingApprovals: pendingApprovals?.length || 0,
-        totalBilled: stats.total_billed,
-        collectionPercentage: revenuePercent
+        revenueTarget: REVENUE_TARGET,
+        revenuePercentage: revenuePercent
       };
 
       const headers = ["Metric", "Value"];
@@ -408,8 +406,8 @@ export default function AdminDashboard() {
   const handleViewAllNotifications = useCallback(() => navigate("/admin/notifications"), [navigate]);
   const handleReviewApprovals = useCallback(() => navigate("/admin/user-approvals"), [navigate]);
   const handleReviewComplaints = useCallback(() => navigate("/admin/complaints"), [navigate]);
-  const handleManageTimetable = useCallback(() => navigate("/admin/academics/timetable"), [navigate]);
-  const handleManageStructure = useCallback(() => navigate("/admin/academics/classes"), [navigate]);
+  const handleManageTimetable = useCallback(() => navigate("/admin/timetable"), [navigate]);
+  const handleManageStructure = useCallback(() => navigate("/admin/academics"), [navigate]);
   const handleUserApprovals = useCallback(() => navigate("/admin/users"), [navigate]);
 
   // Styles
@@ -518,7 +516,7 @@ export default function AdminDashboard() {
 
       {/* Stat Cards*/}
       <div className="mb-5">
-        <div className="grid grid-cols-1 gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-4">
           <div className="[border-radius:12px] overflow-hidden [border-top:4px_solid_#2563eb] [background:white] p-4 [box-shadow:0_1px_4px_rgba(0,0,0,0.06)]">
             <p className="text-[12px] font-medium text-[#6b7280] [margin:0_0_4px_0]">Total Students</p>
             <p className="text-[28px] font-bold text-[#1f2937] [margin:0_0_4px_0]">{stats.total_students?.toLocaleString() || "0"}</p>
@@ -538,7 +536,14 @@ export default function AdminDashboard() {
             <p className="text-[28px] font-bold text-[#1f2937] [margin:0_0_4px_0]">PKR {((stats.monthly_revenue || 0) / 1000).toFixed(0)}k</p>
             <p className={`text-[12px] ${revenuePercent >= 80 ? "text-[#16a34a]" : "text-[#f59e0b]"} [margin:0] flex items-center gap-1`}>
               {revenuePercent >= 80 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-              {revenuePercent}% of all fees collected
+              {revenuePercent}% of target
+            </p>
+          </div>
+          <div className="[border-radius:12px] overflow-hidden [border-top:4px_solid_#2563eb] [background:white] p-4 [box-shadow:0_1px_4px_rgba(0,0,0,0.06)]">
+            <p className="text-[12px] font-medium text-[#6b7280] [margin:0_0_4px_0]">Open Complaints</p>
+            <p className="text-[28px] font-bold text-[#1f2937] [margin:0_0_4px_0]">{stats.open_complaints || 0}</p>
+            <p className="text-[12px] text-[#dc2626] [margin:0] flex items-center gap-1">
+              <ClockAlert size={12} /> Needs attention
             </p>
           </div>
         </div>
@@ -551,12 +556,16 @@ export default function AdminDashboard() {
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-[14px] font-semibold text-[#1f2937]">Monthly Fee Collection</h3>
-                <p className="text-[12px] text-[#6b7280] mt-1">Collected in the last 6 months</p>
+                <p className="text-[12px] text-[#6b7280] mt-1">Collected vs target • last 6 months</p>
               </div>
               <div className="flex gap-3 text-[12px]">
                 <span className="flex items-center gap-1">
                   <span className="[width:12px] [height:12px] [border-radius:2px] bg-[#2563eb] inline-block" />
                   Collected
+                </span>
+                <span className="flex items-center gap-1 text-[#6b7280]">
+                  <span className="[width:12px] [height:12px] [border-radius:2px] bg-[#93c5fd] inline-block" />
+                  Target
                 </span>
               </div>
             </div>
@@ -581,7 +590,7 @@ else if (forwarded) forwarded.current = element;
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-[28px] font-bold text-[#7c3aed] [margin:0]">{animatedAttendance}%</p>
-                <p className="text-[12px] text-[#6b7280] [margin:0]">Latest recorded day</p>
+                <p className="text-[12px] text-[#6b7280] [margin:0]">Today's average</p>
               </div>
               <div className="flex gap-1">
                 {(stats.attendance_trend || []).map((d) => (

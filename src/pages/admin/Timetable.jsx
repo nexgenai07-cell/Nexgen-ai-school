@@ -40,16 +40,6 @@ import * as academicsEndpoints from "@/api/academics.api";
 import * as usersEndpoints from "@/api/users.api";
 
 
-/** Converts a backend slot into the shape used by the grid and the form. */
-const toEntry = (entry) => ({
-  ...entry,
-  class_section: entry.section,
-  class_name: undefined,
-  day: DAYS.find((day) => day.toLowerCase().startsWith(entry.day)) || entry.day,
-  start_time: entry.start_time?.slice(0, 5),
-  end_time: entry.end_time?.slice(0, 5),
-});
-
 /**
  * Renders the timetable component.
  */
@@ -118,21 +108,17 @@ const Timetable = () => {
     setErrored(false);
     setErrorMessage("");
     try {
-      const [timetableRes, classesRes, sectionsRes] = await Promise.all([
-        academicsEndpoints.fetchTimetable(),
-        academicsEndpoints.fetchClasses(),
-        academicsEndpoints.fetchSections(),
-      ]);
-      const classNames = new Map((classesRes.data?.results || []).map((c) => [c.id, c.name]));
-      const sectionList = (sectionsRes.data?.results || []).map((section) => ({
-        id: section.id,
-        class_obj: section.class_obj,
-        name: `${classNames.get(section.class_obj) || "Class"} - ${section.name}`,
-      }));
-      setTimetable((timetableRes.data?.results || []).map(toEntry));
-      setClasses(sectionList);
-      setClassOptions(sectionList.map((c) => ({ value: c.id, label: c.name })));
-
+      // Fetch timetable data
+      const timetableRes = await academicsEndpoints.fetchTimetable();
+      const timetableData = timetableRes.data?.results || timetableRes.data || [];
+      setTimetable(timetableData);
+      
+      // Fetch classes
+      const classesRes = await academicsEndpoints.fetchClasses();
+      const classData = classesRes.data?.results || classesRes.data || [];
+      setClasses(classData);
+      setClassOptions(classData.map(c => ({ value: c.id, label: c.name || c.class_name })));
+      
       // Fetch subjects
       const subjectsRes = await academicsEndpoints.fetchSubjects();
       const subjectData = subjectsRes.data?.results || subjectsRes.data || [];
@@ -402,9 +388,8 @@ const Timetable = () => {
 
     try {
       const payload = {
-        section: Number(formData.class_section),
-        class_obj: classes.find((c) => c.id === Number(formData.class_section))?.class_obj,
-        day: formData.day.slice(0, 3).toLowerCase(),
+        class_section: Number(formData.class_section),
+        day: formData.day,
         start_time: formData.start_time,
         end_time: formData.end_time,
         subject: Number(formData.subject),
@@ -414,12 +399,12 @@ const Timetable = () => {
 
       if (drawerMode === "edit" && editingEntry) {
         const response = await academicsEndpoints.updateTimetableById(editingEntry.id, payload);
-        const updatedData = toEntry(response.data);
+        const updatedData = response.data;
         setTimetable(timetable.map(t => t.id === editingEntry.id ? { ...t, ...updatedData } : t));
         showToast("Timetable entry updated successfully", "success");
       } else {
         const response = await academicsEndpoints.createTimetable(payload);
-        const newData = toEntry(response.data);
+        const newData = response.data;
         setTimetable([newData, ...timetable]);
         showToast("Timetable entry created successfully", "success");
       }

@@ -4,7 +4,6 @@
  * Data comes from: @/api/library.api
  */
 
-import StudentSelect from "@/components/shared/StudentSelect";
 import { EmptyState } from "@/components/shared/ListState";
 import { useDebounce } from "@/hooks/useDebounce";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -119,6 +118,11 @@ const BookModal = ({ isOpen, onClose, mode, formData, setFormData, onSave, loadi
 <FieldError message={errors.author} />
           </div>
           <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Category</label>
+            <input type="text" placeholder="Enter category" value={formData.category || ""} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
+<FieldError message={errors.category} />
+          </div>
+          <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">ISBN</label>
             <input type="text" placeholder="Enter ISBN" value={formData.isbn || ""} onChange={(e) => setFormData({ ...formData, isbn: e.target.value })} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-mono" />
 <FieldError message={errors.isbn} />
@@ -169,8 +173,8 @@ const IssueBookModal = ({ isOpen, onClose, book, formData, setFormData, onIssue,
         </div>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Student <span className="text-red-500">*</span></label>
-            <StudentSelect value={formData.student} onChange={(student) => setFormData({ ...formData, student })} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
+            <label className="block text-sm font-medium text-gray-600 mb-1">Student ID <span className="text-red-500">*</span></label>
+            <input type="text" placeholder="Enter student ID" value={formData.student || ""} onChange={(e) => setFormData({ ...formData, student: e.target.value })} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" />
 <FieldError message={errors.student} />
           </div>
           <div>
@@ -398,6 +402,7 @@ const Library = () => {
       const payload = {
         title: bookFormData.title,
         author: bookFormData.author,
+        category: bookFormData.category || "",
         isbn: bookFormData.isbn || "",
         total_copies: Number(bookFormData.total_copies),
         available_copies: Number(bookFormData.available_copies) || Number(bookFormData.total_copies),

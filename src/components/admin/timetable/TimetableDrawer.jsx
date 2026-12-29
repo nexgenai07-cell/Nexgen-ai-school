@@ -42,7 +42,6 @@
  *
 */
 
-import { DAYS } from "@/utils/helpers";
 import { AlertCircle, X, Check } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -177,7 +176,22 @@ export default function TimetableDrawer({
 
   const assignedTeacherName = getAssignedTeacherName();
 
+  /**
+   * GET DISPLAY VALUES
+   *
+   * Helper functions to get formatted display values for read-only fields
+*/
+  const getClassDisplay = () => {
+    if (!formData.class_section) return "Select a class above";
+    return classOptions.find((c) => c.value === Number(formData.class_section))?.label || "Unknown class";
+  };
 
+  /**
+   * Loads day display.
+   */
+  const getDayDisplay = () => {
+    return formData.day || "Not selected";
+  };
 
   /**
    * Loads time display.
@@ -224,30 +238,30 @@ export default function TimetableDrawer({
       )}
 
       <div className="space-y-4">
+        {/* ─── Class (Read-Only)*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
-            Class &amp; Section <span className="text-[var(--color-danger)]">*</span>
+            Class & Section
           </label>
-          <Select
-            value={formData.class_section}
-            onChange={(val) => setFormData({ ...formData, class_section: Number(val), teacher: "" })}
-            options={classOptions}
-            tone="admin"
-            size="md"
-          />
+          <div className="text-sm font-medium text-[var(--color-text-primary)] bg-[var(--color-surface-dim)] px-3.5 py-2.5 rounded-lg border border-gray-200">
+            {getClassDisplay()}
+          </div>
+          <p className="text-[10px] text-[var(--color-text-muted)] mt-1">
+            Change class from the dropdown above
+          </p>
         </div>
 
+        {/* ─── Day (Read-Only)*/}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
-            Day <span className="text-[var(--color-danger)]">*</span>
+            Day
           </label>
-          <Select
-            value={formData.day}
-            onChange={(val) => setFormData({ ...formData, day: val })}
-            options={DAYS.map((day) => ({ value: day, label: day }))}
-            tone="admin"
-            size="md"
-          />
+          <div className="text-sm font-medium text-[var(--color-text-primary)] bg-[var(--color-surface-dim)] px-3.5 py-2.5 rounded-lg border border-gray-200">
+            {getDayDisplay()}
+          </div>
+          <p className="text-[10px] text-[var(--color-text-muted)] mt-1">
+            Day is set when you click a slot in the timetable grid
+          </p>
         </div>
 
         {/* ─── Subject*/}

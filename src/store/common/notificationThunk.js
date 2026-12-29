@@ -27,7 +27,7 @@ export const fetchUnreadCount = createAsyncThunk(
 */
 export const fetchAllNotifications = createAsyncThunk(
   'notifications/fetchAllNotifications',
-  async ({ role, page, limit }, { rejectWithValue }) => {
+  async ({ role, page = 1, limit = 10 }, { rejectWithValue }) => {
     try {
       const endpoint = role === 'admin'
         ? '/admin/notifications'

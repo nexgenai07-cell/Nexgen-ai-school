@@ -229,11 +229,7 @@ const InventoryManagement = () => {
   };
 
   const filteredItems = useMemo(() => {
-    return filterInventoryItems(items, {
-      search: debouncedSearchTerm,
-      category: filterCategory === "all" ? "" : filterCategory,
-      status: filterStatus === "all" ? "" : filterStatus,
-    });
+    return filterInventoryItems(items, debouncedSearchTerm, filterCategory, filterStatus);
   }, [items, debouncedSearchTerm, filterCategory, filterStatus]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));

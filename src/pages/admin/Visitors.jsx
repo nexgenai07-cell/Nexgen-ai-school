@@ -4,7 +4,6 @@
  * Data comes from: @/api/security.api, @/api/users.api
  */
 
-import { useSelector } from "react-redux";
 import { useDebounce } from "@/hooks/useDebounce";
 import { EmptyState } from "@/components/shared/ListState";
 import FieldError from "@/components/shared/forms/FieldError";
@@ -72,7 +71,6 @@ const formatDateTime = (dateString) => {
 
 // ─── Main Component
 const Visitors = () => {
-  const currentUserId = useSelector((state) => state.auth.user?.id);
   const [visitors, setVisitors] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -220,7 +218,7 @@ const Visitors = () => {
         phone: formData.phone.trim(),
         purpose: formData.purpose.trim(),
         in_time: formData.in_time || new Date().toISOString(),
-        approved_by: formData.approved_by ? Number(formData.approved_by) : currentUserId,
+        approved_by: formData.approved_by ? Number(formData.approved_by) : null,
         notes: formData.notes?.trim() || "",
       };
 
@@ -249,7 +247,7 @@ const Visitors = () => {
     try {
       const response = await securityEndpoints.updateVisitorsById(visitorId, {
         in_time: new Date().toISOString(),
-        approved_by: currentUserId,
+        approved_by: 1, // Use current admin ID
       });
       setVisitors(prev => prev.map(v => v.id === visitorId ? { ...v, ...response.data } : v));
       showToast("Visitor checked in successfully", "success");

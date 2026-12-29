@@ -4,26 +4,29 @@
 
 import { Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { getHomePath, normalizeRole } from "@/lib/roles";
 
-/**
- * Allows a page only for the listed roles. Other signed in users are sent to
- * their own dashboard.
- */
+/** @param {string[]} allowedRoles Roles permitted to open the nested routes. */
 function RoleRoute({ allowedRoles }) {
-  const { role, isAuthenticated } = useSelector((state) => state.auth);
-
-  if (!isAuthenticated) {
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
+  
+  // The saved session is checked first so access survives a page reload.
+  const authData = JSON.parse(localStorage.getItem("auth_data") || "{}");
+  const userRole = authData.role || user?.role_name || user?.role || localStorage.getItem("user_role");
+  
+  const isLoggedIn = isAuthenticated || !!authData.access;
+  
+  if (!isLoggedIn) {
     return <Navigate to="/login" replace />;
   }
 
-  const userRole = normalizeRole(role);
-  const hasAllowedRole = allowedRoles.some((item) => item.toLowerCase() === userRole);
+  // Role names are compared without regard to letter case.
+  const hasAllowedRole = allowedRoles.some(
+    (role) => role.toLowerCase() === userRole?.toLowerCase()
+  );
 
   if (!hasAllowedRole) {
-    return <Navigate to={getHomePath(userRole)} replace />;
+    return <Navigate to="/login" replace />;
   }
-
   return <Outlet />;
 }
 

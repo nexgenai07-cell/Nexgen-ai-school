@@ -23,28 +23,29 @@
  * Dependencies:
  * - Redux for auth state management
  * - React Router for navigation
- * - UI components (Input, Button, PasswordStrength)
+ * - UI components (Input, Select, Button, PasswordStrength)
  * - Formatter for CNIC formatting
  *
 */
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema } from '@/schemas/auth.schema';
+import { getRegisterSchema } from '@/schemas/auth.schema';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   Mail, Eye, EyeOff, User, BookOpen,
   GraduationCap, Users,
-  AlertCircle,
+  IdCard, Hash, AlertCircle,
 } from 'lucide-react';
 
 import Input from '@/components/ui/Input';
+import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import PasswordStrength from "@/components/shared/PasswordStrength";
 import { registerUser } from "@/store/auth/authThunks";
-import SchoolCodeField from "@/components/shared/SchoolCodeField";
+import { formatCNIC } from '@/utils/formatter';
 
 // ─── Role cards config
 const ROLES = [
@@ -81,6 +82,46 @@ const SUBMIT_TONE = {
   parent: 'parent',
 };
 
+// Class options - values are NUMBERS as backend expects integer
+const CLASS_OPTIONS = [
+  { value: 181, label: 'Class 1 - A' },
+  { value: 182, label: 'Class 1 - B' },
+  { value: 183, label: 'Class 1 - C' },
+  { value: 184, label: 'Class 2 - A' },
+  { value: 185, label: 'Class 2 - B' },
+  { value: 186, label: 'Class 2 - C' },
+  { value: 187, label: 'Class 3 - A' },
+  { value: 188, label: 'Class 3 - B' },
+  { value: 189, label: 'Class 3 - C' },
+  { value: 190, label: 'Class 4 - A' },
+  { value: 191, label: 'Class 4 - B' },
+  { value: 192, label: 'Class 4 - C' },
+  { value: 193, label: 'Class 5 - A' },
+  { value: 194, label: 'Class 5 - B' },
+  { value: 195, label: 'Class 5 - C' },
+  { value: 196, label: 'Class 6 - A' },
+  { value: 197, label: 'Class 6 - B' },
+  { value: 198, label: 'Class 6 - C' },
+  { value: 199, label: 'Class 7 - A' },
+  { value: 200, label: 'Class 7 - B' },
+  { value: 201, label: 'Class 7 - C' },
+  { value: 202, label: 'Class 8 - A' },
+  { value: 203, label: 'Class 8 - B' },
+  { value: 204, label: 'Class 8 - C' },
+  { value: 205, label: 'Class 9 - A' },
+  { value: 206, label: 'Class 9 - B' },
+  { value: 207, label: 'Class 9 - C' },
+  { value: 208, label: 'Class 10 - A' },
+  { value: 209, label: 'Class 10 - B' },
+  { value: 210, label: 'Class 10 - C' },
+];
+
+const RELATION_OPTIONS = [
+  { value: 'Father', label: 'Father' },
+  { value: 'Mother', label: 'Mother' },
+  { value: 'Guardian', label: 'Guardian' },
+];
+
 /**
  * Register Component
  *
@@ -94,24 +135,27 @@ function Register() {
   // Redux state for loading and error
   const { loading, error } = useSelector((state) => state.auth);
 
-  const [searchParams] = useSearchParams();
-  const [selectedRole, setSelectedRole] = useState(() => {
-    const requested = searchParams.get('role');
-    return ROLES.some((role) => role.key === requested) ? requested : 'student';
-  });
+  const [selectedRole, setSelectedRole] = useState('student');
   const {
     watch,
     setValue,
     handleSubmit: validateAndSubmit,
     formState: { errors, isSubmitted },
   } = useForm({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(getRegisterSchema(selectedRole)),
     defaultValues: {
     // Common
     full_name: '',
     email: '',
     password: '',
     confirm_password: '',
+    // Student (only class_id is needed for API)
+    class_id: '',
+    // Teacher (only cnic is needed for API)
+    cnic: '',
+    // Parent
+    child_roll_number: '',
+    relation: '',
     },
   });
   const form = watch();
@@ -137,7 +181,7 @@ function Register() {
       console.warn('Unhandled event structure:', e);
       return;
     }
-    setValue(name, value, {
+    setValue(name, name === 'cnic' ? formatCNIC(value) : value, {
       shouldValidate: isSubmitted,
     });
     setLocalError('');
@@ -151,20 +195,44 @@ function Register() {
     setLocalError('');
 
     //  Map Frontend Role to Backend Role (Case Sensitive!)
-    // Registration creates the login account only; the school creates the role profile.
-    const userData = {
-      name: form.full_name.trim(),
-      email: form.email.trim(),
-      password: form.password,
-      role: selectedRole,
+    const roleMap = {
+      teacher: 'Teacher',
+      student: 'Student',
+      parent: 'Parent',
     };
+    const roleName = roleMap[selectedRole];
+
+    //  Prepare Base Payload
+    const userData = {
+      full_name: form.full_name,
+      email: form.email,
+      password: form.password,
+      role_name: roleName,
+    };
+
+    //  Add Role-Specific Fields (ONLY what API expects)
+    if (selectedRole === 'student') {
+      // Backend expects 'class_section_id' (integer)
+      userData.class_section_id = parseInt(form.class_id, 10);
+    }
+
+    if (selectedRole === 'teacher') {
+      userData.cnic = form.cnic;
+    }
+
+    if (selectedRole === 'parent') {
+      userData.child_roll_number = form.child_roll_number;
+      userData.relation = form.relation;
+    }
 
     try {
       //  Dispatch Redux Thunk
       await dispatch(registerUser(userData)).unwrap();
 
       //  Success: Redirect
-      navigate('/login', { state: { notice: 'Account created. Sign in to check your approval status.' } });
+      sessionStorage.setItem('pending_email', form.email);
+      sessionStorage.setItem('pending_password', form.password);
+      navigate('/pending-approval');
     } catch (err) {
       console.error('Registration failed:', err);
     }
@@ -179,7 +247,7 @@ function Register() {
           Create account
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-gray-500">
-          Select your role and create your account. The school then approves your profile.
+          Select your role, fill in your details, and wait for admin approval.
         </p>
       </div>
 
@@ -227,8 +295,6 @@ function Register() {
       )}
 
       <form noValidate onSubmit={validateAndSubmit(handleSubmit)} className="space-y-3 sm:space-y-4">
-        <SchoolCodeField />
-
         {/* ── Common fields*/}
         <Input
           label="Full Name"
@@ -313,6 +379,83 @@ function Register() {
           required
           className="text-sm sm:text-base"
         />
+
+        {/* ── Student extra*/}
+        {selectedRole === 'student' && (
+          <div className="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-gray-400 pt-2">
+              Student Details
+            </p>
+            <Select
+              label="Class"
+              name="class_id"
+              options={CLASS_OPTIONS}
+              placeholder="Select class"
+              tone={selectedRole}
+              value={form.class_id}
+              error={errors.class_id?.message}
+              onChange={(value) => handleChange({ name: 'class_id', value })}
+              required
+            />
+          </div>
+        )}
+
+        {/* ── Teacher extra*/}
+        {selectedRole === 'teacher' && (
+          <div className="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-gray-400 pt-2">
+              Teacher Details
+            </p>
+            <Input
+              label="CNIC"
+              type="text"
+              name="cnic"
+              tone={selectedRole}
+              placeholder="XXXXX-XXXXXXX-X"
+              value={form.cnic}
+              error={errors.cnic?.message}
+              maxLength={15}
+              onChange={handleChange}
+              leftIcon={<IdCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              required
+              className="text-sm sm:text-base"
+            />
+          </div>
+        )}
+
+        {/* ── Parent extra*/}
+        {selectedRole === 'parent' && (
+          <div className="space-y-3 sm:space-y-4 pt-2 border-t border-gray-100">
+            <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-gray-400 pt-2">
+              Parent Details
+            </p>
+            <Input
+              label="Child's Roll Number"
+              type="text"
+              name="child_roll_number"
+              tone={selectedRole}
+              placeholder="e.g. STU-2024-001"
+              value={form.child_roll_number}
+              error={errors.child_roll_number?.message}
+              onChange={handleChange}
+              leftIcon={<Hash className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              helperText="Must match your child's registered roll number exactly"
+              required
+              className="text-sm sm:text-base"
+            />
+            <Select
+              label="Relation to Child"
+              name="relation"
+              tone={selectedRole}
+              options={RELATION_OPTIONS}
+              placeholder="Select relation"
+              value={form.relation}
+              error={errors.relation?.message}
+              onChange={(value) => handleChange({ name: 'relation', value })}
+              required
+            />
+          </div>
+        )}
 
         {/* Submit button*/}
         <Button

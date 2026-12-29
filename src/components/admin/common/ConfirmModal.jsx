@@ -9,18 +9,15 @@ import { X, AlertTriangle } from 'lucide-react';
  */
 const ConfirmDialog = ({
   isOpen,
-  open,
-  confirmLabel,
-  loading = false,
   title,
   message,
-  confirmText,
+  confirmText = 'Confirm',
   cancelText = 'Cancel',
   variant = 'default',
   onConfirm,
   onCancel,
 }) => {
-  if (!(isOpen ?? open)) return null;
+  if (!isOpen) return null;
 
   const variantColors = {
     default: 'bg-blue-600 hover:bg-blue-700 text-white',
@@ -68,12 +65,11 @@ const ConfirmDialog = ({
           </button>
           <button
             onClick={onConfirm}
-            disabled={loading}
             className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-all ${
               variantColors[variant] || variantColors.default
             }`}
           >
-            {confirmText || confirmLabel || 'Confirm'}
+            {confirmText}
           </button>
         </div>
       </div>
