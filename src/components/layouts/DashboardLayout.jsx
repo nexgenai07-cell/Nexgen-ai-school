@@ -15,6 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Navbar from "@/components/layouts/Navbar";
 import Sidebar from "@/components/layouts/Sidebar";
 import { logout } from "@/store/auth/authSlice";
+import { queryClient } from "@/lib/queryClient";
 
 // --- Import routes from dashboardRoutes
 import {
@@ -79,14 +80,12 @@ function DashboardLayout() {
   const location = useLocation();
 
   // --- Detect role properly
+  const sessionRole = useSelector((state) => state.auth.role);
   const role = useMemo(() => {
-    const roleFromUser = user?.role || user?.role_name || user?.user_type || '';
-    const roleFromStorage = localStorage.getItem('user_role') || '';
-    const finalRole = roleFromUser || roleFromStorage || 'admin';
-    
     const validRoles = ['admin', 'teacher', 'student', 'parent'];
-    return validRoles.includes(finalRole) ? finalRole : 'admin';
-  }, [user]);
+    const value = String(sessionRole || user?.role || '').toLowerCase();
+    return validRoles.includes(value) ? value : 'student';
+  }, [sessionRole, user]);
 
   const config = useMemo(() => rolePortalConfig[role] || defaultConfig, [role]);
   const sidebarItems = useMemo(() => routesMap[role] || [], [role]);
@@ -101,6 +100,7 @@ function DashboardLayout() {
   // --- Logout handler
   const handleLogout = useCallback(() => {
     dispatch(logout());
+    queryClient.clear();
     navigate('/login');
   }, [dispatch, navigate]);
 

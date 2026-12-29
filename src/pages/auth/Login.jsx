@@ -16,7 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '@/schemas/auth.schema';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail,
@@ -27,6 +27,8 @@ import {
 } from 'lucide-react';
 
 import { loginUser } from "@/store/auth/authThunks";
+import SchoolCodeField from "@/components/shared/SchoolCodeField";
+import { getHomePath } from "@/lib/roles";
 
 const ROLES = [
   { value: 'admin', label: 'Admin', icon: '👑' },
@@ -96,7 +98,8 @@ const ROLE_STYLES = {
 function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth || { loading: false, error: null });
+  const { loading, error, isAuthenticated, role: sessionRole } = useSelector((state) => state.auth);
+  const notice = useLocation().state?.notice;
 
   const {
     register,
@@ -133,6 +136,10 @@ function Login() {
 
   const activeStyle = ROLE_STYLES[selectedRole] || ROLE_STYLES.student;
 
+  if (isAuthenticated && sessionRole) {
+    return <Navigate to={getHomePath(sessionRole)} replace />;
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -155,7 +162,7 @@ function Login() {
         <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">
           Sign in as
         </label>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
           {ROLES.map((role) => {
             const style = ROLE_STYLES[role.value];
             const active = selectedRole === role.value;
@@ -204,8 +211,16 @@ function Login() {
         )}
       </AnimatePresence>
 
+      {notice && !error && (
+        <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          {notice}
+        </p>
+      )}
+
       {/* Login Form*/}
       <form noValidate onSubmit={validateAndSubmit(handleSubmit)} className="space-y-4">
+        <SchoolCodeField />
+
         <div className="space-y-1">
           <label className="text-sm font-medium text-gray-700">Email</label>
           <div className={`

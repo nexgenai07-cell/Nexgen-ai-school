@@ -4,6 +4,7 @@
  * Data comes from: @/api/events.api, @/api/users.api
  */
 
+import { getApiErrorMessage } from "@/utils/apiError";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Plus, X, RefreshCw, AlertCircle, CheckCircle } from "lucide-react";
@@ -50,7 +51,7 @@ const EventManagement = () => {
   const [saving, setSaving] = useState(false);
   const [eventFormData, setEventFormData] = useState({
     name: "",
-    event_type: "general",
+    event_type: "academic",
     event_date: "",
     description: "",
     location: "",
@@ -164,7 +165,7 @@ const EventManagement = () => {
     setEventDrawerMode("add");
     setEventFormData({
       name: "",
-      event_type: "general",
+      event_type: "academic",
       event_date: "",
       description: "",
       location: "",
@@ -180,7 +181,7 @@ const EventManagement = () => {
     setEventDrawerMode("edit");
     setEventFormData({
       name: event.name || event.event_name || "",
-      event_type: event.event_type || "general",
+      event_type: event.event_type || "academic",
       event_date: event.event_date || "",
       description: event.description || "",
       location: event.location || event.venue || "",
@@ -212,12 +213,11 @@ const EventManagement = () => {
 
       const payload = {
         name: eventFormData.name,
-        event_type: eventFormData.event_type || "general",
+        event_type: eventFormData.event_type || "academic",
         event_date: eventDate,
         description: eventFormData.description || "",
         location: eventFormData.location,
         max_participants: eventFormData.max_participants ? Number(eventFormData.max_participants) : null,
-        organizer: 1,
       };
 
       if (eventDrawerMode === "edit" && selectedEvent) {
@@ -233,29 +233,7 @@ const EventManagement = () => {
       setSelectedEvent(null);
     } catch (error) {
       console.error("Failed to save event:", error);
-      if (error.response) {
-        let errorMessage = "Failed to save event";
-        if (error.response.data) {
-          if (typeof error.response.data === 'object') {
-            const errors = [];
-            for (const [key, value] of Object.entries(error.response.data)) {
-              if (Array.isArray(value)) {
-                errors.push(`${key}: ${value.join(', ')}`);
-              } else if (typeof value === 'string') {
-                errors.push(`${key}: ${value}`);
-              }
-            }
-            errorMessage = errors.join('; ') || "Failed to save event";
-          } else if (typeof error.response.data === 'string') {
-            errorMessage = error.response.data;
-          } else {
-            errorMessage = error.response.data?.detail || error.response.data?.message || "Failed to save event";
-          }
-        }
-        showToast(errorMessage, "error");
-      } else {
-        showToast("Failed to save event", "error");
-      }
+      showToast(getApiErrorMessage(error, "Failed to save event"), "error");
     } finally {
       setSaving(false);
     }

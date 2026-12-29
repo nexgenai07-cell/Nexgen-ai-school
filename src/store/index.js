@@ -5,7 +5,7 @@
  * features such as complaints, notifications, settings and chat.
  */
 
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 
 import authReducer from "@/store/auth/authSlice";
 
@@ -26,8 +26,7 @@ import settingsReducer from "@/store/common/settingSlice";
 import chatReducer from "@/store/chat/chatSlice";
 
 /** Each key below is the name under which components read that part of the state. */
-const store = configureStore({
-  reducer: {
+const appReducer = combineReducers({
     auth: authReducer,
     
     adminComplaint: adminComplaintReducer,
@@ -45,7 +44,14 @@ const store = configureStore({
     settings: settingsReducer,
     
     chat: chatReducer,
-  },
 });
+
+/** Signing out empties every feature slice so data never carries over to another account or school. */
+const rootReducer = (state, action) => {
+  const signedOut = action.type === "auth/logout" || action.type.startsWith("auth/logout/fulfilled");
+  return appReducer(signedOut && state ? { auth: state.auth } : state, action);
+};
+
+const store = configureStore({ reducer: rootReducer });
 
 export default store;
