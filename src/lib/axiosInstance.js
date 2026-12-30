@@ -8,10 +8,12 @@
 
 import axios from "axios";
 import { reportLoadError } from "@/utils/loadErrors";
+import { getRequestTenant } from "@/lib/tenant";
+import { collectPages, preparePagination } from "@/lib/pagination";
+import { normalizeApiError } from "@/utils/apiError";
 
-/** Backend base URL and school tenant, both configurable through environment variables. */
+/** Backend base URL, configurable through an environment variable. */
 const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
-const TENANT_SLUG = import.meta.env.VITE_TENANT_SLUG || "default-school";
 
 /** Preconfigured client with JSON headers and a request timeout. */
 const api = axios.create({
@@ -21,6 +23,9 @@ const api = axios.create({
   },
   timeout: 30000,
 });
+
+/** Endpoints used without a session. A saved token must never be sent to them. */
+const PUBLIC_ENDPOINTS = ["/token/", "/token/refresh/", "/register/"];
 
 /**
  * Reads the saved session from local storage.
@@ -64,18 +69,17 @@ const clearAuthData = () => {
  */
 api.interceptors.request.use(
   (config) => {
-    const token = getToken();
-    
-    config.headers['X-Tenant-Slug'] = TENANT_SLUG;
-    
+    const token = PUBLIC_ENDPOINTS.includes(config.url) ? null : getToken();
+
+    config.headers["X-Tenant-Slug"] = getRequestTenant();
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      
     }
-    
-    return config;
+
+    return preparePagination(config);
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 /**
@@ -83,31 +87,30 @@ api.interceptors.request.use(
  * failures are logged and handled centrally.
  */
 api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => collectPages(api, response),
   async (error) => {
     const originalRequest = error.config;
-    
+    const isPublicRequest = PUBLIC_ENDPOINTS.includes(originalRequest?.url);
+    if (isPublicRequest) return Promise.reject(normalizeApiError(error));
+
     console.error(`❌ API Error:`, {
       url: originalRequest?.url,
       status: error.response?.status,
       statusText: error.response?.statusText,
       data: error.response?.data,
     });
-    
+
     /**
      * An unauthorized response usually means the access token has expired.
      * The retry flag ensures each request is replayed only once, preventing loops.
      */
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
-      
+
       const refreshToken = getRefreshToken();
-      
+
       if (refreshToken) {
         try {
-          
           /**
            * The plain Axios client is used on purpose, so a failed refresh request does
            * not pass through these interceptors again.
@@ -117,53 +120,62 @@ api.interceptors.response.use(
             { refresh: refreshToken },
             {
               headers: {
-                'X-Tenant-Slug': TENANT_SLUG,
-                'Content-Type': 'application/json',
-              }
-            }
+                "X-Tenant-Slug": getRequestTenant(),
+                "Content-Type": "application/json",
+              },
+            },
           );
-          
+
           const { access } = response.data;
-          
+
           // Save the new token and repeat the original request with it.
           if (access) {
             const authData = getAuthData();
             authData.access = access;
             localStorage.setItem("auth_data", JSON.stringify(authData));
             localStorage.setItem("access_token", access);
-            
-            
+
             originalRequest.headers.Authorization = `Bearer ${access}`;
             return api(originalRequest);
           }
         } catch (refreshError) {
-          console.error("❌ Token refresh failed:", refreshError.response?.data || refreshError.message);
+          console.error(
+            "❌ Token refresh failed:",
+            refreshError.response?.data || refreshError.message,
+          );
         }
       } else {
         console.warn("⚠️ No refresh token available");
       }
     }
-    
+
     // The session could not be recovered: clear it and send the user to the login page.
+    normalizeApiError(error);
+
     if (error.response?.status === 401) {
       console.error("❌ Authentication failed, clearing auth data");
       clearAuthData();
-      
+
       if (!window.location.pathname.includes("/login")) {
         window.location.href = "/login";
       }
     }
-    
+
     /**
      * Only failed data loading is reported here. Cancelled and unauthorized
      * requests are excluded, and save actions handle their own error messages.
      */
-    if (originalRequest?.method === "get" && !axios.isCancel(error) && error.response?.status !== 401) {
+    if (
+      originalRequest?.method === "get" &&
+      !originalRequest.skipErrorReport &&
+      !axios.isCancel(error) &&
+      error.response?.status !== 401
+    ) {
       reportLoadError();
     }
-    
+
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;
