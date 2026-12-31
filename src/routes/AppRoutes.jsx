@@ -19,6 +19,7 @@ import AdminRoutesComponent from "./AdminRoutes.jsx";
 import TeacherRoutes from "./TeacherRoutes.jsx";
 import StudentRoutes from "./StudentRoutes.jsx";
 import ParentRoutes from "./ParentRoutes.jsx";
+import StaffRoutes from "./StaffRoutes.jsx";
 
 /** The AI workspace is loaded only when the user first opens it. */
 const AiWorkspacePage = lazy(() => import("@/pages/chat/AiWorkspacePage/AiWorkspacePage"));
@@ -35,6 +36,7 @@ function AppRoutes() {
           {TeacherRoutes}
           {StudentRoutes}
           {ParentRoutes}
+          {StaffRoutes}
           
           <Route path="/ai-workspace" element={<AiWorkspacePage />} />
         </Route>

@@ -732,8 +732,29 @@ export const parentRoutes = [
   },
 ];
 
+/*
+   STAFF SIDEBAR ROUTES
+   Shared by general staff and HR staff accounts
+*/
+export const staffRoutes = [
+  { label: "Dashboard", path: "/staff/dashboard", icon: LayoutDashboard },
+  { label: "Transport", path: "/staff/transport", icon: Bus },
+  { label: "Library", path: "/staff/library", icon: LibraryIcon },
+  { label: "Canteen", path: "/staff/canteen", icon: Coffee },
+  { label: "Security", path: "/staff/security", icon: Shield },
+  { label: "Events", path: "/staff/events", icon: CalendarDays },
+  { label: "Human Resources", path: "/staff/hr", icon: Briefcase },
+  { label: "Messages", path: "/staff/messages", icon: MessageSquare },
+  { label: "Notifications", path: "/staff/notifications", icon: Bell },
+  { label: "Documents", path: "/staff/documents", icon: FolderOpen },
+  { label: "School Records", path: "/staff/records", icon: Database },
+  { label: "System Logs", path: "/staff/logs", icon: ScrollText },
+  { label: "My Profile", path: "/staff/profile", icon: User },
+];
+
 // ─── Export all routes for use in other files
 export default {
+  staffRoutes,
   adminRoutes,
   teacherRoutes,
   studentRoutes,

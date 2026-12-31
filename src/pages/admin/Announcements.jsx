@@ -157,7 +157,7 @@ const Announcements = () => {
   const [toast, setToast] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
-    event_type: "announcement",
+    event_type: "other",
     event_date: "",
     description: "",
     location: "",
@@ -179,9 +179,7 @@ const Announcements = () => {
       const data = response.data?.results || response.data || [];
       
       const announcementData = data.filter(item => 
-        item.event_type === "announcement" || 
-        item.event_type === "general" ||
-        !item.event_type
+        item.event_type === "other"
       );
       
       setAnnouncements(announcementData);
@@ -308,12 +306,11 @@ const Announcements = () => {
     try {
       const payload = {
         name: formData.name.trim(),
-        event_type: "announcement",
+        event_type: "other",
         event_date: formData.event_date,
         description: formData.description.trim(),
         location: formData.location?.trim() || "School",
         max_participants: Number(formData.max_participants) || 0,
-        organizer: 1,
       };
       
       const response = await eventsEndpoints.createEvents(payload);
@@ -322,7 +319,7 @@ const Announcements = () => {
       setModalOpen(false);
       setFormData({ 
         name: "", 
-        event_type: "announcement", 
+        event_type: "other", 
         event_date: "", 
         description: "", 
         location: "", 
