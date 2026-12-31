@@ -22,6 +22,7 @@ import {
   teacherRoutes,
   studentRoutes,
   parentRoutes,
+  staffRoutes,
 } from "@/utils/dashboardRoutes";
 
 const rolePortalConfig = {
@@ -49,6 +50,12 @@ const rolePortalConfig = {
     settingsPath: "/parent/settings",
     notificationsPath: "/parent/notifications",
   },
+  staff: {
+    title: "Staff Portal",
+    subtitle: "Keep school running",
+    settingsPath: "/staff/profile",
+    notificationsPath: "/staff/notifications",
+  },
 };
 
 const defaultConfig = {
@@ -64,6 +71,7 @@ const routesMap = {
   teacher: teacherRoutes,
   student: studentRoutes,
   parent: parentRoutes,
+  staff: staffRoutes,
 };
 
 const SCROLL_TOP_THRESHOLD = 20;
@@ -84,7 +92,7 @@ function DashboardLayout() {
     const roleFromStorage = localStorage.getItem('user_role') || '';
     const finalRole = roleFromUser || roleFromStorage || 'admin';
     
-    const validRoles = ['admin', 'teacher', 'student', 'parent'];
+    const validRoles = ['admin', 'teacher', 'student', 'parent', 'staff'];
     return validRoles.includes(finalRole) ? finalRole : 'admin';
   }, [user]);
 
@@ -222,7 +230,7 @@ function DashboardLayout() {
       <div className="flex flex-col flex-1 min-w-0 h-full">
         {/* Navbar*/}
         <Navbar
-          userName={user?.full_name || user?.name || 'User'}
+          userName={user?.full_name || user?.name || user?.user_name || 'User'}
           userRole={role}
           onLogout={handleLogout}
           onSettingsClick={handleSettings}

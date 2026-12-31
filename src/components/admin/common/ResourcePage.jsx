@@ -1,6 +1,7 @@
 /**
  * List, create, edit and delete screen for one backend resource, described by
  * its form fields and table columns. Related records are offered as choices.
+ * A screen can be read only or limit which records may be changed.
  */
 import { useCallback, useState } from "react";
 import { Download } from "lucide-react";
@@ -68,7 +69,7 @@ const EMPTY = { records: [], lists: {} };
 
 const NO_LOOKUPS = {};
 
-function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns, nameLabel, toRow, statusKey, labels, prepare, header = true }) {
+function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns, nameLabel, toRow, statusKey, labels, prepare, header = true, readOnly = false, canAdd = true, canEdit, canDelete, validate, toForm, rowAction }) {
   const loader = useCallback(() => loadResource(url, lookups), [url, lookups]);
   const { data, loading, error, reload } = useAsyncData(loader, EMPTY);
   const [editing, setEditing] = useState(null);
@@ -87,7 +88,19 @@ function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns,
     record,
   }));
 
+  // Known people are offered as suggestions where the full directory is not available.
+  const suggestionsFor = (sources) => {
+    const found = new Map();
+    sources.forEach(([key, idKey, nameKey]) =>
+      (data.lists[key] || []).forEach((item) => {
+        if (item[idKey] && item[nameKey]) found.set(item[idKey], item[nameKey]);
+      })
+    );
+    return [...found].map(([value, label]) => ({ value, label }));
+  };
+
   const formFields = fields.map((field) => {
+    if (field.suggest) return { ...field, suggestions: suggestionsFor(field.suggest) };
     if (field.lookup) {
       return {
         ...field,
@@ -106,6 +119,8 @@ function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns,
   });
 
   const save = async (values) => {
+    const problem = validate?.(values);
+    if (problem) throw new Error(problem);
     const draft = prepare ? { ...values, ...prepare(values, find) } : values;
     const body = toBody(prepare ? [...fields, ...Object.keys(prepare(values, find)).map((name) => ({ name }))] : fields, draft);
     const config = body instanceof FormData ? { headers: { "Content-Type": "multipart/form-data" } } : undefined;
@@ -122,6 +137,15 @@ function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns,
     try {
       await api.delete(`${url}${row.id}/`);
       setNotice(`${noun} deleted.`);
+      reload();
+    } catch (err) {
+      setNotice(getApiErrorMessage(err));
+    }
+  };
+
+  const runRowAction = async (row) => {
+    try {
+      await api.patch(`${url}${row.id}/`, rowAction.body);
       reload();
     } catch (err) {
       setNotice(getApiErrorMessage(err));
@@ -151,9 +175,18 @@ function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns,
         loading={loading}
         error={error}
         addLabel={`Add ${noun}`}
-        onAdd={() => setEditing(NEW)}
-        onEdit={(row) => setEditing(row.record)}
-        onDelete={setRemoving}
+        onAdd={!readOnly && canAdd ? () => setEditing(NEW) : undefined}
+        onEdit={readOnly ? undefined : (row) => setEditing(row.record)}
+        canEdit={canEdit && ((row) => canEdit(row.record))}
+        onDelete={readOnly ? undefined : setRemoving}
+        canDelete={canDelete && ((row) => canDelete(row.record))}
+        rowAction={
+          rowAction && {
+            label: rowAction.label,
+            show: (row) => rowAction.show(row.record),
+            run: runRowAction,
+          }
+        }
         onRefresh={reload}
         extra={
           <button
@@ -171,7 +204,7 @@ function ResourcePage({ title, noun, url, lookups = NO_LOOKUPS, fields, columns,
         <PeopleFormModal
           title={isNew ? `Add ${noun}` : `Edit ${noun}`}
           fields={formFields}
-          initialValues={isNew ? {} : toFormValues(fields, editing)}
+          initialValues={isNew ? {} : toFormValues(fields, toForm ? { ...editing, ...toForm(editing) } : editing)}
           onSubmit={save}
           onClose={() => setEditing(null)}
         />

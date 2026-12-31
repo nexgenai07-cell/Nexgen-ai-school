@@ -19,7 +19,7 @@ const StatusBadge = ({ status }) => (
   </span>
 );
 
-function PeopleTable({ rows, columns, loading, error, addLabel, onAdd, onEdit, onDelete, onRefresh, canDelete, nameLabel = "Name", showStatus = true, extra }) {
+function PeopleTable({ rows, columns, loading, error, addLabel, onAdd, onEdit, onDelete, onRefresh, canDelete, canEdit, rowAction, nameLabel = "Name", showStatus = true, extra }) {
   const [search, setSearch] = useState("");
   const term = search.trim().toLowerCase();
   const filtered = rows.filter((row) =>
@@ -29,14 +29,21 @@ function PeopleTable({ rows, columns, loading, error, addLabel, onAdd, onEdit, o
   );
   const pagination = usePagination(filtered, 10);
 
+  const hasActions = Boolean(onEdit || onDelete || rowAction);
+
   const actions = (row) => (
     <div className="flex justify-end gap-1">
-      {onEdit && (
+      {rowAction?.show(row) && (
+        <button type="button" onClick={() => rowAction.run(row)} className="rounded-lg px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+          {rowAction.label}
+        </button>
+      )}
+      {onEdit && (!canEdit || canEdit(row)) && (
         <button type="button" onClick={() => onEdit(row)} aria-label={`Edit ${row.name}`} className="rounded-lg p-2 text-blue-600 hover:bg-blue-50">
           <Edit2 className="h-4 w-4" />
         </button>
       )}
-      {(!canDelete || canDelete(row)) && (
+      {onDelete && (!canDelete || canDelete(row)) && (
         <button type="button" onClick={() => onDelete(row)} aria-label={`Delete ${row.name}`} className="rounded-lg p-2 text-red-600 hover:bg-red-50">
           <Trash2 className="h-4 w-4" />
         </button>
@@ -62,10 +69,12 @@ function PeopleTable({ rows, columns, loading, error, addLabel, onAdd, onEdit, o
           Refresh
         </button>
         {extra}
-        <button type="button" onClick={onAdd} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {addLabel}
-        </button>
+        {onAdd && (
+          <button type="button" onClick={onAdd} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {addLabel}
+          </button>
+        )}
       </div>
 
       {error && (
@@ -113,7 +122,7 @@ function PeopleTable({ rows, columns, loading, error, addLabel, onAdd, onEdit, o
                       <th key={key} className="px-4 py-3">{label}</th>
                     ))}
                     {showStatus && <th className="px-4 py-3">Status</th>}
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    {hasActions && <th className="px-4 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -127,7 +136,7 @@ function PeopleTable({ rows, columns, loading, error, addLabel, onAdd, onEdit, o
                         <td key={key} className="px-4 py-3 capitalize">{show(row[key])}</td>
                       ))}
                       {showStatus && <td className="px-4 py-3"><StatusBadge status={row.status} /></td>}
-                      <td className="px-4 py-3">{actions(row)}</td>
+                      {hasActions && <td className="px-4 py-3">{actions(row)}</td>}
                     </tr>
                   ))}
                 </tbody>

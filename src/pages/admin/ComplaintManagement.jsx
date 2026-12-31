@@ -186,7 +186,7 @@ const ComplaintManagement = () => {
     if (debouncedSearchTerm) {
       const search = debouncedSearchTerm.toLowerCase();
       filtered = filtered.filter(c =>
-        (c.student?.toLowerCase() || c.student_name?.toLowerCase() || "").includes(search) ||
+        String(c.student_name || c.student || "").toLowerCase().includes(search) ||
         (c.subject?.toLowerCase() || "").includes(search) ||
         (c.description?.toLowerCase() || "").includes(search) ||
         (c.title?.toLowerCase() || "").includes(search)

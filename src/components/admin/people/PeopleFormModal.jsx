@@ -76,7 +76,18 @@ function PeopleFormModal({ title, fields, initialValues, onSubmit, onClose }) {
                 ) : field.type === "textarea" ? (
                   <textarea {...common} rows={3} />
                 ) : (
-                  <input {...common} type={field.type || "text"} minLength={field.minLength} min={field.min} max={field.max} step={field.step} accept={field.accept} />
+                  <>
+                    <input {...common} type={field.type || "text"} minLength={field.minLength} min={field.min} max={field.max} step={field.step} accept={field.accept} list={field.suggestions ? `${field.name}-options` : undefined} />
+                    {field.suggestions && (
+                      <datalist id={`${field.name}-options`}>
+                        {field.suggestions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </datalist>
+                    )}
+                  </>
                 )}
               </label>
             );
