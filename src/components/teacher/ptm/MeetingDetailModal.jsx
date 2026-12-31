@@ -137,9 +137,9 @@ const MeetingDetailModal = ({ isOpen, meeting, onClose, onUpdate, loading }) => 
               className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             >
               <option value="scheduled">Scheduled</option>
-              <option value="in_progress">In Progress</option>
+              {/* <option value="in_progress">In Progress</option> */}
               <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
+              {/* <option value="cancelled">Cancelled</option> */}
             </select>
           </div>
 

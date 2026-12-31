@@ -140,13 +140,15 @@ const AssignmentDrawer = ({ isOpen, onClose, mode, formData, setFormData, onSave
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-600 mb-1">Status</label>
             <select
-              value={formData.status || "draft"}
+              // value={formData.status || "draft"}
+              value={formData.status || "active"}
               onChange={(e) => handleChange("status", e.target.value)}
               className="w-full px-3 sm:px-4 py-1.5 sm:py-2.5 border border-gray-200 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm sm:text-base"
             >
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
+              {/* <option value="draft">Draft</option>
+              <option value="published">Published</option> */}
               <option value="active">Active</option>
+              <option value="closed">Closed</option>
             </select>
             <FieldError message={errors.status} />
           </div>

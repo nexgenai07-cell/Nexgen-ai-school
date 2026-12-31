@@ -54,16 +54,26 @@ import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 // ─── Redux
+// import {
+//   fetchAttendance,
+//   fetchAttendanceStats,
+//   markAttendance,
+//   updateAttendance,
+//   fetchStudents,
+//   fetchTeacherClasses,
+// } from "@/store/teacher/teacherThunks";
+
+// import { selectTeacherAttendance, selectTeacherStudents, selectTeacherClasses, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
+
+import teacherService from "@/api/roles/teacher.api";
 import {
-  fetchAttendance,
-  fetchAttendanceStats,
   markAttendance,
   updateAttendance,
   fetchStudents,
   fetchTeacherClasses,
 } from "@/store/teacher/teacherThunks";
 
-import { selectTeacherAttendance, selectTeacherStudents, selectTeacherClasses, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
+import { selectTeacherStudents, selectTeacherClasses, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
 
 // ─── Helper Functions
 
@@ -177,7 +187,9 @@ export default function TeacherAttendance() {
   const containerRef = useRef(null);
 
   // ─── Redux State
-  const attendance = useSelector(selectTeacherAttendance);
+  // const attendance = useSelector(selectTeacherAttendance);
+  const [attendance, setAttendance] = useState([]);
+  const [ready, setReady] = useState(false);
   const students = useSelector(selectTeacherStudents);
   const classes = useSelector(selectTeacherClasses);
   const loading = useSelector(selectTeacherLoading);
@@ -185,6 +197,7 @@ export default function TeacherAttendance() {
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
   // ─── Local State
+  // const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSection, setSelectedSection] = useState("");
@@ -216,9 +229,16 @@ export default function TeacherAttendance() {
         (attendanceStatuses[s.id] || 'present') === filterStatus
       );
     }
+
+    if (selectedClass) {
+  filtered = filtered.filter(s => String(s.class_obj) === selectedClass);
+  }
+  if (selectedSection) {
+  filtered = filtered.filter(s => s.section_name === selectedSection);
+  }
     
     return filtered;
-  }, [students, debouncedSearchTerm, filterStatus, attendanceStatuses]);
+  }, [students, debouncedSearchTerm, filterStatus, attendanceStatuses, selectedClass]);
 
   // ─── Stats from Attendance Data
 
@@ -228,7 +248,9 @@ export default function TeacherAttendance() {
     
     const filteredAttendance = attendanceArray.filter(a => {
       if (a.date) {
-        return a.date === selectedDate;
+        // return a.date === selectedDate;
+        return a.date === selectedDate &&
+  (!selectedClass || students.some(s => s.id === a.student && String(s.class_obj) === selectedClass));
       }
       return false;
     });
@@ -250,39 +272,61 @@ export default function TeacherAttendance() {
       leave,
       percentage,
     };
-  }, [attendance, selectedDate]);
+  }, [attendance, selectedDate,students, selectedClass]);
 
   const hasActiveFilters = selectedClass || selectedSection || searchTerm || filterStatus !== "all";
 
   // ─── Fetch Data
-
   const fetchAttendanceData = useCallback(async () => {
-    const params = { date: selectedDate };
-    if (selectedClass) params.class_id = selectedClass;
-    if (selectedSection) params.section_id = selectedSection;
-    
-    await dispatch(fetchAttendance(params));
-    
-    if (students.length > 0) {
-      const firstStudent = students[0];
-      const monthStr = selectedDate.slice(0, 7);
-      await dispatch(fetchAttendanceStats({ 
-        student_id: firstStudent.id, 
-        month: monthStr 
-      }));
-    }
-  }, [dispatch, selectedDate, selectedClass, selectedSection, students]);
+  try {
+    const records = [];
+    let page = 1;
+    let data;
+    do {
+      data = await teacherService.getAttendance({ page, page_size: 100 });
+      records.push(...data.results);
+      page += 1;
+    } while (data.next);
+    setAttendance(records);
+    setReady(true);
+  } catch {
+    toast.error("Attendance load nahi hui");
+  }
+}, []);
 
-  const fetchStudentsData = useCallback(async () => {
-    if (!selectedClass) {
-      setAttendanceStatuses({});
-      return;
-    }
-    setLoadingStudents(true);
-    const result = await dispatch(fetchStudents({ class_id: selectedClass }));
-    setLoadingStudents(false);
-    return result;
-  }, [dispatch, selectedClass]);
+const fetchStudentsData = useCallback(async () => {
+  setLoadingStudents(true);
+  await dispatch(fetchStudents({ page_size: 100 }));
+  setLoadingStudents(false);
+}, [dispatch]);
+
+  // const fetchAttendanceData = useCallback(async () => {
+  //   const params = { date: selectedDate };
+  //   if (selectedClass) params.class_id = selectedClass;
+  //   if (selectedSection) params.section_id = selectedSection;
+    
+  //   await dispatch(fetchAttendance(params));
+    
+  //   if (students.length > 0) {
+  //     const firstStudent = students[0];
+  //     const monthStr = selectedDate.slice(0, 7);
+  //     await dispatch(fetchAttendanceStats({ 
+  //       student_id: firstStudent.id, 
+  //       month: monthStr 
+  //     }));
+  //   }
+  // }, [dispatch, selectedDate, selectedClass, selectedSection, students]);
+
+  // const fetchStudentsData = useCallback(async () => {
+  //   if (!selectedClass) {
+  //     setAttendanceStatuses({});
+  //     return;
+  //   }
+  //   setLoadingStudents(true);
+  //   const result = await dispatch(fetchStudents({ class_id: selectedClass }));
+  //   setLoadingStudents(false);
+  //   return result;
+  // }, [dispatch, selectedClass]);
 
   useEffect(() => {
     /**
@@ -303,25 +347,34 @@ export default function TeacherAttendance() {
   }, [fetchStudentsData]);
 
   // ─── Initialize Attendance Statuses
-
+  //Now by default the student status is empty
   useEffect(() => {
-    if (students.length > 0 && attendance.length > 0) {
-      const statusMap = {};
-      students.forEach(s => {
-        const existing = attendance.find(a => 
-          a.student === s.id && a.date === selectedDate
-        );
-        statusMap[s.id] = existing?.status || 'present';
-      });
-      setAttendanceStatuses(statusMap);
-    } else if (students.length > 0) {
-      const statusMap = {};
-      students.forEach(s => {
-        statusMap[s.id] = 'present';
-      });
-      setAttendanceStatuses(statusMap);
-    }
-  }, [students, attendance, selectedDate]);
+  const statusMap = {};
+  students.forEach(s => {
+    const existing = attendance.find(a => a.student === s.id && a.date === selectedDate);
+    if (existing) statusMap[s.id] = existing.status;
+  });
+  setAttendanceStatuses(statusMap);
+}, [students, attendance, selectedDate]);
+
+  // useEffect(() => {
+  //   if (students.length > 0 && attendance.length > 0) {
+  //     const statusMap = {};
+  //     students.forEach(s => {
+  //       const existing = attendance.find(a => 
+  //         a.student === s.id && a.date === selectedDate
+  //       );
+  //       statusMap[s.id] = existing?.status || 'present';
+  //     });
+  //     setAttendanceStatuses(statusMap);
+  //   } else if (students.length > 0) {
+  //     const statusMap = {};
+  //     students.forEach(s => {
+  //       statusMap[s.id] = 'present';
+  //     });
+  //     setAttendanceStatuses(statusMap);
+  //   }
+  // }, [students, attendance, selectedDate]);
 
   // ─── GSAP Animations
 
@@ -356,43 +409,84 @@ export default function TeacherAttendance() {
    * Event handler for save attendance.
    * Dispatches: updateAttendance, markAttendance.
    */
-  const handleSaveAttendance = async () => {
-    if (students.length === 0) {
-      toast.error("No students to mark attendance for");
-      return;
-    }
+//   const handleSaveAttendance = async () => {
+//     if (students.length === 0) {
+//       toast.error("No students to mark attendance for");
+//       return;
+//     }
 
-    setSaving(true);
-    try {
-      const promises = filteredStudents.map(async (student) => {
-        const status = attendanceStatuses[student.id] || 'present';
-        const existing = attendance.find(a => 
-          a.student === student.id && a.date === selectedDate
-        );
+//     setSaving(true);
+//     try {
+//       const promises = filteredStudents.map(async (student) => {
+//         const status = attendanceStatuses[student.id] || 'present';
+//         const existing = attendance.find(a => 
+//           a.student === student.id && a.date === selectedDate
+//         );
         
-        const data = {
-          student: student.id,
-          status: status,
-          date: selectedDate,
-        };
+//         const data = {
+//           student: student.id,
+//           status: status,
+//           date: selectedDate,
+//         };
 
-        if (existing) {
-          await dispatch(updateAttendance({ id: existing.id, data })).unwrap();
-        } else {
-          await dispatch(markAttendance(data)).unwrap();
-        }
-      });
+//         if (existing) {
+//           await dispatch(updateAttendance({ id: existing.id, data })).unwrap();
+//         } else {
+//           await dispatch(markAttendance(data)).unwrap();
+//         }
+//       });
 
-      await Promise.all(promises);
-      await fetchAttendanceData();
+//       await Promise.all(promises);
+//       // await fetchAttendanceData();
+//       finally {
+//   await fetchAttendanceData();
+//   setSaving(false);
+// }
       
-      toast.success(`Attendance saved for ${filteredStudents.length} students`);
-    } catch (err) {
-      toast.error(err || "Failed to save attendance");
-    } finally {
-      setSaving(false);
+//       toast.success(`Attendance saved for ${filteredStudents.length} students`);
+//     } catch (err) {
+//       toast.error(err || "Failed to save attendance");
+//     } finally {
+//       setSaving(false);
+//     }
+//   };
+const handleSaveAttendance = async () => {
+  const toSave = filteredStudents.filter(s => attendanceStatuses[s.id]);
+
+  if (toSave.length === 0) {
+    toast.error("Mark Attendance for at least one student before saving");
+    return;
+  }
+
+  setSaving(true);
+  try {
+    const promises = toSave.map(async (student) => {
+      const status = attendanceStatuses[student.id];
+      const existing = attendance.find(a =>
+        a.student === student.id && a.date === selectedDate
+      );
+      const data = { student: student.id, status, date: selectedDate };
+
+      if (existing) {
+        await dispatch(updateAttendance({ id: existing.id, data })).unwrap();
+      } else {
+        await dispatch(markAttendance(data)).unwrap();
+      }
+    });
+
+    const results = await Promise.allSettled(promises);
+    const failed = results.find(r => r.status === "rejected");
+
+    if (failed) {
+      toast.error(String(failed.reason));
+    } else {
+      toast.success(`Attendance saved for ${toSave.length} students`);
     }
-  };
+    await fetchAttendanceData();
+  } finally {
+    setSaving(false);
+  }
+};
 
   /**
    * Event handler for refresh.
@@ -429,7 +523,7 @@ export default function TeacherAttendance() {
     const rows = students.map(s => [
       getStudentName(s),
       getStudentRollNo(s),
-      attendanceStatuses[s.id] || 'present',
+      attendanceStatuses[s.id] || 'not marked',
       selectedDate,
     ]);
     
@@ -453,7 +547,8 @@ export default function TeacherAttendance() {
    * Helper that handles go to today.
    */
   const goToToday = () => {
-    setSelectedDate(new Date().toISOString().split('T')[0]);
+    // setSelectedDate(new Date().toISOString().split('T')[0]);
+    setSelectedDate(new Date().toLocaleDateString("en-CA"));
   };
 
   /**
@@ -679,10 +774,14 @@ export default function TeacherAttendance() {
                         onChange={(e) => setSelectedClass(e.target.value)}
                         className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        <option value="">All Classes ({classes.length})</option>
+                        {/* <option value="">All Classes ({classes.length})</option>
                         {classes.map(cls => (
                           <option key={cls.id} value={cls.id}>{cls.name}</option>
-                        ))}
+                        ))} */}
+                        <option value="">All Classes</option>
+                       {[...new Map(students.map(s => [s.class_obj, s.class_name])).entries()].map(([id, name]) => (
+                          <option key={id} value={id}>{name}</option>
+                    ))}
                       </select>
                     </div>
                   </div>
@@ -855,9 +954,10 @@ export default function TeacherAttendance() {
           // ─── Grid View
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4 sm:p-6">
             {filteredStudents.map((student) => {
-              const status = attendanceStatuses[student.id] || 'present';
+              const status = attendanceStatuses[student.id];
               const studentName = getStudentName(student);
               const rollNo = getStudentRollNo(student);
+
               
               return (
                 <motion.div
@@ -883,7 +983,8 @@ export default function TeacherAttendance() {
                         Roll: {rollNo}
                       </p>
                       <div className="mt-1.5">
-                        <StatusBadge status={status} size="lg" />
+                        {/* <StatusBadge status={status} size="lg" /> */}
+                        {status ? <StatusBadge status={status} size="lg" /> : <span className="text-xs text-gray-400">Not marked</span>}
                       </div>
                     </div>
                   </div>
@@ -950,7 +1051,8 @@ export default function TeacherAttendance() {
           </div>
           <button
             onClick={handleSaveAttendance}
-            disabled={saving || filteredStudents.length === 0}
+            // disabled={saving || filteredStudents.length === 0}
+            disabled={!ready || saving || filteredStudents.length === 0}
             className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center gap-2 shadow-md shadow-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? (

@@ -36,14 +36,18 @@ export const formatDate = (dateString) => {
 /**
  * Loads exam status.
  */
+// export const getExamStatus = (exam) => {
+//   return exam.status || 
+//          exam.exam_status || 
+//          exam.state || 
+//          exam.exam_state ||
+//          'draft';
+// };
 export const getExamStatus = (exam) => {
-  return exam.status || 
-         exam.exam_status || 
-         exam.state || 
-         exam.exam_state ||
-         'draft';
+  const today = new Date().toLocaleDateString("en-CA");
+  if (!exam.date || exam.date > today) return "scheduled";
+  return exam.date === today ? "ongoing" : "completed";
 };
-
 /**
  * Loads status badge.
  */

@@ -17,13 +17,21 @@ import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 // ─── Redux
-import {
-  fetchPTM,
-  updatePTMMeeting,
-} from "@/store/teacher/teacherThunks";
+// import {
+//   fetchPTM,
+//   updatePTMMeeting,
+// } from "@/store/teacher/teacherThunks";
+// import {
+//   selectTeacherPTM,
+//   selectTeacherLoading,
+//   selectTeacherSubmitting,
+//   selectTeacherError,
+//   selectTeacherSuccessMessage,
+// } from "@/store/teacher/teacherSlice";
+import teacherService from "@/api/roles/teacher.api";
+import { updatePTMMeeting } from "@/store/teacher/teacherThunks";
 
 import {
-  selectTeacherPTM,
   selectTeacherLoading,
   selectTeacherSubmitting,
   selectTeacherError,
@@ -41,7 +49,9 @@ export default function TeacherPTM() {
   const containerRef = useRef(null);
 
   // ─── Redux State
-  const ptm = useSelector(selectTeacherPTM);
+  // const ptm = useSelector(selectTeacherPTM);
+  const [meetingList, setMeetingList] = useState([]);
+  const [attendees, setAttendees] = useState([]);
   const loading = useSelector(selectTeacherLoading);
   const submitting = useSelector(selectTeacherSubmitting);
   const error = useSelector(selectTeacherError);
@@ -89,51 +99,87 @@ export default function TeacherPTM() {
 
   // ─── Fetch Data
 
-  const fetchAllData = useCallback(async () => {
-    try {
-      await dispatch(fetchPTM());
-      setDataFetched(true);
-    } catch (err) {
-      console.error("❌ Failed to fetch data:", err);
-      toast.error("Failed to load PTM data. Please refresh.");
-    }
-  }, [dispatch]);
+  // const fetchAllData = useCallback(async () => {
+  //   try {
+  //     await dispatch(fetchPTM());
+  //     setDataFetched(true);
+  //   } catch (err) {
+  //     console.error("❌ Failed to fetch data:", err);
+  //     toast.error("Failed to load PTM data. Please refresh.");
+  //   }
+  // }, [dispatch]);
 
-  useEffect(() => {
-    fetchAllData();
-  }, [fetchAllData]);
+  // useEffect(() => {
+  //   fetchAllData();
+  // }, [fetchAllData]);
 
-  // ─── Get meetings from PTM data
+  // // ─── Get meetings from PTM data
 
-  const meetings = useMemo(() => {
-    if (!ptm) return [];
+  // const meetings = useMemo(() => {
+  //   if (!ptm) return [];
     
     
-    // If ptm is an array
-    if (Array.isArray(ptm)) {
-      // Check if each item has a meetings array
-      if (ptm.length > 0 && ptm[0].meetings) {
-        const allMeetings = ptm.flatMap(p => p.meetings || []);
-        return allMeetings;
-      }
-      // If ptm is already an array of meetings
-      return ptm;
-    }
+  //   // If ptm is an array
+  //   if (Array.isArray(ptm)) {
+  //     // Check if each item has a meetings array
+  //     if (ptm.length > 0 && ptm[0].meetings) {
+  //       const allMeetings = ptm.flatMap(p => p.meetings || []);
+  //       return allMeetings;
+  //     }
+  //     // If ptm is already an array of meetings
+  //     return ptm;
+  //   }
     
-    // If ptm has results property
-    if (ptm.results && Array.isArray(ptm.results)) {
-      return ptm.results;
-    }
+  //   // If ptm has results property
+  //   if (ptm.results && Array.isArray(ptm.results)) {
+  //     return ptm.results;
+  //   }
     
-    return [];
-  }, [ptm]);
+  //   return [];
+  // }, [ptm]);
 
-  // ─── Debug meetings structure
+  // // ─── Debug meetings structure
 
-  useEffect(() => {
-    if (meetings.length > 0) {
-    }
-  }, [meetings]);
+  // useEffect(() => {
+  //   if (meetings.length > 0) {
+  //   }
+  // }, [meetings]);
+
+  // ─── Fetch Data
+const fetchAllData = useCallback(async () => {
+  const getAll = async (request) => {
+    const records = [];
+    let page = 1;
+    let data;
+    do {
+      data = await request({ page, page_size: 100 });
+      records.push(...data.results);
+      page += 1;
+    } while (data.next);
+    return records;
+  };
+
+  try {
+    setMeetingList(await getAll(teacherService.getPTMMeetings));
+    setAttendees(await getAll(teacherService.getPTMAttendees));
+    setDataFetched(true);
+  } catch {
+    toast.error("Failed to load PTM data. Please refresh.");
+  }
+}, []);
+
+useEffect(() => {
+  fetchAllData();
+}, [fetchAllData]);
+
+const meetings = useMemo(() => meetingList.map((m) => {
+  const list = attendees.filter((a) => a.ptm_meeting === m.id);
+  return {
+    ...m,
+    parent_name: list.map((a) => a.parent_name).join(", "),
+    attended: list.some((a) => a.attended),
+  };
+}), [meetingList, attendees]);
 
   // ─── Computed Values
 
@@ -327,7 +373,7 @@ export default function TeacherPTM() {
       )}
 
       {/* ─── Stats Cards*/}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Meetings"
           value={stats.total}
@@ -342,13 +388,13 @@ export default function TeacherPTM() {
           color="amber"
           isLoading={loading}
         />
-        <StatCard
+        {/* <StatCard
           title="In Progress"
           value={stats.inProgress}
           icon={UserCheck}
           color="purple"
           isLoading={loading}
-        />
+        /> */}
         <StatCard
           title="Completed"
           value={stats.completed}
@@ -446,7 +492,7 @@ export default function TeacherPTM() {
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {["all", "scheduled", "in_progress", "completed", "cancelled"].map((status) => (
+                      {["all", "scheduled", "completed"].map((status) => (
                         <button
                           key={status}
                           onClick={() => setFilterStatus(status)}
@@ -517,7 +563,7 @@ export default function TeacherPTM() {
                 <p className="text-xs text-gray-500">
                   {filteredMeetings.length} meetings • 
                   <span className="text-amber-600 ml-1">{stats.scheduled} scheduled</span> •
-                  <span className="text-purple-600 ml-1">{stats.inProgress} in progress</span> •
+                  {/* <span className="text-purple-600 ml-1">{stats.inProgress} in progress</span> • */}
                   <span className="text-emerald-600 ml-1">{stats.completed} completed</span> •
                   <span className="text-indigo-600 ml-1">{stats.attendees} attendees</span>
                 </p>
