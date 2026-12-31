@@ -145,7 +145,7 @@ function ProfilePage({ role }) {
   const showForm = !loading && (Boolean(editing) || Boolean(requestedUser));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 p-3 sm:p-4 lg:p-6">
       <PageHeader title={config.title} subtitle={`${data.rows.length} profiles`} />
       {notice && (
         <p role="status" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
