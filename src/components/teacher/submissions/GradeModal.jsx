@@ -27,7 +27,8 @@ const GradeModal = ({ isOpen, submission, onClose, onGrade, loading, gradeScale 
 
   const totalMarks = submission.assignment?.total_marks || submission.total_marks || 100;
   const currentMarks = parseFloat(marks);
-  const isValid = !isNaN(currentMarks) && currentMarks >= 0 && currentMarks <= totalMarks;
+  // const isValid = !isNaN(currentMarks) && currentMarks >= 0 && currentMarks <= totalMarks;
+  const isValid = Number.isInteger(currentMarks) && currentMarks >= 0 && currentMarks <= totalMarks;
   
   //  Use API fields with fallbacks
   const studentName = submission.student_name || submission.student?.name || "Student";

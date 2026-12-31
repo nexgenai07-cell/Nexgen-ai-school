@@ -75,10 +75,11 @@ const ExamModal = ({ isOpen, exam, onClose, onSave, loading, classes, subjects }
 
   const examTypes = [
     { value: "annual", label: "Annual" },
-    { value: "mid_term", label: "Mid Term" },
-    { value: "final_term", label: "Final Term" },
+    // { value: "mid_term", label: "Mid Term" },
+    // { value: "final_term", label: "Final Term" },
+    { value: "final_term", label: " Term" },
     { value: "quiz", label: "Quiz" },
-    { value: "test", label: "Test" },
+    // { value: "test", label: "Test" },
   ];
 
   return (

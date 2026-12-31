@@ -63,14 +63,16 @@ import {
   fetchQuestions,
   fetchTeacherClasses,
   fetchSubjects,
+  fetchProfile,
 } from "@/store/teacher/teacherThunks";
 
-import { selectTeacherExams, selectTeacherClasses, selectTeacherSubjects, selectTeacherLoading, selectTeacherSubmitting, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
+import { selectTeacherExams, selectTeacherClasses, selectTeacherSubjects, selectTeacherLoading, selectTeacherSubmitting, selectTeacherError, selectTeacherSuccessMessage,selectTeacherProfile } from "@/store/teacher/teacherSlice";
 import { formatDate, getExamStatus, getStatusBadge, getStatusColor } from "@/components/teacher/exams/utils";
 import StatCard from "@/components/teacher/exams/StatCard";
 import ExamModal from "@/components/teacher/exams/ExamModal";
 import ExamDetailModal from "@/components/teacher/exams/ExamDetailModal";
-
+import AddQuestionModal from "@/components/teacher/exams/AddQuestionModal";
+import { selectTeacherQuestions } from "@/store/teacher/teacherSlice";
 
 // ─── Main Component
 
@@ -86,6 +88,13 @@ export default function TeacherExams() {
   const submitting = useSelector(selectTeacherSubmitting);
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
+  const profile = useSelector(selectTeacherProfile);
+  const [questionExam, setQuestionExam] = useState(null);
+  const questions = useSelector(selectTeacherQuestions);
+
+  useEffect(() => {
+    dispatch(fetchProfile());
+  }, [dispatch]);
 
   // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
@@ -272,13 +281,30 @@ export default function TeacherExams() {
    * Event handler for save exam.
    * Dispatches: updateExam, createExam.
    */
+  // const handleSaveExam = async (data) => {
+  //   try {
+  //     if (isEditing && selectedExam) {
+  //       await dispatch(updateExam({ id: selectedExam.id, data })).unwrap();
+  //       toast.success("Exam updated successfully!");
+  //     } else {
+  //       await dispatch(createExam(data)).unwrap();
+  //       toast.success("Exam created successfully!");
+  //     }
+  //     setIsModalOpen(false);
+  //     setSelectedExam(null);
+  //     await fetchAllData();
+  //   } catch (err) {
+  //     toast.error(err || "Failed to save exam");
+  //   }
+  // };
   const handleSaveExam = async (data) => {
+    const { teacher, ...rest } = data;
     try {
       if (isEditing && selectedExam) {
-        await dispatch(updateExam({ id: selectedExam.id, data })).unwrap();
+        await dispatch(updateExam({ id: selectedExam.id, data: rest })).unwrap();
         toast.success("Exam updated successfully!");
       } else {
-        await dispatch(createExam(data)).unwrap();
+        await dispatch(createExam({ ...rest, teacher: profile?.id })).unwrap();
         toast.success("Exam created successfully!");
       }
       setIsModalOpen(false);
@@ -288,7 +314,6 @@ export default function TeacherExams() {
       toast.error(err || "Failed to save exam");
     }
   };
-
   /**
    * Event handler for delete exam.
    * Dispatches: deleteExam.
@@ -583,7 +608,8 @@ export default function TeacherExams() {
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {["all", "active", "draft", "scheduled", "completed", "cancelled", "published", "ongoing"].map((status) => (
+                      {/* {["all", "active", "draft", "scheduled", "completed", "cancelled", "published", "ongoing"].map((status) => ( */}
+                      {["all", "scheduled", "ongoing", "completed"].map((status) => (
                         <button
                           key={status}
                           onClick={() => setFilterStatus(status)}
@@ -754,7 +780,8 @@ export default function TeacherExams() {
                     </div>
                     <div className="flex items-center gap-2 text-xs text-gray-500">
                       <FileQuestion className="w-3.5 h-3.5" />
-                      <span>{exam.questions_count || exam.question_count || 0} questions</span>
+                      {/* <span>{exam.questions_count || exam.question_count || 0} questions</span> */}
+                      <span>{questions.filter((q) => q.exam === exam.id).length} questions</span>
                     </div>
                     {exam.description && (
                       <p className="text-xs text-gray-600 line-clamp-2 mt-1">{exam.description}</p>
@@ -964,22 +991,31 @@ export default function TeacherExams() {
         {isDetailOpen && selectedExam && (
           <ExamDetailModal
             isOpen={isDetailOpen}
-            exam={selectedExam}
+            // exam={selectedExam}
+           exam={{ ...selectedExam, questions_count: questions.filter((q) => q.exam === selectedExam.id).length }}
             onClose={() => {
               setIsDetailOpen(false);
               setSelectedExam(null);
             }}
             onEdit={handleEditExam}
             onDelete={handleDeleteExam}
+            // onAddQuestion={(exam) => {
+            //   // Placeholder for add question functionality
+            //   toast.info("Add question feature coming soon!");
+            //   setIsDetailOpen(false);
+            // }}
             onAddQuestion={(exam) => {
-              // Placeholder for add question functionality
-              toast.info("Add question feature coming soon!");
               setIsDetailOpen(false);
+              setQuestionExam(exam);
             }}
             loading={loading}
           />
         )}
       </AnimatePresence>
+
+      {questionExam && (
+        <AddQuestionModal exam={questionExam} onClose={() => setQuestionExam(null)} />
+      )}
 
     </div>
   );

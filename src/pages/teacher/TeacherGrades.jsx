@@ -193,6 +193,10 @@ export default function TeacherGrades() {
     
     return {
       ...result,
+      // Result API does not return total marks, class or subject, so read them from the exam
+      total_marks: examDetails?.total_marks || 100,
+      class_obj: examDetails?.class_obj,
+      subject: examDetails?.subject,
       //  Get class name from exam
       class_name: examDetails?.class_name || 
                    examDetails?.class_obj?.name || 
@@ -276,7 +280,18 @@ export default function TeacherGrades() {
   }, [filteredResults, gradeScale]);
 
   const hasActiveFilters = selectedExam || selectedClass || selectedSubject || searchTerm || filterGrade !== "all";
+  
+  // ─── Bulk Entry Data
 
+  /** Exam currently selected in the filters; bulk entry requires one. */
+  const currentExam = exams.find((e) => String(e.id) === String(selectedExam));
+
+  /** Students belonging to the selected exam's class. */
+  const bulkStudents = students.filter((s) => String(s.class_obj) === String(currentExam?.class_obj));
+
+  // Discard unsaved marks on exam change so they are never saved against another exam
+  useEffect(() => setBulkGrades({}), [selectedExam]);
+  
   // ─── Handlers
 
   /**
@@ -349,43 +364,80 @@ export default function TeacherGrades() {
    * Event handler for save bulk.
    * Dispatches: updateResult, createResult.
    */
-  const handleSaveBulk = async () => {
-    const entries = Object.entries(bulkGrades).filter(([_, value]) => value !== undefined && value !== null && value !== "");
+  // const handleSaveBulk = async () => {
+  //   const entries = Object.entries(bulkGrades).filter(([_, value]) => value !== undefined && value !== null && value !== "");
     
-    if (entries.length === 0) {
-      toast.error("No grades to save");
-      return;
-    }
+  //   if (entries.length === 0) {
+  //     toast.error("No grades to save");
+  //     return;
+  //   }
 
-    const hasInvalidMarks = entries.some(([, value]) => !(Number(value) >= 0 && Number(value) <= 100));
-    if (hasInvalidMarks) {
-      toast.error("Marks must be between 0 and 100");
-      return;
+  //   const hasInvalidMarks = entries.some(([, value]) => !(Number(value) >= 0 && Number(value) <= 100));
+  //   if (hasInvalidMarks) {
+  //     toast.error("Marks must be between 0 and 100");
+  //     return;
+  //   }
+
+  //   setSaving(true);
+  //   try {
+  //     const promises = entries.map(async ([studentId, marks]) => {
+  //       const existing = results.find(r => {
+  //         const student = r.student_id || r.student?.id || r.student;
+  //         return String(student) === String(studentId);
+  //       });
+        
+  //       const data = {
+  //         student: parseInt(studentId),
+  //         marks_obtained: parseFloat(marks),
+  //         total_marks: 100,
+  //       };
+        
+  //       if (existing) {
+  //         await dispatch(updateResult({ id: existing.id, data })).unwrap();
+  //       } else {
+  //         await dispatch(createResult(data)).unwrap();
+  //       }
+  //     });
+
+  //     await Promise.all(promises);
+  //     toast.success(`Saved ${entries.length} grades`);
+  //     setBulkGrades({});
+  //     setShowBulkEntry(false);
+  //     await fetchAllData();
+  //   } catch (err) {
+  //     toast.error(err || "Failed to save grades");
+  //   } finally {
+  //     setSaving(false);
+  //   }
+  // };
+    /**
+   * Saves bulk marks for the selected exam.
+   * Updates a student's existing result, otherwise creates a new one.
+   * Dispatches: updateResult, createResult.
+   */
+  const handleSaveBulk = async () => {
+    if (!currentExam) return toast.error("Pehle Filters mein exam select karein");
+
+    // Validate all entries before sending any request
+    const max = currentExam.total_marks;
+    const entries = Object.entries(bulkGrades).filter(([, v]) => v !== "");
+    if (entries.length === 0) return toast.error("No grades to save");
+    if (entries.some(([, v]) => !Number.isInteger(Number(v)) || v < 0 || v > max)) {
+      return toast.error(`Marks poore number mein, 0 se ${max} tak`);
     }
 
     setSaving(true);
     try {
-      const promises = entries.map(async ([studentId, marks]) => {
-        const existing = results.find(r => {
-          const student = r.student_id || r.student?.id || r.student;
-          return String(student) === String(studentId);
-        });
-        
-        const data = {
-          student: parseInt(studentId),
-          marks_obtained: parseFloat(marks),
-          total_marks: 100,
-        };
-        
-        if (existing) {
-          await dispatch(updateResult({ id: existing.id, data })).unwrap();
-        } else {
-          await dispatch(createResult(data)).unwrap();
-        }
-      });
-
-      await Promise.all(promises);
-      toast.success(`Saved ${entries.length} grades`);
+      // Save one at a time so that processing stops at the first failure
+      for (const [studentId, v] of entries) {
+        // A result is unique per exam and student
+        const existing = results.find(
+          (r) => r.exam === currentExam.id && String(r.student) === studentId
+        );
+        const data = { exam: currentExam.id, student: Number(studentId), marks_obtained: Number(v) };
+        await dispatch(existing ? updateResult({ id: existing.id, data }) : createResult(data)).unwrap();
+      }
+      toast.success("Marks save ho gaye");
       setBulkGrades({});
       setShowBulkEntry(false);
       await fetchAllData();
@@ -395,7 +447,6 @@ export default function TeacherGrades() {
       setSaving(false);
     }
   };
-
   /**
    * Event handler for refresh.
    */
@@ -837,7 +888,7 @@ export default function TeacherGrades() {
                   <th className="text-left px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">Grade</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              {/* <tbody className="divide-y divide-gray-100">
                 {Array.isArray(students) && students.map(student => {
                   const existing = results.find(r => {
                     const studentId = r.student_id || r.student?.id || r.student;
@@ -881,7 +932,39 @@ export default function TeacherGrades() {
                     </tr>
                   );
                 })}
-              </tbody>
+              </tbody> */}
+              <tbody className="divide-y divide-gray-100">
+               {/* One row per student in the selected exam's class */}
+               {bulkStudents.map((student) => {
+                const existing = results.find((r) => r.exam === currentExam.id && r.student === student.id);
+               // Priority: unsaved input, then saved marks, then empty
+               const value = bulkGrades[student.id] ?? existing?.marks_obtained ?? "";
+               return (
+                <tr key={student.id}>
+               {/* Student name */}
+                 <td className="px-3 py-2 text-sm">{student.user_name}</td>
+
+                   {/* Marks input, limited to the exam's total marks */}
+                  <td className="px-3 py-2">
+                   <input
+                   type="number"
+                   min="0"
+                   max={currentExam.total_marks}
+                   value={value}
+                   onChange={(e) => handleBulkChange(student.id, e.target.value)}
+                   className="w-24 px-2 py-1 border border-gray-200 rounded-lg text-sm"
+                    />
+                   <span className="text-xs text-gray-400 ml-1">/ {currentExam.total_marks}</span>
+                   </td>
+
+                   {/* Live grade preview */}
+                   <td className="px-3 py-2 text-xs">
+                   {value !== "" && getGradeInfo(value, currentExam.total_marks, gradeScale).grade}
+                   </td>
+                   </tr>
+                    );
+                   })}
+                  </tbody>
             </table>
           </div>
         </motion.div>

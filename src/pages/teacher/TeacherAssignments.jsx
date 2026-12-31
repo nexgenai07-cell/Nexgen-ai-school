@@ -35,7 +35,7 @@ import { NotebookPen, Plus, Search, Edit, Trash2, ChevronDown, CheckCircle, XCir
 
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
-
+import teacherService from "@/api/roles/teacher.api";
 // ─── Redux
 import {
   fetchAssignments,
@@ -91,7 +91,8 @@ export default function TeacherAssignments() {
     subject: "",
     due_date: "",
     total_marks: "",
-    status: "draft",
+    // status: "draft",
+    status:"active",
   });
   const [saving, setSaving] = useState(false);
   const [grading, setGrading] = useState(false);
@@ -243,7 +244,8 @@ export default function TeacherAssignments() {
       subject: "",
       due_date: "",
       total_marks: "",
-      status: "draft",
+      // status: "draft",
+      status:"active",
     });
     setIsDrawerOpen(true);
   };
@@ -260,7 +262,8 @@ export default function TeacherAssignments() {
       subject: assignment.subject || "",
       due_date: assignment.due_date || "",
       total_marks: assignment.total_marks || "",
-      status: assignment.status || "draft",
+      // status: assignment.status || "draft",
+      status: assignment.status || "active",
     });
     setSelectedAssignment(assignment);
     setIsDrawerOpen(true);
@@ -287,7 +290,9 @@ export default function TeacherAssignments() {
         await dispatch(updateAssignment({ id: selectedAssignment.id, data })).unwrap();
         toast.success("Assignment updated successfully");
       } else {
-        await dispatch(createAssignment(data)).unwrap();
+        // await dispatch(createAssignment(data)).unwrap();
+        const me = await teacherService.getProfile();
+        await dispatch(createAssignment({ ...data, teacher: me.id })).unwrap();
         toast.success("Assignment created successfully");
       }
       setIsDrawerOpen(false);

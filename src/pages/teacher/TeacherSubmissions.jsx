@@ -169,9 +169,19 @@ export default function TeacherSubmissions() {
   }, [loading]);
 
   // ─── Computed Values
+  const list = useMemo(() => submissions.map(s => {
+  const assignment = assignments.find(a => a.id === s.assignment);
+  const graded = s.marks_obtained !== null && s.marks_obtained !== undefined;
+  return {
+    ...s,
+    total_marks: assignment?.total_marks,
+    status: graded ? "graded" : s.status === "late" ? "late" : "pending",
+  };
+}), [submissions, assignments]);
 
   const filteredSubmissions = useMemo(() => {
-    let filtered = Array.isArray(submissions) ? [...submissions] : [];
+    // let filtered = Array.isArray(submissions) ? [...submissions] : [];
+    let filtered = [...list];
     
 
     if (debouncedSearchTerm) {
@@ -204,7 +214,7 @@ export default function TeacherSubmissions() {
     }
 
     return filtered;
-  }, [submissions, debouncedSearchTerm, filterAssignment, filterStudent, filterStatus]);
+  }, [list, debouncedSearchTerm, filterAssignment, filterStudent, filterStatus]);
 
   // ─── Pagination
 
@@ -215,7 +225,8 @@ export default function TeacherSubmissions() {
   // ─── Stats
 
   const stats = useMemo(() => {
-    const submissionsArray = Array.isArray(submissions) ? submissions : [];
+    // const submissionsArray = Array.isArray(submissions) ? submissions : [];
+    const submissionsArray = list;
     
     const total = submissionsArray.length;
     const graded = submissionsArray.filter(s => s.status === "graded" || (s.marks_obtained !== undefined && s.marks_obtained !== null)).length;
@@ -237,7 +248,7 @@ export default function TeacherSubmissions() {
       avgMarks: graded > 0 ? (avgMarks / graded).toFixed(1) : 0,
       avgPercentage: graded > 0 ? (avgPercentage / graded).toFixed(1) : 0,
     };
-  }, [submissions]);
+  }, [list]);
 
   const hasActiveFilters = searchTerm || filterAssignment || filterStudent || filterStatus !== "all";
 
