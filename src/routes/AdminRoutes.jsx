@@ -80,10 +80,7 @@ const AiWorkspacePage = lazy(() => import("@/pages/chat/AiWorkspacePage/AiWorksp
 const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
 const Settings = lazy(() => import("@/pages/admin/Settings"));
 const UserProfileManagement = lazy(() => import("@/pages/admin/UserProfileManagement"));
-const Students = lazy(() => import("@/pages/admin/Students"));
-const Teachers = lazy(() => import("@/pages/admin/Teachers"));
-const Parents = lazy(() => import("@/pages/admin/Parents"));
-const Staff = lazy(() => import("@/pages/admin/Staff"));
+const ProfilePage = lazy(() => import("@/components/admin/people/ProfilePage"));
 const PendingApprovals = lazy(() => import("@/pages/admin/PendingApprovals"));
 const Classes = lazy(() => import("@/pages/admin/Classes"));
 const Subjects = lazy(() => import("@/pages/admin/Subjects"));
@@ -173,10 +170,10 @@ const AdminRoutesComponent = (
     <Route index element={<Navigate to="/admin/dashboard" replace />} />
     <Route path="dashboard" element={<AdminDashboard />} />
     <Route path="users" element={<UserProfileManagement />} />
-    <Route path="students" element={<Students />} />
-    <Route path="teachers" element={<Teachers />} />
-    <Route path="parents" element={<Parents />} />
-    <Route path="staff" element={<Staff />} />
+    <Route path="students" element={<ProfilePage key="student" role="student" />} />
+    <Route path="teachers" element={<ProfilePage key="teacher" role="teacher" />} />
+    <Route path="parents" element={<ProfilePage key="parent" role="parent" />} />
+    <Route path="staff" element={<ProfilePage key="staff" role="staff" />} />
     <Route path="user-approvals" element={<PendingApprovals />} />
     <Route path="academics/classes" element={<Classes />} />
     <Route path="academics/subjects" element={<Subjects />} />
