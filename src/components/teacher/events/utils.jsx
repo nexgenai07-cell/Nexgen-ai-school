@@ -1,59 +1,39 @@
 /**
- * Utils view.
+ * Event module helpers.
  */
 
 import { EVENT_TYPES } from "./constants";
 
-// ─── Helper Functions
+/** Today's date as YYYY-MM-DD in local time. */
+const today = () => new Date().toLocaleDateString("en-CA");
 
-/**
- * Helper that handles extract array.
- */
+/** Normalises list responses (array, { results } or { data }) into an array. */
 export const extractArray = (payload) => {
-  if (!payload) return [];
   if (Array.isArray(payload)) return payload;
-  if (payload.results && Array.isArray(payload.results)) return payload.results;
-  if (payload.data && Array.isArray(payload.data)) return payload.data;
-  return [];
+  return payload?.results || payload?.data || [];
 };
 
-/**
- * Helper that handles format date.
- */
+/** Formats a date for display, e.g. "1 Jan 2027". */
 export const formatDate = (dateString) => {
   if (!dateString) return "—";
-  try {
-    return new Date(dateString).toLocaleDateString("en-PK", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return "—";
-  }
+  return new Date(dateString).toLocaleDateString("en-PK", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 };
 
 /**
- * Helper that handles format date time.
+ * Returns true if the event is today or later.
+ * Compares YYYY-MM-DD strings to avoid timezone shifts.
  */
-export const formatDateTime = (dateString) => {
-  if (!dateString) return "—";
-  try {
-    return new Date(dateString).toLocaleString("en-PK", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "—";
-  }
-};
+export const isUpcoming = (eventDate) => eventDate >= today();
 
-/**
- * Loads type badge.
- */
+/** Whole days from today until the event (0 means today). */
+export const getDaysRemaining = (eventDate) =>
+  Math.round((new Date(eventDate) - new Date(today())) / 86400000);
+
+/** Badge showing the event type. */
 export const getTypeBadge = (type) => {
   const config = EVENT_TYPES[type] || EVENT_TYPES.other;
   return (
@@ -63,34 +43,15 @@ export const getTypeBadge = (type) => {
   );
 };
 
-/**
- * Loads status badge.
- */
+/** Badge showing whether the event is upcoming or past. */
 export const getStatusBadge = (eventDate) => {
-  const isUpcoming = new Date(eventDate) >= new Date();
+  const upcoming = isUpcoming(eventDate);
+  const color = upcoming
+    ? "bg-blue-100 text-blue-700 border-blue-200"
+    : "bg-gray-100 text-gray-700 border-gray-200";
   return (
-    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-      isUpcoming ? 'bg-blue-100 text-blue-700 border-blue-200' : 'bg-gray-100 text-gray-700 border-gray-200'
-    }`}>
-      {isUpcoming ? 'Upcoming' : 'Past'}
+    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${color}`}>
+      {upcoming ? "Upcoming" : "Past"}
     </span>
   );
-};
-
-/**
- * Helper that handles is upcoming.
- */
-export const isUpcoming = (eventDate) => {
-  return new Date(eventDate) >= new Date();
-};
-
-/**
- * Loads days remaining.
- */
-export const getDaysRemaining = (eventDate) => {
-  const now = new Date();
-  const event = new Date(eventDate);
-  const diffTime = event - now;
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays;
 };

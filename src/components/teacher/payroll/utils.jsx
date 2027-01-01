@@ -355,7 +355,7 @@ export const generatePayslipHTML = (payroll, employeeName, schoolName = "Smart S
             </div>
             <div>
               <div class="label">Status</div>
-              <div class="value" style="color: #059669;">Paid</div>
+              <div class="value" style="color: #059669;">${payroll.status === 'paid' ? 'Paid' : 'Pending'}</div>
             </div>
           </div>
 

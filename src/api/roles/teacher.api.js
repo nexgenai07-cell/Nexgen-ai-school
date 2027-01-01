@@ -133,10 +133,10 @@ getProfile: async () => {
   //   const response = await api.patch(`${ENDPOINTS.TEACHERS}me/`, data);
   //   return response.data;
   // },
-updateProfile: async ({ id, ...data }) => {
-  const response = await api.patch(`${ENDPOINTS.TEACHERS}${id}/`, data);
-  return response.data;
-},
+   updateProfile: async ({ id, ...data }) => {
+   const response = await api.patch(`${ENDPOINTS.TEACHERS}${id}/`, data);
+   return response.data;
+   },
   /**
    * CHANGE PASSWORD
    * Changes the teacher's password

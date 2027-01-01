@@ -1356,46 +1356,82 @@ export const deleteLeave = createAsyncThunk(
  * Fetches teacher's own payroll records
  * Uses: GET /api/hr/payroll/
 */
+// export const fetchPayroll = createAsyncThunk(
+//   'teacher/fetchPayroll',
+//   async (params = {}, { rejectWithValue }) => {
+//     try {
+//       const response = await teacherService.getPayroll(params);
+//       return response;
+//     } catch (error) {
+//       return rejectWithValue(error.response?.data?.message || error.message || 'Failed to fetch payroll');
+//     }
+//   }
+// );
+/**
+ * Fetches the teacher's payroll records.
+ * Converts amount strings to numbers and derives the status from paid_date,
+ * because the API does not return a status field.
+ * Uses: GET /api/hr/payroll/
+ */
 export const fetchPayroll = createAsyncThunk(
   'teacher/fetchPayroll',
   async (params = {}, { rejectWithValue }) => {
     try {
-      const response = await teacherService.getPayroll(params);
-      return response;
+      // Fetch up to 100 records (API default is 20)
+      const response = await teacherService.getPayroll({ page_size: 100, ...params });
+      const records = Array.isArray(response) ? response : response?.results || [];
+
+      // API sends amounts as strings and has no status field
+      return records.map((record) => ({
+        ...record,
+        basic_salary: Number(record.basic_salary),
+        allowances: Number(record.allowances),
+        deductions: Number(record.deductions),
+        net_salary: Number(record.net_salary),
+        status: record.paid_date ? 'paid' : 'pending',
+      }));
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to fetch payroll');
+      return rejectWithValue(error.response?.data?.error || error.message || 'Failed to fetch payroll');
     }
   }
 );
-
 /**
  * FETCH PAYROLL SUMMARY
  * Fetches payroll summary for the teacher
  * Uses: GET /api/hr/payroll/summary/
 */
-export const fetchPayrollSummary = createAsyncThunk(
+// export const fetchPayrollSummary = createAsyncThunk(
+//   'teacher/fetchPayrollSummary',
+//   async (params = {}, { rejectWithValue }) => {
+//     try {
+//       const response = await teacherService.getPayrollSummary(params);
+//       return response;
+//     } catch {
+//       // If the endpoint doesn't exist, return a default summary instead of rejecting
+//       console.warn('Payroll summary endpoint not available, using default values');
+//       return {
+//         total_earnings: 0,
+//         total_deductions: 0,
+//         net_pay: 0,
+//         total_paid: 0,
+//         total_pending: 0,
+//         average_salary: 0,
+//         last_payment_date: null,
+//         next_payment_date: null,
+//       };
+//     }
+//   }
+// );
+/**
+ * The backend has no payroll summary endpoint.
+ * An empty object makes the page calculate the summary from payroll records.
+ */
+ export const fetchPayrollSummary = createAsyncThunk(
   'teacher/fetchPayrollSummary',
-  async (params = {}, { rejectWithValue }) => {
-    try {
-      const response = await teacherService.getPayrollSummary(params);
-      return response;
-    } catch {
-      // If the endpoint doesn't exist, return a default summary instead of rejecting
-      console.warn('Payroll summary endpoint not available, using default values');
-      return {
-        total_earnings: 0,
-        total_deductions: 0,
-        net_pay: 0,
-        total_paid: 0,
-        total_pending: 0,
-        average_salary: 0,
-        last_payment_date: null,
-        next_payment_date: null,
-      };
-    }
-  }
+  // Backend has no summary endpoint: an empty object makes the page
+  // calculate the summary from the payroll records
+  async () => ({})
 );
-
 /**
  * FETCH SALARY HISTORY
  * Fetches teacher's own salary history
