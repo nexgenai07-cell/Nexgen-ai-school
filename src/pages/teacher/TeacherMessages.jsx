@@ -1,4 +1,3 @@
-
 /**
  * TEACHER MESSAGES - COMPLETE
  *
@@ -9,7 +8,9 @@
  * - View messages list
  * - Send new messages
  * - Reply to messages
- * - Mark messages as read/unread
+ * - Edit sent messages (only while unread, within 15 minutes)
+ * - Read receipt on sent messages
+ * - Mark messages as read
  * - Delete messages
  * - Filter by status (all, unread, read)
  * - Search by subject, sender, or message content
@@ -31,9 +32,8 @@
  * USAGE OF API fields:
  * - sender_name instead of sender?.name or sender?.user?.name
  * - receiver_name instead of receiver?.name or receiver?.user?.name
- * - user_name for notifications (if applicable)
  *
- * IMPORTANT: These fields are READ-ONLY - only appear in responses.
+ * IMPORTANT: sender_name and receiver_name are READ-ONLY.
  * Do NOT send them in POST/PATCH request bodies.
  *
 */
@@ -45,7 +45,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import { toast } from "react-hot-toast";
-import { MessageSquare, Search, Eye, Reply, Trash2, Mail, MailOpen, Filter, ChevronDown, ChevronLeft, ChevronRight, CheckCircle, X, Grid, List, AlertCircle, RefreshCw, Plus, Calendar } from "lucide-react";
+import { MessageSquare, Search, Eye, Reply, Trash2, Mail, MailOpen, Filter, ChevronDown, ChevronLeft, ChevronRight, CheckCircle, X, Grid, List, AlertCircle, RefreshCw, Plus, Calendar, Pencil, CheckCheck } from "lucide-react";
 
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -82,7 +82,7 @@ export default function TeacherMessages() {
   const containerRef = useRef(null);
 
   // ─── Redux State
-  const messages = useSelector(selectTeacherMessages);
+  const rawMessages = useSelector(selectTeacherMessages);
   const students = useSelector(selectTeacherStudents);
   const profile = useSelector(selectTeacherProfile);
   const loading = useSelector(selectTeacherLoading);
@@ -90,12 +90,25 @@ export default function TeacherMessages() {
   const error = useSelector(selectTeacherError);
   const successMessage = useSelector(selectTeacherSuccessMessage);
 
+  // "seen" keeps the real read status of sent messages.
+  // Only messages received by this teacher can show as unread.
+  const messages = useMemo(
+    () => rawMessages.map((m) => ({
+      ...m,
+      seen: m.is_read,
+      is_read: m.receiver !== profile?.user || m.is_read,
+    })),
+    [rawMessages, profile]
+  );
+
   // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [replyTo, setReplyTo] = useState(null);
+  // Message being edited; null means a new message or a reply.
+  const [editing, setEditing] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [dataFetched, setDataFetched] = useState(false);
@@ -107,33 +120,44 @@ export default function TeacherMessages() {
 
   const ITEMS_PER_PAGE = 9;
 
+  // ─── Edit Rules
+
+  // A sent message can be edited only while unread and within 15 minutes of sending.
+  const EDIT_WINDOW_MS = 15 * 60 * 1000;
+
+  const canEdit = (message) =>
+    message.sender === profile?.user &&
+    !message.seen &&
+    Date.now() - new Date(message.created_at).getTime() < EDIT_WINDOW_MS;
+
   // ─── Create student map for fallback
   const studentMap = useMemo(() => {
     const map = {};
     students.forEach(s => {
-      map[s.id] = s.user_name || s.name || s.user?.name || `Student ${s.id}`;
+      // Messages reference user IDs, so key the map by s.user rather than s.id.
+      map[s.user] = s.user_name || s.name || s.user?.name || `Student ${s.id}`;
     });
     return map;
   }, [students]);
 
   // ─── Smart Name Resolution using API fields
-  
+
   const getSenderName = useCallback((message) => {
     //  1. PRIORITY: Use sender_name from API (this is the new field!)
     if (message.sender_name && message.sender_name !== 'Unknown' && message.sender_name !== 'null') {
       return message.sender_name;
     }
-    
+
     // 2. FALLBACK: Check if it's a student (from our fetched data)
     if (studentMap[message.sender]) {
       return studentMap[message.sender];
     }
-    
+
     // 3. FALLBACK: Check if it's the current teacher
-    if (profile && message.sender === profile.id) {
+    if (profile && message.sender === profile.user) {
       return profile.user_name || profile.name || 'You (Teacher)';
     }
-    
+
     // 4. LAST RESORT: Show ID with hint
     return `User ${message.sender}`;
   }, [studentMap, profile]);
@@ -143,39 +167,32 @@ export default function TeacherMessages() {
     if (message.receiver_name && message.receiver_name !== 'Unknown' && message.receiver_name !== 'null') {
       return message.receiver_name;
     }
-    
+
     // 2. FALLBACK: Check if it's a student
     if (studentMap[message.receiver]) {
       return studentMap[message.receiver];
     }
-    
+
     // 3. FALLBACK: Check if it's the current teacher
-    if (profile && message.receiver === profile.id) {
+    if (profile && message.receiver === profile.user) {
       return profile.user_name || profile.name || 'You (Teacher)';
     }
-    
+
     // 4. LAST RESORT: Show ID with hint
     return `User ${message.receiver}`;
   }, [studentMap, profile]);
-
-  // ─── Debug: Log message data when loaded
-  
-  useEffect(() => {
-    if (messages.length > 0) {
-    }
-  }, [messages]);
 
   // ─── Fetch Data
 
   const fetchAllData = useCallback(async () => {
     try {
-      
       await Promise.all([
-        dispatch(fetchMessages()),
-        dispatch(fetchStudents()),
+        // Request the maximum page size (API default is only 20).
+        dispatch(fetchMessages({ page_size: 100 })),
+        dispatch(fetchStudents({ page_size: 100 })),
         dispatch(fetchProfile()),
       ]);
-      
+
       setDataFetched(true);
     } catch (err) {
       console.error("❌ Failed to fetch data:", err);
@@ -218,7 +235,7 @@ export default function TeacherMessages() {
         (m.receiver_name || "").toLowerCase().includes(search)
       );
     }
-    
+
     if (filterStatus === "unread") {
       filtered = filtered.filter(m => m.is_read === false || m.is_read === 'false');
     } else if (filterStatus === "read") {
@@ -238,7 +255,7 @@ export default function TeacherMessages() {
 
   const stats = useMemo(() => {
     const messagesArray = Array.isArray(messages) ? messages : [];
-    
+
     const total = messagesArray.length;
     const unread = messagesArray.filter(m => m.is_read === false || m.is_read === 'false').length;
     const read = messagesArray.filter(m => m.is_read === true || m.is_read === 'true').length;
@@ -267,6 +284,7 @@ export default function TeacherMessages() {
    */
   const handleCompose = () => {
     setReplyTo(null);
+    setEditing(null);
     setIsComposeOpen(true);
   };
 
@@ -274,23 +292,53 @@ export default function TeacherMessages() {
    * Event handler for reply.
    */
   const handleReply = (message) => {
-    setReplyTo(message);
+    // When replying to our own message, address the original receiver instead of ourselves.
+    const recipient = message.sender === profile?.user ? message.receiver : message.sender;
+    setReplyTo({ ...message, sender: recipient });
+    setEditing(null);
+    setIsComposeOpen(true);
+  };
+
+  /**
+   * Event handler for edit.
+   */
+  const handleEdit = (message) => {
+    setEditing(message);
+    setReplyTo(null);
     setIsComposeOpen(true);
   };
 
   /**
    * Event handler for send message.
-   * Dispatches: sendMessage.
+   * Dispatches: sendMessage, updateMessage.
    */
   const handleSendMessage = async (data) => {
     try {
-      //  Do NOT include sender_name or receiver_name in POST data
-      // These are read-only fields from the API
+      // Editing changes only the subject and text, never the sender or receiver.
+      if (editing) {
+        // Re-check on save in case the 15 minutes expired while the form was open.
+        if (!canEdit(editing)) {
+          toast.error("The 15 minute edit window has expired");
+          return;
+        }
+
+        await dispatch(updateMessage({ id: editing.id, data: { subject: data.subject, message: data.message } })).unwrap();
+        toast.success("Message updated");
+        setEditing(null);
+        setIsComposeOpen(false);
+        await fetchAllData();
+        return;
+      }
+
+      // The API requires the sender's user ID; profile.id is the teacher ID, not the user ID.
+      // sender_name and receiver_name are read-only, so they are not sent.
       const postData = {
-        receiver: data.receiver,
+        sender: profile.user,
+        receiver: Number(data.receiver),
         subject: data.subject,
         message: data.message,
       };
+
       await dispatch(sendMessage(postData)).unwrap();
       toast.success("Message sent successfully!");
       setIsComposeOpen(false);
@@ -370,6 +418,26 @@ export default function TeacherMessages() {
     );
   }
 
+  // Read receipt and edit icon for our own messages (shared by card and table view).
+  const renderSentActions = (message) => (
+    <>
+      {message.sender === profile?.user && message.seen && (
+        <span title="Read by student" className="p-1.5 text-emerald-600">
+          <CheckCheck className="w-4 h-4" />
+        </span>
+      )}
+      {canEdit(message) && (
+        <button
+          onClick={() => handleEdit(message)}
+          className="p-1.5 rounded-lg hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition-colors"
+          title="Edit"
+        >
+          <Pencil className="w-4 h-4" />
+        </button>
+      )}
+    </>
+  );
+
   // ─── Render
 
   return (
@@ -428,27 +496,9 @@ export default function TeacherMessages() {
 
       {/* ─── Stats Cards*/}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-        <StatCard
-          title="Total Messages"
-          value={stats.total}
-          icon={MessageSquare}
-          color="blue"
-          isLoading={loading}
-        />
-        <StatCard
-          title="Unread"
-          value={stats.unread}
-          icon={Mail}
-          color="amber"
-          isLoading={loading}
-        />
-        <StatCard
-          title="Read"
-          value={stats.read}
-          icon={MailOpen}
-          color="emerald"
-          isLoading={loading}
-        />
+        <StatCard title="Total Messages" value={stats.total} icon={MessageSquare} color="blue" isLoading={loading} />
+        <StatCard title="Unread" value={stats.unread} icon={Mail} color="amber" isLoading={loading} />
+        <StatCard title="Read" value={stats.read} icon={MailOpen} color="emerald" isLoading={loading} />
       </div>
 
       {/* ─── Premium Filter Bar*/}
@@ -661,7 +711,6 @@ export default function TeacherMessages() {
             const isRead = message.is_read === true || message.is_read === 'true';
             //  Get names using the smart resolvers that prioritize sender_name/receiver_name
             const senderName = getSenderName(message);
-            getReceiverName(message);
             const colorClass = getRandomColor(message.sender || 0);
             
             return (
@@ -719,6 +768,7 @@ export default function TeacherMessages() {
                     >
                       <Reply className="w-3.5 h-3.5" />
                     </button>
+                    {renderSentActions(message)}
                     {!isRead && (
                       <button
                         onClick={() => handleMarkRead(message.id)}
@@ -798,6 +848,7 @@ export default function TeacherMessages() {
                           >
                             <Reply className="w-4 h-4" />
                           </button>
+                          {renderSentActions(message)}
                           {!isRead && (
                             <button
                               onClick={() => handleMarkRead(message.id)}
@@ -924,9 +975,11 @@ export default function TeacherMessages() {
           <ComposeMessageModal
             isOpen={isComposeOpen}
             replyTo={replyTo}
+            editMessage={editing}
             onClose={() => {
               setIsComposeOpen(false);
               setReplyTo(null);
+              setEditing(null);
             }}
             onSend={handleSendMessage}
             loading={submitting}

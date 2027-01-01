@@ -13,16 +13,26 @@ import { Send, X, Loader2 } from "lucide-react";
 
 /**
  * Renders the compose message modal component.
+ * Handles three modes: new message, reply and edit.
  */
-const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, students }) => {
+const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, students, editMessage }) => {
   const [formData, setFormData] = useState({
     receiver: "",
     subject: "",
     message: "",
   });
 
+  const isEditing = Boolean(editMessage);
+
   useEffect(() => {
-    if (replyTo) {
+    // Prefill the form with the existing message when editing.
+    if (editMessage) {
+      setFormData({
+        receiver: editMessage.receiver,
+        subject: editMessage.subject || "",
+        message: editMessage.message || "",
+      });
+    } else if (replyTo) {
       //  Use sender_name if available, or fallback
       const senderName = replyTo.sender_name || `User ${replyTo.sender}`;
       setFormData({
@@ -37,7 +47,7 @@ const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, studen
         message: "",
       });
     }
-  }, [replyTo]);
+  }, [replyTo, editMessage]);
 
   const { errors, validate } = useZodValidation(messageSchema, formData, isOpen);
 
@@ -77,8 +87,12 @@ const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, studen
                 <Send className="h-5 w-5 text-white" />
               </div>
               <div>
-                <p className="text-xs text-white/80">{replyTo ? "Reply to Message" : "Compose Message"}</p>
-                <h3 className="text-base sm:text-lg font-bold">{replyTo ? "Reply" : "New Message"}</h3>
+                <p className="text-xs text-white/80">
+                  {isEditing ? "Edit Message" : replyTo ? "Reply to Message" : "Compose Message"}
+                </p>
+                <h3 className="text-base sm:text-lg font-bold">
+                  {isEditing ? "Edit" : replyTo ? "Reply" : "New Message"}
+                </h3>
               </div>
             </div>
             <button onClick={onClose} className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors">
@@ -90,16 +104,19 @@ const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, studen
         <form noValidate onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           <div>
             <label className="text-sm font-medium text-gray-700 block mb-1">Recipient *</label>
+            {/* The recipient cannot be changed while editing a sent message. */}
             <select
               name="receiver"
               value={formData.receiver}
               onChange={handleChange}
+              disabled={isEditing}
               required
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:bg-gray-100"
             >
               <option value="">Select recipient</option>
+              {/* The API expects the recipient's user ID, not the student profile ID. */}
               {students.map((s) => (
-                <option key={s.id} value={s.id}>{s.user_name || s.name || "Unknown"}</option>
+                <option key={s.id} value={s.user}>{s.user_name || "Unknown"}</option>
               ))}
             </select>
             <FieldError message={errors.receiver} />
@@ -149,12 +166,12 @@ const ComposeMessageModal = ({ isOpen, replyTo, onClose, onSend, loading, studen
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Sending...
+                  {isEditing ? "Updating..." : "Sending..."}
                 </>
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  Send Message
+                  {isEditing ? "Update Message" : "Send Message"}
                 </>
               )}
             </button>

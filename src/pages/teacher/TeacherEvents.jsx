@@ -1,844 +1,335 @@
-
 /**
- * TEACHER EVENTS - COMPLETE
+ * Teacher Events page.
  *
- * Purpose: View and manage events
- * Used by: Teacher module routes
+ * Teachers can view, search and filter school events.
+ * Registration is not offered: the backend only allows admin and staff
+ * to register students for events.
  *
- * Features:
- * - View events list
- * - Register for events
- * - Event statistics
- * - Filter by type and status
- * - Search events
- * - View event details
- * - Responsive design
- * - Full screen visibility
- * - GSAP animations
- * - Toast notifications
- * - NO MOCK DATA - All data from API
- * - Uses common PageHeader component
- *
- * API Endpoints (from Smart_School_API_Documentation):
- * - GET /api/events/events/ - Get events
- * - POST /api/events/event-participation/ - Register for event
- * - GET /api/events/event-participation/ - Get participations
- *
- * USAGE OF API fields:
- * - organizer_name instead of organizer (nullable)
- * - event_name available in event-participation responses
- * - student_name available in event-participation responses
- *
- * Usage:
- * <Route path="/teacher/events" element={<TeacherEvents />} />
- *
-*/
+ * API: GET /api/events/events/, GET /api/events/event-participation/
+ */
 
-import { useDebounce } from "@/hooks/useDebounce";
-import { EmptyState } from "@/components/shared/ListState";
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import { gsap } from "gsap";
 import { toast } from "react-hot-toast";
-import { Calendar, MapPin, Clock, Search, Eye, Filter, ChevronDown, CheckCircle, User, Plus, AlertCircle, RefreshCw, X, Grid, List, CalendarDays, Sparkles, Zap, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, MapPin, Clock, Search, Eye, Filter, ChevronDown, CheckCircle, User, Users, AlertCircle, RefreshCw, X, Grid, List, Sparkles, Zap, ChevronLeft, ChevronRight } from "lucide-react";
 
 import PageHeader from "@/components/layouts/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
-
-// ─── Redux
-import {
-  fetchEvents,
-  fetchEventParticipations,
-  createEventParticipation,
-} from "@/store/teacher/teacherThunks";
-
-import { selectTeacherEvents, selectTeacherEventParticipations, selectTeacherLoading, selectTeacherError, selectTeacherSuccessMessage } from "@/store/teacher/teacherSlice";
+import { EmptyState } from "@/components/shared/ListState";
+import { useDebounce } from "@/hooks/useDebounce";
+import { fetchEvents, fetchEventParticipations } from "@/store/teacher/teacherThunks";
+import { selectTeacherEvents, selectTeacherEventParticipations, selectTeacherLoading, selectTeacherError } from "@/store/teacher/teacherSlice";
 import { EVENT_TYPES } from "@/components/teacher/events/constants";
 import { formatDate, getTypeBadge, getStatusBadge, isUpcoming, getDaysRemaining } from "@/components/teacher/events/utils";
 import StatCard from "@/components/teacher/events/StatCard";
 import EventDetailModal from "@/components/teacher/events/EventDetailModal";
 
+const ITEMS_PER_PAGE = 9;
+const STATUS_OPTIONS = ["all", "upcoming", "past"];
 
-// ─── Main Component
+/** Pill style button used by the filters. */
+const FilterButton = ({ active, onClick, children }) => (
+  <button
+    onClick={onClick}
+    className={`px-3 py-1.5 text-xs rounded-lg capitalize transition-all ${
+      active ? "bg-purple-50 text-purple-700 font-medium" : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+    }`}
+  >
+    {children}
+  </button>
+);
 
 export default function TeacherEvents() {
   const dispatch = useDispatch();
-  const containerRef = useRef(null);
 
   // ─── Redux State
   const events = useSelector(selectTeacherEvents);
   const participations = useSelector(selectTeacherEventParticipations);
   const loading = useSelector(selectTeacherLoading);
   const error = useSelector(selectTeacherError);
-  const successMessage = useSelector(selectTeacherSuccessMessage);
 
   // ─── Local State
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm);
   const [filterType, setFilterType] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [dataFetched, setDataFetched] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState("card");
   const [currentPage, setCurrentPage] = useState(1);
-  const [registering, setRegistering] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
-  const ITEMS_PER_PAGE = 9;
+  // ─── Data Fetching
 
-  // ─── Animation Variants
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
-      },
-    },
-  };
-
-  // ─── Fetch Data
-
-  const fetchAllData = useCallback(async () => {
-    try {
-      
-      await Promise.all([
-        dispatch(fetchEvents()),
-        dispatch(fetchEventParticipations()),
-      ]);
-      
-      setDataFetched(true);
-    } catch (err) {
-      console.error("❌ Failed to fetch data:", err);
-      toast.error("Failed to load events. Please refresh.");
-    }
-  }, [dispatch]);
+  /** Loads events and their registrations. */
+  const fetchAllData = useCallback(
+    () => Promise.all([dispatch(fetchEvents()), dispatch(fetchEventParticipations())]),
+    [dispatch]
+  );
 
   useEffect(() => {
     fetchAllData();
   }, [fetchAllData]);
 
-  // ─── Log data when it changes
+  /** Reloads data and reports the actual outcome. */
+  const handleRefresh = async () => {
+    const responses = await fetchAllData();
+    if (responses.some((r) => r.meta.requestStatus === "rejected")) {
+      toast.error("Failed to refresh events");
+    } else {
+      toast.success("Data refreshed");
+    }
+  };
 
-  useEffect(() => {
-  }, [events, participations]);
+  // ─── Derived Data
 
-  // ─── GSAP Animations
-
-  useEffect(() => {
-    if (loading) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        containerRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.5 }
-      );
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [loading]);
-
-  // ─── Computed Values
+  /** Number of students registered for an event. */
+  const getRegisteredCount = (eventId) => participations.filter((p) => p.event === eventId).length;
 
   const filteredEvents = useMemo(() => {
-    let filtered = Array.isArray(events) ? [...events] : [];
-    
-
-    if (debouncedSearchTerm) {
-      const search = debouncedSearchTerm.toLowerCase();
-      filtered = filtered.filter(e =>
-        (e.name || "").toLowerCase().includes(search) ||
-        (e.description || "").toLowerCase().includes(search) ||
-        (e.location || "").toLowerCase().includes(search) ||
-        //  Search also in organizer_name
-        (e.organizer_name || e.organizer || "").toLowerCase().includes(search)
-      );
-    }
-    
-    if (filterType !== "all") {
-      filtered = filtered.filter(e => e.event_type === filterType);
-    }
-    
-    if (filterStatus === "upcoming") {
-      filtered = filtered.filter(e => new Date(e.event_date) >= new Date());
-    } else if (filterStatus === "past") {
-      filtered = filtered.filter(e => new Date(e.event_date) < new Date());
-    }
-
-    return filtered;
+    const search = debouncedSearchTerm.toLowerCase();
+    return events.filter((e) => {
+      const text = [e.name, e.description, e.location, e.organizer_name].join(" ").toLowerCase();
+      const matchesType = filterType === "all" || e.event_type === filterType;
+      const matchesStatus =
+        filterStatus === "all" || (filterStatus === "upcoming") === isUpcoming(e.event_date);
+      return text.includes(search) && matchesType && matchesStatus;
+    });
   }, [events, debouncedSearchTerm, filterType, filterStatus]);
 
-  // ─── Pagination
+  const upcomingCount = events.filter((e) => isUpcoming(e.event_date)).length;
 
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / ITEMS_PER_PAGE));
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const pageItems = filteredEvents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const page = Math.min(currentPage, totalPages);
+  const pageItems = filteredEvents.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
-  // ─── Stats
+  const hasActiveFilters = Boolean(searchTerm) || filterType !== "all" || filterStatus !== "all";
 
-  const stats = useMemo(() => {
-    const eventsArray = Array.isArray(events) ? events : [];
-    const participationsArray = Array.isArray(participations) ? participations : [];
-    const now = new Date();
-    
-    return {
-      total: eventsArray.length,
-      upcoming: eventsArray.filter(e => new Date(e.event_date) >= now).length,
-      past: eventsArray.filter(e => new Date(e.event_date) < now).length,
-      registered: participationsArray.length,
-    };
-  }, [events, participations]);
-
-  /**
-   * Helper that handles is registered.
-   */
-  const isRegistered = (eventId) => {
-    return Array.isArray(participations) && participations.some(p => {
-      const event = p.event || p.event_id;
-      return String(event) === String(eventId);
-    });
-  };
-
-  const hasActiveFilters = searchTerm || filterType !== "all" || filterStatus !== "all";
-
-  // ─── Handlers
-
-  /**
-   * Event handler for view details.
-   */
-  const handleViewDetails = (event) => {
-    setSelectedEvent(event);
-    setIsDetailOpen(true);
-  };
-
-  /**
-   * Event handler for register.
-   * Dispatches: createEventParticipation.
-   */
-  const handleRegister = async (eventId) => {
-    setRegistering(true);
-    try {
-      await dispatch(createEventParticipation({ event: eventId })).unwrap();
-      toast.success("Successfully registered for the event!");
-      await fetchAllData();
-      setIsDetailOpen(false);
-    } catch (err) {
-      toast.error(err || "Failed to register for event");
-    } finally {
-      setRegistering(false);
-    }
-  };
-
-  /**
-   * Event handler for refresh.
-   */
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    setDataFetched(false);
-    await fetchAllData();
-    setIsRefreshing(false);
-    toast.success("Data refreshed");
-  };
-
-  /**
-   * Clears filters.
-   */
+  /** Resets search and filters. */
   const clearFilters = () => {
     setSearchTerm("");
     setFilterType("all");
     setFilterStatus("all");
     setCurrentPage(1);
-    setShowFilters(false);
   };
-
-  // ─── Loading State
-
-  if (loading && !dataFetched && events.length === 0) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center">
-          <LoadingSpinner size="lg" />
-          <p className="mt-4 text-gray-600 font-medium">Loading events...</p>
-        </div>
-      </div>
-    );
-  }
 
   // ─── Render
 
   return (
-    <div ref={containerRef} className="space-y-4 sm:space-y-6 lg:space-y-8 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
-      
-      {/* ─── Page Header*/}
+    <div className="space-y-4 sm:space-y-6 px-3 sm:px-4 lg:px-6 max-w-7xl mx-auto py-4 sm:py-6">
       <PageHeader
         title="Events"
-        subtitle="View and manage events"
+        subtitle="View school events"
         breadcrumbs={["Teacher", "Events"]}
         bgColor="bg-purple-50"
         actions={
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleRefresh}
-              disabled={isRefreshing || loading}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 transition-all disabled:opacity-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing || loading ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-          </div>
+          <button
+            onClick={handleRefresh}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
         }
       />
 
-      {/* ─── Success/Error Messages*/}
-      {successMessage && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3"
-        >
-          <CheckCircle className="w-5 h-5 text-emerald-600" />
-          <p className="text-sm font-medium text-emerald-700">{successMessage}</p>
-        </motion.div>
-      )}
-
       {error && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3"
-        >
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-600" />
           <p className="text-sm font-medium text-red-700">{error}</p>
-        </motion.div>
-      )}
-
-      {/* ─── Stats Cards*/}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard
-          title="Total Events"
-          value={stats.total}
-          icon={Calendar}
-          color="indigo"
-          isLoading={loading}
-        />
-        <StatCard
-          title="Upcoming"
-          value={stats.upcoming}
-          icon={Sparkles}
-          color="emerald"
-          isLoading={loading}
-        />
-        <StatCard
-          title="Past"
-          value={stats.past}
-          icon={Clock}
-          color="gray"
-          isLoading={loading}
-        />
-        <StatCard
-          title="Registered"
-          value={stats.registered}
-          icon={CheckCircle}
-          color="purple"
-          isLoading={loading}
-        />
-      </div>
-
-      {/* ─── Premium Filter Bar*/}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="p-4 sm:p-5">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-            {/* Search*/}
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search events by name, location, organizer, or description..."
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-              />
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            {/* View Toggle*/}
-            <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
-              <button
-                onClick={() => setViewMode("card")}
-                className={`p-2 rounded-lg transition-all ${
-                  viewMode === "card" ? "bg-white shadow-sm text-gray-900" : "text-gray-500 hover:text-gray-700"
-                }`}
-                title="Card View"
-              >
-                <Grid className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => setViewMode("table")}
-                className={`p-2 rounded-lg transition-all ${
-                  viewMode === "table" ? "bg-white shadow-sm text-gray-900" : "text-gray-500 hover:text-gray-700"
-                }`}
-                title="Table View"
-              >
-                <List className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Filter Toggle*/}
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                showFilters || hasActiveFilters
-                  ? "bg-purple-50 text-purple-700"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            >
-              <Filter className="h-4 w-4" />
-              Filters
-              {hasActiveFilters && (
-                <span className="h-5 w-5 rounded-full bg-purple-600 text-white text-xs flex items-center justify-center">
-                  {(filterType !== "all" ? 1 : 0) + (filterStatus !== "all" ? 1 : 0) + (searchTerm ? 1 : 0)}
-                </span>
-              )}
-              <ChevronDown className={`h-4 w-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
-            </button>
-          </div>
-
-          {/* Expanded Filters*/}
-          <AnimatePresence>
-            {showFilters && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="overflow-hidden"
-              >
-                <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Type Filter*/}
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Event Type</label>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <button
-                        onClick={() => setFilterType("all")}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all ${
-                          filterType === "all"
-                            ? "bg-purple-50 text-purple-700 font-medium"
-                            : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                        }`}
-                      >
-                        All
-                      </button>
-                      {Object.keys(EVENT_TYPES).map((type) => (
-                        <button
-                          key={type}
-                          onClick={() => setFilterType(type)}
-                          className={`px-3 py-1.5 text-xs rounded-lg transition-all capitalize ${
-                            filterType === type
-                              ? "bg-purple-50 text-purple-700 font-medium"
-                              : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                          }`}
-                        >
-                          {type}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Status Filter*/}
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <button
-                        onClick={() => setFilterStatus("all")}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all ${
-                          filterStatus === "all"
-                            ? "bg-purple-50 text-purple-700 font-medium"
-                            : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                        }`}
-                      >
-                        All
-                      </button>
-                      <button
-                        onClick={() => setFilterStatus("upcoming")}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all ${
-                          filterStatus === "upcoming"
-                            ? "bg-emerald-50 text-emerald-700 font-medium"
-                            : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                        }`}
-                      >
-                        Upcoming
-                      </button>
-                      <button
-                        onClick={() => setFilterStatus("past")}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all ${
-                          filterStatus === "past"
-                            ? "bg-gray-100 text-gray-600 font-medium"
-                            : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                        }`}
-                      >
-                        Past
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Clear Filters*/}
-                {hasActiveFilters && (
-                  <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end">
-                    <button
-                      onClick={clearFilters}
-                      className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-all flex items-center gap-1"
-                    >
-                      <X className="h-4 w-4" />
-                      Clear All Filters
-                    </button>
-                  </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
-      </div>
-
-      {/* ─── Results Summary Banner*/}
-      {filteredEvents.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-4 sm:p-5 border border-purple-100"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
-                <CalendarDays className="h-5 w-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-800">Events Overview</p>
-                <p className="text-xs text-gray-500">
-                  {filteredEvents.length} events • 
-                  <span className="text-emerald-600 ml-1">{stats.upcoming} upcoming</span> •
-                  <span className="text-gray-500 ml-1">{stats.past} past</span> •
-                  <span className="text-purple-600 ml-1">{stats.registered} registered</span>
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-purple-200 text-purple-800 text-xs font-medium rounded-full">
-                {filteredEvents.length} Total
-              </span>
-              {filterType !== "all" && (
-                <span className="px-3 py-1 bg-pink-100 text-pink-800 text-xs font-medium rounded-full capitalize">
-                  {filterType}
-                </span>
-              )}
-              {filterStatus !== "all" && (
-                <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full capitalize">
-                  {filterStatus}
-                </span>
-              )}
-            </div>
-          </div>
-        </motion.div>
       )}
 
-      {/* ─── Events List*/}
+      {/* ─── Statistics */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard title="Total Events" value={events.length} icon={Calendar} color="indigo" isLoading={loading} />
+        <StatCard title="Upcoming" value={upcomingCount} icon={Sparkles} color="emerald" isLoading={loading} />
+        <StatCard title="Past" value={events.length - upcomingCount} icon={Clock} color="gray" isLoading={loading} />
+        <StatCard title="Student Registrations" value={participations.length} icon={CheckCircle} color="purple" isLoading={loading} />
+      </div>
+
+      {/* ─── Search and Filters */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search events by name, location, organizer, or description..."
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+              className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+            />
+          </div>
+
+          <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1">
+            {[["card", Grid], ["table", List]].map(([mode, Icon]) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                title={`${mode} view`}
+                className={`p-2 rounded-lg ${viewMode === mode ? "bg-white shadow-sm text-gray-900" : "text-gray-500"}`}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200"
+          >
+            <Filter className="h-4 w-4" />
+            Filters
+            <ChevronDown className={`h-4 w-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="pt-4 mt-4 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs font-medium text-gray-500 uppercase mb-2">Event Type</p>
+              <div className="flex flex-wrap gap-2">
+                {["all", ...Object.keys(EVENT_TYPES)].map((type) => (
+                  <FilterButton key={type} active={filterType === type} onClick={() => { setFilterType(type); setCurrentPage(1); }}>
+                    {type}
+                  </FilterButton>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-gray-500 uppercase mb-2">Status</p>
+              <div className="flex flex-wrap gap-2">
+                {STATUS_OPTIONS.map((status) => (
+                  <FilterButton key={status} active={filterStatus === status} onClick={() => { setFilterStatus(status); setCurrentPage(1); }}>
+                    {status}
+                  </FilterButton>
+                ))}
+              </div>
+            </div>
+            {hasActiveFilters && (
+              <button onClick={clearFilters} className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-800">
+                <X className="h-4 w-4" />
+                Clear All Filters
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ─── Events List */}
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <LoadingSpinner size="lg" />
         </div>
       ) : filteredEvents.length === 0 ? (
-        <EmptyState icon={Calendar} title={hasActiveFilters ? "No matching events found" : "No events available"} description={hasActiveFilters 
-              ? "Try adjusting your search or filters to see more results."
-              : "There are no events available at the moment. Check back later for updates."} actionLabel="Clear All Filters" onAction={clearFilters} />
+        <EmptyState
+          icon={Calendar}
+          title={hasActiveFilters ? "No matching events found" : "No events available"}
+          description={hasActiveFilters ? "Try adjusting your search or filters." : "Check back later for updates."}
+          actionLabel="Clear All Filters"
+          onAction={clearFilters}
+        />
       ) : viewMode === "card" ? (
-        // ─── Card View
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
-        >
-          {pageItems.map((event) => {
-            const registered = isRegistered(event.id);
-            const upcoming = isUpcoming(event.event_date);
-            //  Use API fields: organizer_name (nullable)
-            const organizerName = event.organizer_name || event.organizer || null;
-            
-            return (
-              <motion.div
-                key={event.id}
-                variants={itemVariants}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 hover:shadow-md transition-all duration-200"
-              >
-                <div className="flex flex-col h-full">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 bg-purple-50 rounded-lg">
-                        <Calendar className="w-4 h-4 text-purple-600" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-800 line-clamp-1">
-                          {event.name}
-                        </h4>
-                        {getTypeBadge(event.event_type)}
-                      </div>
-                    </div>
-                    {getStatusBadge(event.event_date)}
-                  </div>
-
-                  <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span className="line-clamp-1">{event.location || "Location TBD"}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{formatDate(event.event_date)}</span>
-                    </div>
-                    {organizerName && (
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <User className="w-3.5 h-3.5" />
-                        <span className="line-clamp-1">{organizerName}</span>
-                      </div>
-                    )}
-                    {upcoming && (
-                      <div className="flex items-center gap-2 text-xs text-emerald-600">
-                        <Zap className="w-3.5 h-3.5" />
-                        <span>{getDaysRemaining(event.event_date)} days remaining</span>
-                      </div>
-                    )}
-                    {event.description && (
-                      <p className="text-xs text-gray-600 line-clamp-2 mt-1">{event.description}</p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
-                    <button
-                      onClick={() => handleViewDetails(event)}
-                      className="flex-1 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center gap-1"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      Details
-                    </button>
-                    {upcoming && !registered && (
-                      <button
-                        onClick={() => handleRegister(event.id)}
-                        disabled={registering}
-                        className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-colors flex items-center justify-center gap-1 disabled:opacity-50"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Register
-                      </button>
-                    )}
-                    {registered && (
-                      <span className="flex-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 rounded-lg flex items-center justify-center gap-1">
-                        <CheckCircle className="w-3.5 h-3.5" />
-                        Registered
-                      </span>
-                    )}
-                  </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {pageItems.map((event) => (
+            <motion.div
+              key={event.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-800 line-clamp-1">{event.name}</h4>
+                  {getTypeBadge(event.event_type)}
                 </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      ) : (
-        // ─── Table View
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px]">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Event</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Type</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Location</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {pageItems.map((event) => {
-                  const registered = isRegistered(event.id);
-                  const upcoming = isUpcoming(event.event_date);
-                  //  Use API fields: organizer_name (nullable)
-                  const organizerName = event.organizer_name || event.organizer || null;
-                  
-                  return (
-                    <tr key={event.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3">
-                        <div>
-                          <p className="text-sm font-medium text-gray-800">{event.name}</p>
-                          {organizerName && (
-                            <p className="text-xs text-gray-500">Organizer: {organizerName}</p>
-                          )}
-                          {event.description && (
-                            <p className="text-xs text-gray-500 line-clamp-1">{event.description}</p>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 hidden md:table-cell">
-                        {getTypeBadge(event.event_type)}
-                      </td>
-                      <td className="px-4 py-3 hidden lg:table-cell">
-                        <span className="text-sm text-gray-600">{event.location || "—"}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-sm text-gray-600">{formatDate(event.event_date)}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {getStatusBadge(event.event_date)}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => handleViewDetails(event)}
-                            className="p-1.5 rounded-lg hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition-colors"
-                            title="View Details"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-                          {upcoming && !registered && (
-                            <button
-                              onClick={() => handleRegister(event.id)}
-                              disabled={registering}
-                              className="p-1.5 rounded-lg hover:bg-purple-50 text-gray-400 hover:text-purple-600 transition-colors"
-                              title="Register"
-                            >
-                              <Plus className="w-4 h-4" />
-                            </button>
-                          )}
-                          {registered && (
-                            <span className="text-emerald-600" title="Registered">
-                              <CheckCircle className="w-4 h-4" />
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                {getStatusBadge(event.event_date)}
+              </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50">
-            <div className="text-xs text-gray-500">
-              {filteredEvents.length} events • 
-              <span className="text-emerald-600 ml-1">{stats.upcoming} upcoming</span> •
-              <span className="text-gray-500 ml-1">{stats.past} past</span>
-            </div>
-            <div className="text-xs text-gray-400">
-              Last updated: {new Date().toLocaleString()}
-            </div>
-          </div>
+              <div className="space-y-2 flex-1 text-xs text-gray-500">
+                <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5" />{event.location || "Location TBD"}</p>
+                <p className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" />{formatDate(event.event_date)}</p>
+                {event.organizer_name && (
+                  <p className="flex items-center gap-2"><User className="w-3.5 h-3.5" />{event.organizer_name}</p>
+                )}
+                {isUpcoming(event.event_date) && (
+                  <p className="flex items-center gap-2 text-emerald-600">
+                    <Zap className="w-3.5 h-3.5" />{getDaysRemaining(event.event_date)} days remaining
+                  </p>
+                )}
+                <p className="flex items-center gap-2"><Users className="w-3.5 h-3.5" />{getRegisteredCount(event.id)} students registered</p>
+                {event.description && <p className="text-gray-600 line-clamp-2">{event.description}</p>}
+              </div>
+
+              <button
+                onClick={() => setSelectedEvent(event)}
+                className="mt-4 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-50 rounded-lg hover:bg-gray-100 flex items-center justify-center gap-1"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Details
+              </button>
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+          <table className="w-full min-w-[800px] text-sm">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200">
+                {["Event", "Type", "Location", "Date", "Status", "Registered", "Actions"].map((heading) => (
+                  <th key={heading} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {pageItems.map((event) => (
+                <tr key={event.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-800">{event.name}</td>
+                  <td className="px-4 py-3">{getTypeBadge(event.event_type)}</td>
+                  <td className="px-4 py-3 text-gray-600">{event.location || "—"}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDate(event.event_date)}</td>
+                  <td className="px-4 py-3">{getStatusBadge(event.event_date)}</td>
+                  <td className="px-4 py-3 text-gray-600">{getRegisteredCount(event.id)}</td>
+                  <td className="px-4 py-3">
+                    <button onClick={() => setSelectedEvent(event)} title="View Details" className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600">
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {/* ─── Pagination*/}
+      {/* ─── Pagination */}
       {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
-          <span className="text-xs text-gray-500">
-            Showing {Math.min((currentPage - 1) * ITEMS_PER_PAGE + 1, filteredEvents.length)}–
-            {Math.min(currentPage * ITEMS_PER_PAGE, filteredEvents.length)} of {filteredEvents.length} events
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-30 transition-colors"
-            >
+        <div className="flex items-center justify-between px-4 py-3 bg-white rounded-xl shadow-sm border border-gray-100">
+          <span className="text-xs text-gray-500">Page {page} of {totalPages}</span>
+          <div className="flex gap-1">
+            <button onClick={() => setCurrentPage(page - 1)} disabled={page === 1} className="p-1.5 rounded-lg border border-gray-200 disabled:opacity-30">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-              let pageNum;
-              if (totalPages <= 5) {
-                pageNum = i + 1;
-              } else if (currentPage <= 3) {
-                pageNum = i + 1;
-              } else if (currentPage >= totalPages - 2) {
-                pageNum = totalPages - 4 + i;
-              } else {
-                pageNum = currentPage - 2 + i;
-              }
-              return (
-                <button
-                  key={pageNum}
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors ${
-                    currentPage === pageNum
-                      ? 'bg-purple-600 text-white'
-                      : 'hover:bg-gray-100 text-gray-700'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              );
-            })}
-            <button
-              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-30 transition-colors"
-            >
+            <button onClick={() => setCurrentPage(page + 1)} disabled={page === totalPages} className="p-1.5 rounded-lg border border-gray-200 disabled:opacity-30">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
       )}
 
-      {/* ─── Footer*/}
-      <div className="text-center text-xs text-gray-400 py-4">
-        <p>© 2024 Smart School Management System • Events Module</p>
-        <p className="mt-1">
-          {filteredEvents.length} events • 
-          {filterType !== "all" ? ` Filtered by: ${filterType}` : " All types"}
-          {filterStatus !== "all" ? ` • ${filterStatus}` : ""}
-          {searchTerm ? ` • Search: "${searchTerm}"` : ""}
-        </p>
-      </div>
-
-      {/* ─── Event Detail Modal*/}
+      {/* ─── Detail Modal */}
       <AnimatePresence>
-        {isDetailOpen && selectedEvent && (
+        {selectedEvent && (
           <EventDetailModal
-            isOpen={isDetailOpen}
+            isOpen
             event={selectedEvent}
-            onClose={() => {
-              setIsDetailOpen(false);
-              setSelectedEvent(null);
-            }}
-            onRegister={handleRegister}
-            loading={registering}
-            isRegistered={isRegistered(selectedEvent.id)}
+            registeredCount={getRegisteredCount(selectedEvent.id)}
+            onClose={() => setSelectedEvent(null)}
           />
         )}
       </AnimatePresence>
-
     </div>
   );
 }

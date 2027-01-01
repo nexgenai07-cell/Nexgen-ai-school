@@ -462,7 +462,7 @@ export default function TeacherLeaves() {
                   <div>
                     <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {["all", "pending", "approved", "rejected", "cancelled"].map((status) => (
+                      {["all", "pending", "approved", "rejected"].map((status) => (
                         <button
                           key={status}
                           onClick={() => { setFilterStatus(status); setCurrentPage(1); }}

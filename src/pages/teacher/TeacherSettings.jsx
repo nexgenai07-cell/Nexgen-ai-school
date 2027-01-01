@@ -282,19 +282,29 @@ export default function TeacherSettings() {
    */
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
-    const profileIssues = getFieldErrors(profileSchema, formData);
+    // const profileIssues = getFieldErrors(profileSchema, formData);
+    // Name and email are read-only, so their validation errors must not block saving.
+    const { full_name, email, ...profileIssues } = getFieldErrors(profileSchema, formData);
     setProfileErrors(profileIssues);
     if (Object.keys(profileIssues).length > 0) return;
     setIsSaving(true);
     try {
       // Build update data with only the fields that exist
-      const updateData = {};
-      if (formData.full_name) updateData.user_name = formData.full_name;
-      if (formData.email) updateData.email = formData.email;
-      if (formData.phone) updateData.phone = formData.phone;
-      if (formData.subject_specialization) updateData.subject_specialization = formData.subject_specialization;
-      if (formData.qualification) updateData.qualification = formData.qualification;
-      if (formData.experience) updateData.experience = formData.experience;
+      // const updateData = {};
+      // if (formData.full_name) updateData.user_name = formData.full_name;
+      // if (formData.email) updateData.email = formData.email;
+      // if (formData.phone) updateData.phone = formData.phone;
+      // if (formData.subject_specialization) updateData.subject_specialization = formData.subject_specialization;
+      // if (formData.qualification) updateData.qualification = formData.qualification;
+      // if (formData.experience) updateData.experience = formData.experience;
+      // Only these fields exist on the teacher API; name and email belong to the user account.
+     const updateData = {
+     id: profile.id, // The update endpoint is /users/teachers/{id}/
+     phone: formData.phone,
+     subject_specialization: formData.subject_specialization,
+     qualification: formData.qualification,
+     experience: Number(formData.experience) || 0,
+     };
       
       
       await dispatch(updateProfile(updateData)).unwrap();
@@ -517,7 +527,21 @@ export default function TeacherSettings() {
           icon={UserCircle}
         >
           <form noValidate onSubmit={handleProfileUpdate} className="space-y-4">
-            <div>
+            {/* Name and email belong to the user account, so the teacher cannot edit them here. */}
+{[
+  ["Full Name", formData.full_name],
+  ["Email", formData.email],
+].map(([label, value]) => (
+  <div key={label}>
+    <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+      {label}
+    </p>
+    <p className="px-3 sm:px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600">
+      {value || "—"}
+    </p>
+  </div>
+))}
+            {/* <div>
               <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
                 Full Name
               </label>
@@ -541,8 +565,8 @@ export default function TeacherSettings() {
                 className="w-full px-3 sm:px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                 placeholder="Enter your email"
               />
-<FieldError message={profileErrors.email} />
-            </div>
+         <FieldError message={profileErrors.email} />
+            </div> */}
             <div>
               <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
                 Phone
